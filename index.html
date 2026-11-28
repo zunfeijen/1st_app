@@ -53,6 +53,8 @@ button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700
 .tilepop .tile.cur{outline:3px solid #e9c46a;outline-offset:1px}
 .boxdel{position:absolute;z-index:21;display:none;width:32px;height:32px;padding:0;border-radius:50%;background:#d23b30;border:2px solid #fff;color:#fff;font-size:17px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .boxdel.show{display:block}
+.stagemsg{white-space:pre-line;position:absolute;z-index:19;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;display:none;padding:4px 10px;border-radius:8px;background:rgba(150,30,22,.85);border:1px solid #ff8a80;color:#fff;font-size:11.5px;font-weight:700;line-height:1.4;bottom:6px;text-align:center;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.stagemsg.show{display:block}
 .stage.show{display:block}
 .stage.small{width:50%;margin-left:auto;margin-right:auto}
 .stage video,.stage canvas.photo{display:block;width:100%;height:auto}
@@ -181,6 +183,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
     <canvas class="overlay" id="overlay"></canvas>
     <div class="tilepop" id="tilePop"></div>
     <button class="boxdel" id="boxDel" type="button" title="この牌を削除">✕</button>
+    <div class="stagemsg" id="stageMsg"></div>
   </div>
   <p class="status" id="camStatus"></p>
   <div class="camrow" id="confirmRow" style="margin-top:6px;grid-template-columns:1fr;display:none">
@@ -924,7 +927,25 @@ const TileVision = (() => {
     const c = document.createElement('canvas');
     c.width = Math.round(w0 * sc); c.height = Math.round(h0 * sc);
     c.getContext('2d', { willReadFrequently: true }).drawImage(src, 0, 0, c.width, c.height);
+    brighten(c);
     return c;
+  }
+  // 暗い写真は明るくする：明るい部分（上位0.5%＝牌の白）が白に近くなるよう全体を持ち上げる
+  function brighten(c) {
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const im = g.getImageData(0, 0, c.width, c.height), D = im.data, n = c.width * c.height;
+    const hist = new Uint32Array(256);
+    for (let p = 0; p < D.length; p += 4) hist[Math.max(D[p], D[p + 1], D[p + 2])]++;
+    let acc = 0, hi = 255;
+    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.005) { hi = v; break; } }
+    if (hi >= 200) return 1; // 牌（いちばん明るい所）が十分明るければそのまま
+    const gain = Math.min(3, 235 / Math.max(1, hi)), gam = 1;
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) lut[v] = 255 * Math.pow(Math.min(1, v * gain / 255), gam);
+    for (let p = 0; p < D.length; p += 4) { D[p] = lut[D[p]]; D[p + 1] = lut[D[p + 1]]; D[p + 2] = lut[D[p + 2]]; }
+    g.putImageData(im, 0, 0);
+    c._gain = gain;
+    return gain;
   }
   function otsu(hist, total) {
     let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
@@ -1450,6 +1471,8 @@ const TileVision = (() => {
       if (GEO.standing && Math.abs(Wt - GEO.standing * fh) / (GEO.standing * fh) > 0.25) Wt = GEO.standing * fh;
       // 上面の帯は牌幅に比べて細い（倒した牌の牌面の列を誤って帯とみなさない）
       if (sh > Wt * 0.75) return null;
+      // 縦線の傾き（牌ごと）
+      const skewAt = shearField(G, w, h, sb + 1, fh, xs0, xs1, Wt);
       // 列の区間（帯がある列）ごとに照合で区切る
       const runs = []; let rs = -1;
       for (let i = 0; i <= L; i++) {
@@ -1471,7 +1494,7 @@ const TileVision = (() => {
         const cache = new Map();
         const scoreFn = (a, b) => {
           const key = a * 10000 + b; if (cache.has(key)) return cache.get(key);
-          const box = { x: xs0 + a, y: sb + 1, w: b - a, h: fh };
+          const box = { x: xs0 + a, y: sb + 1, w: b - a, h: fh, skew: skewAt(xs0 + (a + b) / 2) };
           let r = { score: -1 };
           for (const rot of [0, 2]) { const q = classifyBox(px, box, rot, true); if (q.score > r.score) r = Object.assign(q, { rot }); }
           cache.set(key, r); return r;
@@ -1481,24 +1504,9 @@ const TileVision = (() => {
         for (const { a, b } of seg) tiles.push({ x: xs0 + a, y: sb + 1, w: b - a, h: fh, side: false, H: fh });
       }
       if (tiles.length < 3) return null;
-      // 区切り線の傾き：牌ごとに一番よく一致する傾きを探し、「中央から離れるほど傾く」直線に当てはめる
-      const cxAll = (tiles[0].x + tiles[tiles.length - 1].x + tiles[tiles.length - 1].w) / 2;
-      const pts = [];
+      // 傾いた枠（平行四辺形）を長方形に直して読む（feature が skew に沿って標本化する）
       for (const t of tiles) {
-        // 向きを先に決めてから、傾きを5段階で探す
-        const r = classifyBox(px, t, 2, true).score > classifyBox(px, t, 0, true).score ? 2 : 0;
-        let bs = -2, bk = 0;
-        for (const k of [-0.3, -0.15, 0, 0.15, 0.3]) {
-          const q = classifyBox(px, { ...t, skew: k * t.w }, r, true); if (q.score > bs) { bs = q.score; bk = k; }
-        }
-        pts.push([t.x + t.w / 2 - cxAll, bk * t.w, Math.max(0.05, bs)]);
-      }
-      let sxx = 0, sxy = 0, sw = 0, sy = 0, sx = 0;
-      pts.forEach(([x, y, w]) => { sw += w; sx += w * x; sy += w * y; sxx += w * x * x; sxy += w * x * y; });
-      const den = sw * sxx - sx * sx;
-      const slope = den ? (sw * sxy - sx * sy) / den : 0, icp = (sy - slope * sx) / sw;
-      for (const t of tiles) {
-        t.skew = Math.max(-0.35 * t.w, Math.min(0.35 * t.w, icp + slope * (t.x + t.w / 2 - cxAll)));
+        t.skew = skewAt(t.x + t.w / 2);
         let best = null;
         for (const r of [0, 2]) { const res = classifyBox(px, t, r); res.rot = r; if (!best || res.score > best.score) best = res; }
         Object.assign(t, best);
@@ -1507,6 +1515,52 @@ const TileVision = (() => {
       return { tiles, groups: group(tiles, fh), uH: fh, angle: ang, standing: true, debug: { cv, w, h, w0: W0, h0: H0 } };
     }
     return null;
+  }
+  // 牌の縦線の傾き（遠近のため牌ごとに違う）を画像から直接測る。
+  // 帯の各位置で、縦線に沿って斜めに平均した明るさの列プロファイルが最もくっきりする傾きを探し、
+  // 「位置に比例して傾きが変わる」直線（消失点に向かう扇形）に当てはめる。
+  // 戻り値: x → 牌の上端から下端までの横ずれ(px)
+  function shearField(G, w, h, y0, fh, xs0, xs1, Wt) {
+    const ks = []; for (let k = -0.45; k <= 0.4501; k += 0.025) ks.push(k);
+    const ys = []; const dy = Math.max(1, Math.round(fh / 28));
+    for (let y = Math.round(y0 + fh * 0.06); y < Math.min(h - 1, y0 + fh * 0.92); y += dy) ys.push(y);
+    if (ys.length < 4) return () => 0;
+    const pts = [];
+    for (let c = xs0 + Wt * 0.9; c <= xs1 - Wt * 0.9; c += Wt * 0.5) {
+      const a = Math.round(c - Wt * 0.9), b = Math.round(c + Wt * 0.9);
+      let best = -1, bk = 0, sum = 0;
+      for (const k of ks) {
+        const s = k * Wt; let e = 0, prev = null;
+        for (let x = a; x <= b; x++) {
+          let q = 0, m = 0;
+          for (const y of ys) {
+            const fx = x + s * (y - y0) / fh, ix = fx | 0, d = fx - ix;
+            if (ix < 0 || ix >= w - 1) continue;
+            q += G[y * w + ix] * (1 - d) + G[y * w + ix + 1] * d; m++;
+          }
+          q = m ? q / m : 0;
+          if (prev !== null) e += (q - prev) * (q - prev);
+          prev = q;
+        }
+        sum += e; if (e > best) { best = e; bk = k; }
+      }
+      const conf = best / (sum / ks.length) - 1; // 傾きによる差がはっきりしているほど信頼できる
+      if (conf > 0.05) pts.push([c, bk * Wt, conf]);
+    }
+    if (pts.length < 3) return () => 0;
+    const cx = (xs0 + xs1) / 2;
+    const fit = P => {
+      let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+      P.forEach(([x, y, c]) => { x -= cx; sw += c; sx += c * x; sy += c * y; sxx += c * x * x; sxy += c * x * y; });
+      const den = sw * sxx - sx * sx, sl = den > 1e-9 ? (sw * sxy - sx * sy) / den : 0;
+      return [sl, (sy - sl * sx) / sw];
+    };
+    let [sl, ic] = fit(pts);
+    // 外れ値（文字の斜めの線に引っぱられた所）を除いてもう一度
+    const good = pts.filter(([x, y]) => Math.abs(y - (ic + sl * (x - cx))) < Wt * 0.08);
+    if (good.length >= 3) [sl, ic] = fit(good);
+    const lim = Wt * 0.45;
+    return x => Math.max(-lim, Math.min(lim, ic + sl * (x - cx)));
   }
   function trimTop(px, t) {
     const D = px.data, W = px.width;
@@ -2465,6 +2519,17 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
       g.fillText(label, pts[0][0] + 3, pts[0][1] - 4);
     });
     placeFixUI();
+    // 撮影した画像の下部中央に、枚数がおかしいときの案内
+    const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length) ? countShort(it) : '';
+    sm.textContent = short; sm.classList.toggle('show', !!short);
+  }
+  // 画像の上に出す短い案内（枚数が多い・少ない）
+  function countShort(it) {
+    const m = it.melds.length, n = it.hand.filter(t => !t.back).length + (it.win ? 1 : 0);
+    const lo = 13 - 3 * m, hi = 14 - 3 * m;
+    if (n === lo || n === hi) return '';
+    return n < lo ? `⚠️ 手牌が${n}枚（${lo}〜${hi}枚のはず）\n足りない牌の位置をタップで追加`
+                  : `⚠️ 手牌が${n}枚（${lo}〜${hi}枚のはず）\n余分な枠をタップして ✕ で削除`;
   }
   // 選択中の牌の上に牌一覧、下に削除ボタン（✕）を出す
   let selBox = null, popFor = -1;
