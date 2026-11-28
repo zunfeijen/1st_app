@@ -1221,6 +1221,7 @@ const TileVision = (() => {
     const mx = box.w * 0.08, my = box.h * 0.06;
     const x0 = box.x + mx, y0 = box.y + my, bw = box.w - 2 * mx, bh = box.h - 2 * my;
     const sk = box.skew || 0; // 区切り線の傾き：上端から下端までの横ずれ（px）
+    const Q = box.q; // 四隅 [左上x,y, 右上x,y, 右下x,y, 左下x,y]（あれば遠近を直して読む）
     // 出力 (u,v)∈[0,1]² → 元の箱内の座標（回転を戻す）
     for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
       const u = (i + 0.5) / SW, v = (j + 0.5) / SH;
@@ -1229,7 +1230,12 @@ const TileVision = (() => {
       else if (rot === 1) { a = v; b = 1 - u; }
       else if (rot === 2) { a = 1 - u; b = 1 - v; }
       else { a = 1 - v; b = u; }
-      const fx = x0 + a * bw + sk * b - 0.5, fy = y0 + b * bh - 0.5;
+      let fx, fy;
+      if (Q) { // 四辺形（台形）→ 長方形に直して標本化
+        const A = 0.08 + a * 0.84, B = 0.06 + b * 0.88;
+        fx = (1 - B) * ((1 - A) * Q[0] + A * Q[2]) + B * ((1 - A) * Q[6] + A * Q[4]) - 0.5;
+        fy = (1 - B) * ((1 - A) * Q[1] + A * Q[3]) + B * ((1 - A) * Q[7] + A * Q[5]) - 0.5;
+      } else { fx = x0 + a * bw + sk * b - 0.5; fy = y0 + b * bh - 0.5; }
       const ix = Math.max(0, Math.min(W - 2, fx | 0)), iy = Math.max(0, Math.min(H - 2, fy | 0));
       const dx = Math.min(1, Math.max(0, fx - ix)), dy = Math.min(1, Math.max(0, fy - iy));
       const p00 = (iy * W + ix) * 4, p10 = p00 + 4, p01 = p00 + W * 4, p11 = p01 + 4;
@@ -1473,6 +1479,22 @@ const TileVision = (() => {
       if (sh > Wt * 0.75) return null;
       // 縦線の傾き（牌ごと）
       const skewAt = shearField(G, w, h, sb + 1, fh, xs0, xs1, Wt);
+      // 牌の上端（帯の下端）を列ごとに測り、2次式で近似（遠近やレンズの歪みで、端ほど上下にずれる・曲がる）
+      const pid = new Set(pieces.map(c => c.id)), bxs = [], bys = [];
+      for (let x = xs0; x <= xs1; x += 2) {
+        let b = -1;
+        for (let y = Math.max(0, st - sh); y <= Math.min(h - 1, sb + sh); y++) if (pid.has(k2.lab[y * w + x])) b = y;
+        if (b >= 0) { bxs.push(x); bys.push(b); }
+      }
+      const tf = fitQuad(bxs, bys, null, Math.max(2, sh * 0.35));
+      const topAt = x => tf ? Math.max(sb - sh * 0.8, Math.min(sb + sh * 0.8, tf(x))) + 1 : sb + 1;
+      // 牌1枚の四隅（台形）：上端は帯の下端に沿い、左右の辺は測った傾き、高さは hAt(x)
+      const quadFor = (x0, x1, hAt) => {
+        const tl = topAt(x0), tr = topAt(x1), hl = hAt(x0), hr = hAt(x1);
+        const q = [x0, tl, x1, tr, x1 + skewAt(x1) * hr / fh, tr + hr, x0 + skewAt(x0) * hl / fh, tl + hl];
+        return { x: x0, y: Math.min(tl, tr), w: x1 - x0, h: (hl + hr) / 2, skew: skewAt((x0 + x1) / 2), q };
+      };
+      const constH = () => fh;
       // 列の区間（帯がある列）ごとに照合で区切る
       const runs = []; let rs = -1;
       for (let i = 0; i <= L; i++) {
@@ -1494,19 +1516,46 @@ const TileVision = (() => {
         const cache = new Map();
         const scoreFn = (a, b) => {
           const key = a * 10000 + b; if (cache.has(key)) return cache.get(key);
-          const box = { x: xs0 + a, y: sb + 1, w: b - a, h: fh, skew: skewAt(xs0 + (a + b) / 2) };
+          const box = quadFor(xs0 + a, xs0 + b, constH);
           let r = { score: -1 };
           for (const rot of [0, 2]) { const q = classifyBox(px, box, rot, true); if (q.score > r.score) r = Object.assign(q, { rot }); }
           cache.set(key, r); return r;
         };
         const seg = (n ? segmentByMatchN(cands, Wt * 0.78, Wt * 1.22, scoreFn, Wt, n) : segmentByMatch(cands, Wt * 0.7, Wt * 1.3, scoreFn, Wt)) ||
           (() => { const n = Math.max(1, Math.round((e - s + 1) / Wt)), o = []; for (let k = 0; k < n; k++) o.push({ a: Math.round(s + k * (e - s + 1) / n), b: Math.round(s + (k + 1) * (e - s + 1) / n) }); return o; })();
-        for (const { a, b } of seg) tiles.push({ x: xs0 + a, y: sb + 1, w: b - a, h: fh, side: false, H: fh });
+        seg.forEach(({ a, b }, k) => tiles.push({ x: xs0 + a, y: sb + 1, w: b - a, h: fh, side: false, H: fh, runL: k === 0, runR: k === seg.length - 1 }));
       }
       if (tiles.length < 3) return null;
-      // 傾いた枠（平行四辺形）を長方形に直して読む（feature が skew に沿って標本化する）
+      // 牌の下端も牌ごとに測り、2次式で近似（端ほど牌が小さく・低く写ることがある）
+      const hx = [], hy = [], hw = [];
       for (const t of tiles) {
-        t.skew = skewAt(t.x + t.w / 2);
+        const x0 = Math.round(t.x + t.w * 0.15), x1 = Math.round(t.x + t.w * 0.85), top = topAt(t.x + t.w / 2), sk = skewAt(t.x + t.w / 2);
+        const rm = y => { let s = 0, n = 0; const off = sk * (y - top) / fh; for (let x = x0; x <= x1; x += 2) { const xi = Math.round(x + off); if (xi >= 0 && xi < w && y >= 0 && y < h) { s += G[y * w + xi]; n++; } } return n ? s / n : 0; };
+        let bg = -1e9, by = -1;
+        for (let y = Math.round(top + fh * 0.72); y <= Math.min(h - 5, Math.round(top + fh * 1.28)); y++) { const g = rm(y) - rm(y + 4); if (g > bg) { bg = g; by = y + 2; } }
+        if (by > 0 && bg > 8) { hx.push(t.x + t.w / 2); hy.push(by - top); hw.push(bg); }
+      }
+      const hf = hx.length >= 5 ? fitQuad(hx, hy, hw, fh * 0.08) : null;
+      const hAt = x => hf ? Math.max(fh * 0.8, Math.min(fh * 1.2, hf(x))) : fh;
+      for (const t of tiles) Object.assign(t, quadFor(t.x, t.x + t.w, hAt));
+      // 両端の牌は外側に継ぎ目が無く、牌の側面も写り込みやすい → 外側の辺の位置を少しずつ変えて、一番よく読める枠を選ぶ
+      const wMed = (() => { const a = tiles.map(t => t.w).sort((p, q) => p - q); return a[a.length >> 1]; })();
+      const bestRead = b => { let r = null; for (const rot of [0, 2]) { const q = classifyBox(px, b, rot); if (!r || q.score > r.score) r = q; } return r; };
+      for (const t of tiles) {
+        if (!t.runL && !t.runR) continue;
+        let best = null, bv = -1e9;
+        for (const k of [-0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.25]) {
+          const d = k * Wt;
+          const x0 = t.runL ? t.x + d : t.x, x1 = t.runR ? t.x + t.w - d : t.x + t.w;
+          if (x1 - x0 < Wt * 0.55 || x0 < 0 || x1 > w - 1) continue;
+          const b = quadFor(x0, x1, hAt), r = bestRead(b);
+          const v = r.score - 0.12 * Math.abs((x1 - x0) / wMed - 1) - (k ? 0.01 : 0); // 同程度なら元のまま
+          if (v > bv) { bv = v; best = b; }
+        }
+        if (best) Object.assign(t, best);
+      }
+      for (const t of tiles) {
+        delete t.runL; delete t.runR;
         let best = null;
         for (const r of [0, 2]) { const res = classifyBox(px, t, r); res.rot = r; if (!best || res.score > best.score) best = res; }
         Object.assign(t, best);
@@ -1561,6 +1610,36 @@ const TileVision = (() => {
     if (good.length >= 3) [sl, ic] = fit(good);
     const lim = Wt * 0.45;
     return x => Math.max(-lim, Math.min(lim, ic + sl * (x - cx)));
+  }
+  // 重み付き2次式の当てはめ（外れ値を除いて2回）。戻り値: x → y
+  function fitQuad(xs, ys, ws, tol) {
+    if (xs.length < 5) return null;
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, sc = (Math.max(...xs) - Math.min(...xs)) / 2 || 1;
+    let use = xs.map(() => true), coef = null;
+    for (let pass = 0; pass < 2; pass++) {
+      const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r = [0, 0, 0];
+      xs.forEach((x, i) => {
+        if (!use[i]) return;
+        const u = (x - cx) / sc, f = [1, u, u * u], w = ws ? ws[i] : 1;
+        for (let a = 0; a < 3; a++) { r[a] += w * f[a] * ys[i]; for (let b = 0; b < 3; b++) M[a][b] += w * f[a] * f[b]; }
+      });
+      const c = solve3(M, r); if (!c) return coef ? (x => coef[0] + coef[1] * (x - cx) / sc + coef[2] * ((x - cx) / sc) ** 2) : null;
+      coef = c;
+      const f = x => c[0] + c[1] * (x - cx) / sc + c[2] * ((x - cx) / sc) ** 2;
+      use = xs.map((x, i) => Math.abs(ys[i] - f(x)) < tol);
+      if (use.filter(Boolean).length < 5) break;
+    }
+    return x => coef[0] + coef[1] * (x - cx) / sc + coef[2] * ((x - cx) / sc) ** 2;
+  }
+  function solve3(M, r) {
+    const A = M.map((row, i) => row.concat([r[i]]));
+    for (let c = 0; c < 3; c++) {
+      let p = c; for (let i = c + 1; i < 3; i++) if (Math.abs(A[i][c]) > Math.abs(A[p][c])) p = i;
+      if (Math.abs(A[p][c]) < 1e-9) return null;
+      [A[c], A[p]] = [A[p], A[c]];
+      for (let i = 0; i < 3; i++) if (i !== c) { const k = A[i][c] / A[c][c]; for (let j = c; j < 4; j++) A[i][j] -= k * A[c][j]; }
+    }
+    return [A[0][3] / A[0][0], A[1][3] / A[1][1], A[2][3] / A[2][2]];
   }
   function trimTop(px, t) {
     const D = px.data, W = px.width;
@@ -1942,14 +2021,19 @@ const TileAI = (() => {
   function crop(px, box, rot) {
     const D = px.data, W = px.width, H = px.height;
     const mx = box.w * 0.06, my = box.h * 0.05;
-    const x0 = box.x + mx, y0 = box.y + my, bw = box.w - 2 * mx, bh = box.h - 2 * my, sk = box.skew || 0;
+    const x0 = box.x + mx, y0 = box.y + my, bw = box.w - 2 * mx, bh = box.h - 2 * my, sk = box.skew || 0, Q = box.q;
     const out = new Uint8ClampedArray(CW * CH * 3);
     for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
       const u = (i + 0.5) / CW, v = (j + 0.5) / CH;
       let a, b;
       if (rot === 0) { a = u; b = v; } else if (rot === 1) { a = v; b = 1 - u; }
       else if (rot === 2) { a = 1 - u; b = 1 - v; } else { a = 1 - v; b = u; }
-      const fx = x0 + a * bw + sk * b - 0.5, fy = y0 + b * bh - 0.5;
+      let fx, fy;
+      if (Q) { // 四辺形 → 長方形
+        const A = 0.06 + a * 0.88, B = 0.05 + b * 0.9;
+        fx = (1 - B) * ((1 - A) * Q[0] + A * Q[2]) + B * ((1 - A) * Q[6] + A * Q[4]) - 0.5;
+        fy = (1 - B) * ((1 - A) * Q[1] + A * Q[3]) + B * ((1 - A) * Q[7] + A * Q[5]) - 0.5;
+      } else { fx = x0 + a * bw + sk * b - 0.5; fy = y0 + b * bh - 0.5; }
       const ix = Math.max(0, Math.min(W - 2, fx | 0)), iy = Math.max(0, Math.min(H - 2, fy | 0));
       const dx = Math.min(1, Math.max(0, fx - ix)), dy = Math.min(1, Math.max(0, fy - iy));
       const p00 = (iy * W + ix) * 4, p10 = p00 + 4, p01 = p00 + W * 4, p11 = p01 + 4;
@@ -2496,7 +2580,9 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     const iconW = med(d.tiles.map(t => t.w * sx)) || 30;
     d.tiles.forEach((t, i) => {
       const sk = t.skew || 0; // 区切り線の傾き
-      const pts = [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
+      const q = t.q; // 遠近を直した四隅（台形）があればそれを描く
+      const pts = q ? [map(q[0], q[1]), map(q[2], q[3]), map(q[4], q[5]), map(q[6], q[7])]
+        : [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
       const role = roleOf(t), low = !t.back && t.margin !== undefined && t.margin < 0.06;
       g.strokeStyle = i === fixIdx ? '#fff' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
       g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
@@ -2722,6 +2808,8 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 3) drag.moved = true;
     if (!drag.moved) return;
     e.preventDefault();
+    // 手で枠を動かす牌は、台形をやめて長方形＋傾きの形で扱う
+    [drag.t, drag.nl, drag.nr].forEach(o => { if (o) delete o.q; });
     const p = toRot(e), t = drag.t, o = drag.orig, E = drag.edges, min = 6 * p.unit;
     const dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
     if (E.l) { // 左辺（隣とくっついていれば隣の右辺も一緒に）
@@ -2846,7 +2934,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     if (Math.abs(dy) < 0.5 && Math.abs(dh) < 0.5) { camStatus('上下の調整がまだありません。', true); return; }
     const cy = t._base.y + t._base.h / 2;
     const row = d.tiles.filter(o => o !== t && !o.side && Math.abs(o.y + o.h / 2 - cy) < t._base.h * 0.6);
-    row.forEach(o => { o.y += dy; o.h = Math.max(4, o.h + dh); readBox(d, o); });
+    row.forEach(o => { delete o.q; o.y += dy; o.h = Math.max(4, o.h + dh); readBox(d, o); });
     t._base = { y: t.y, h: t.h };
     refreshFromFix(); fixIdx = d.tiles.indexOf(t);
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
