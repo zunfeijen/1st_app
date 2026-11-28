@@ -2493,6 +2493,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     }
     const roleOf = t => it.win === t ? 'win' : it.melds.some(m => m.items.includes(t)) ? 'meld' : 'hand';
     g.lineWidth = Math.max(2, canvasW / 300);
+    const iconW = med(d.tiles.map(t => t.w * sx)) || 30;
     d.tiles.forEach((t, i) => {
       const sk = t.skew || 0; // 区切り線の傾き
       const pts = [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
@@ -2507,21 +2508,43 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
         pts.concat(mids).forEach(([hx, hy]) => { g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); g.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs); });
         g.lineWidth = Math.max(2, canvasW / 300);
       }
-      const label = t.back ? '裏' : NAMES[t.tile];
-      // ラベルの文字は牌の幅に合わせる（重ならないように）
-      const tw0 = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
-      const fpx = Math.round(Math.max(9, Math.min(canvasW / 40, tw0 * 0.42)));
-      g.font = `bold ${fpx}px sans-serif`;
-      g.fillStyle = 'rgba(0,0,0,.7)';
-      const tw = g.measureText(label).width + 6;
-      g.fillRect(pts[0][0], pts[0][1] - fpx - 6, tw, fpx + 6);
-      g.fillStyle = low ? '#ff8a80' : '#fff';
-      g.fillText(label, pts[0][0] + 3, pts[0][1] - 4);
+      // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
+      const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
+      const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2, iy = Math.min(pts[0][1], pts[1][1]) - ih - Math.max(3, iw * 0.12);
+      drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low);
     });
     placeFixUI();
     // 撮影した画像の下部中央に、枚数がおかしいときの案内
     const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length) ? countShort(it) : '';
     sm.textContent = short; sm.classList.toggle('show', !!short);
+  }
+  // 牌の絵（一覧と同じSVG）を画像にして使い回す
+  const iconImgs = [];
+  function tileIcon(t) {
+    if (iconImgs[t]) return iconImgs[t];
+    const im = new Image();
+    im.onload = () => { // 読み込めたら描き直す
+      if (!lastDetect) return;
+      if (!live && !capturing && !photo.hidden) drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height);
+    };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TileArt.svg(t));
+    return (iconImgs[t] = im);
+  }
+  function drawTileIcon(g, t, x, y, w, h, low) {
+    const r = w * 0.14;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = w * 0.15; g.shadowOffsetY = w * 0.05;
+    g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+    if (t < 0) { g.fillStyle = '#c98a2b'; g.fill(); g.restore(); return; } // 裏向き：竹色
+    const gr = g.createLinearGradient(x, y, x + w, y + h);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#eee9dc');
+    g.fillStyle = gr; g.fill();
+    g.shadowColor = 'transparent';
+    g.lineWidth = low ? Math.max(2, w * 0.1) : Math.max(1, w * 0.04);
+    g.strokeStyle = low ? '#ff5a4e' : '#cfc9b8'; g.stroke();
+    const im = tileIcon(t);
+    if (im.complete && im.naturalWidth) g.drawImage(im, x + w * 0.05, y + h * 0.05, w * 0.9, h * 0.9);
+    g.restore();
   }
   // 画像の上に出す短い案内（枚数が多い・少ない）
   function countShort(it) {
