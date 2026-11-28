@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 00:39</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 00:47</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1540,18 +1540,20 @@ const TileVision = (() => {
       const hf = hx.length >= 5 ? fitQuad(hx, hy, hw, fh * 0.08) : null;
       const hAt = x => hf ? Math.max(fh * 0.8, Math.min(fh * 1.2, hf(x))) : fh;
       for (const t of tiles) Object.assign(t, quadFor(t.x, t.x + t.w, hAt));
-      // 両端の牌は外側に継ぎ目が無く、牌の側面も写り込みやすい → 外側の辺の位置を少しずつ変えて、一番よく読める枠を選ぶ
+      // 両端の牌は外側に継ぎ目が無く、枠が狭く切れたり側面が写り込んだりしやすい → 外側の辺を内外に少しずつ動かして、一番よく読める枠を選ぶ（広めを優先）
       const wMed = (() => { const a = tiles.map(t => t.w).sort((p, q) => p - q); return a[a.length >> 1]; })();
       const bestRead = b => { let r = null; for (const rot of [0, 2]) { const q = classifyBox(px, b, rot); if (!r || q.score > r.score) r = q; } return r; };
       for (const t of tiles) {
         if (!t.runL && !t.runR) continue;
         let best = null, bv = -1e9;
-        for (const k of [-0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.25]) {
+        for (const k of [-0.25, -0.2, -0.16, -0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16]) {
           const d = k * Wt;
           const x0 = t.runL ? t.x + d : t.x, x1 = t.runR ? t.x + t.w - d : t.x + t.w;
           if (x1 - x0 < Wt * 0.55 || x0 < 0 || x1 > w - 1) continue;
           const b = quadFor(x0, x1, hAt), r = bestRead(b);
-          const v = r.score - 0.12 * Math.abs((x1 - x0) / wMed - 1) - (k ? 0.01 : 0); // 同程度なら元のまま
+          // 端は狭く切れやすいので、狭い枠ほど強く減点し、同程度なら広いほうを選ぶ
+          const rw = (x1 - x0) / wMed - 1;
+          const v = r.score - (rw < 0 ? 0.2 * -rw : 0.06 * rw) - 0.004 * k / 0.04;
           if (v > bv) { bv = v; best = b; }
         }
         if (best) Object.assign(t, best);
