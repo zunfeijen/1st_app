@@ -42,7 +42,8 @@ button.primary{background:var(--gold);color:#222;border-color:var(--gold);font-w
 /* カメラ */
 .camrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .camrow button{padding:11px 0;font-size:14px}
-.camrow button.live{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}
+.camrow button.cam{background:#b5352c;border-color:#b5352c;color:#fff;font-weight:700}
+.camrow button.cam.live{background:#6e1a14;border-color:#ff8a80;color:#fff}
 .stage{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000;display:none}
 .stage.show{display:block}
 .stage video,.stage canvas.photo{display:block;width:100%;height:auto}
@@ -72,9 +73,8 @@ button.primary{background:var(--gold);color:#222;border-color:var(--gold);font-w
 .tile.dis{opacity:.25}
 .tile.best{outline:3px solid var(--gold);outline-offset:2px}
 
-.palette{display:grid;grid-template-columns:repeat(9,1fr);gap:5px 5px;justify-items:center}
+.palette{display:grid;grid-template-columns:repeat(9,minmax(0,40px));gap:6px;justify-content:center;justify-items:center}
 .palette .tile{width:100%;max-width:40px;height:auto;aspect-ratio:3/4;margin-bottom:4px}
-.prow{grid-column:1/-1;height:2px}
 
 .handrow{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;min-height:50px}
 .handrow .tile{cursor:pointer}
@@ -125,6 +125,9 @@ select option{color:#000}
 details{margin-top:8px;text-align:left;font-size:13px;color:var(--muted)}
 details li{color:var(--ink)}
 summary{cursor:pointer}
+details>summary.sumbtn{list-style:none;background:#5cc8f0;color:#06283a;font-weight:700;font-size:14px;border-radius:10px;padding:11px 12px;text-align:center}
+details>summary.sumbtn::-webkit-details-marker{display:none}
+details[open]>summary.sumbtn{margin-bottom:8px}
 .note{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
 
 /* 待ち・打牌提案の表 */
@@ -153,8 +156,8 @@ summary{cursor:pointer}
 
 <div class="card">
   <div class="camrow">
-    <button id="btnPhoto">📷 撮影して読み取り</button>
-    <button id="btnLive">🎥 ライブ認識</button>
+    <button id="btnPhoto" class="cam">📷 撮影して読み取り</button>
+    <button id="btnLive" class="cam">🎥 ライブ認識</button>
   </div>
   <div class="camrow" id="freezeRow" style="margin-top:6px;grid-template-columns:1fr;display:none"><button id="btnFreeze">⏸ この瞬間で止めて確認・修正する</button></div>
   <div class="camrow" id="shutterRow" style="margin-top:6px;grid-template-columns:2fr 1fr;display:none">
@@ -206,13 +209,14 @@ summary{cursor:pointer}
 
 <div class="card">
   <div class="grid2">
-    <label class="field"><span>場風</span>
-      <select id="bakaze"><option value="27">東場</option><option value="28">南場</option><option value="29">西場</option><option value="30">北場</option></select></label>
-    <label class="field"><span>本場</span><select id="honba"></select></label>
-    <div class="field"><span>上がった人</span><div class="seg" id="oyaSeg"><button data-v="1">親</button><button data-v="0">子</button></div></div>
-    <label class="field"><span>自風</span>
-      <select id="jikaze"><option value="27">東（親）</option><option value="28">南</option><option value="29">西</option><option value="30">北</option></select></label>
+    <div class="field" style="grid-column:1/-1"><span>場</span>
+      <div class="seg" id="bakazeSeg"><button data-v="27">東場</button><button data-v="28">南場</button><button data-v="29">西場</button><button data-v="30">北場</button></div></div>
+    <div class="field" style="grid-column:1/-1"><span>局</span>
+      <div class="seg" id="kyokuSeg"><button data-v="1">1局</button><button data-v="2">2局</button><button data-v="3">3局</button><button data-v="4">4局</button></div></div>
+    <div class="field" style="grid-column:1/-1"><span>上がった人の自風（東＝親）</span>
+      <div class="seg" id="jikazeSeg"><button data-v="27">東（親）</button><button data-v="28">南</button><button data-v="29">西</button><button data-v="30">北</button></div></div>
     <div class="field"><span>上がり方</span><div class="seg" id="tsumoSeg"><button data-v="0">ロン</button><button data-v="1">ツモ</button></div></div>
+    <div class="field"><span>本場</span><div class="stepper" data-k="honba"><button>−</button><b>0</b><button>＋</button></div></div>
     <div class="field"><span>供託（リーチ棒）</span><div class="stepper" data-k="kyotaku"><button>−</button><b>0</b><button>＋</button></div></div>
     <div class="field" style="grid-column:1/-1"><span>ドラ表示牌（入れると手牌のドラを自動で数えます）</span>
       <div class="doraind" id="doraInd"></div></div>
@@ -229,7 +233,7 @@ summary{cursor:pointer}
 
 <div class="card">
   <details>
-    <summary>認識の精度を上げる（お使いの牌を登録）</summary>
+    <summary class="sumbtn">認識の精度を上げる（お使いの牌を登録）</summary>
     <p style="font-size:13px;line-height:1.6;color:var(--ink)">
       いつも遊ぶ場所・明るさで、種類ごとに1列ずつ撮影して登録します。<br>
       ・萬子1〜9、筒子1〜9、索子1〜9は左から順に9枚、字牌は「東南西北白發中」の順に7枚を横一列に並べる<br>
@@ -245,7 +249,7 @@ summary{cursor:pointer}
 </div>
 <div class="card">
   <details id="aiPanel">
-    <summary>AIの学習（使うほど賢くなります）</summary>
+    <summary class="sumbtn">AIの学習（使うほど賢くなります）</summary>
     <p style="font-size:13px;line-height:1.6;color:var(--ink)">
       写真やライブ（⏸で止めたとき）の読み取り結果を確認し、間違いをタップで直してから「✅ この読み取りは正しい」を押すと、牌の画像が学習データとして保存されます。<br>
       データがたまったら「学習する」を押すと、AIがお使いの牌・照明・カメラに合わせて賢くなります。</p>
@@ -2078,7 +2082,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
   const S = {
     tab: 'score',
     hand: [], win: null, melds: [], mode: 'hand', doraInd: [],
-    bakaze: 27, honba: 0, oya: false, jikaze: 28, tsumo: false,
+    bakaze: 27, kyoku: 1, honba: 0, oya: false, jikaze: 28, tsumo: false,
     kyotaku: 0, dora: 0,
     riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false
   };
@@ -2160,7 +2164,6 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
   function renderPalette() {
     const p = $('palette'); p.innerHTML = '';
     for (let t = 0; t < 34; t++) {
-      if (t === 27) { const g = document.createElement('div'); g.className = 'prow'; p.appendChild(g); }
       const el = tileEl(t);
       if (!canTap(t)) el.classList.add('dis');
       el.onclick = () => tap(t);
@@ -2231,14 +2234,10 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     let hint = HINT[S.mode];
     if (S.mode === 'win' && S.tab === 'discard') hint = 'ツモってきた牌（14枚目）を選んでください。';
     $('hint').textContent = hint;
-    $('bakaze').value = S.bakaze; $('honba').value = S.honba;
-    document.querySelectorAll('#oyaSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === S.oya));
-    document.querySelectorAll('#tsumoSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === S.tsumo));
-    const jk = $('jikaze');
-    if (S.oya) S.jikaze = 27; else if (S.jikaze === 27) S.jikaze = 28;
-    jk.value = S.jikaze;
-    [...jk.options].forEach(o => o.disabled = S.oya ? o.value !== '27' : o.value === '27');
-    jk.disabled = S.oya;
+    // 親か子かは自風だけで決まる（東＝親）
+    S.oya = S.jikaze === 27;
+    const segOn = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+    segOn('bakazeSeg', S.bakaze); segOn('kyokuSeg', S.kyoku); segOn('jikazeSeg', S.jikaze); segOn('tsumoSeg', S.tsumo ? 1 : 0);
     document.querySelectorAll('.stepper').forEach(st => st.querySelector('b').textContent = S[st.dataset.k]);
     $('doraLabel').textContent = S.doraInd.length ? '追加のドラ（裏ドラなど）' : 'ドラ（裏ドラ含む）';
 
@@ -2286,7 +2285,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     return `
       ${p.label ? `<div class="lim">${p.label}</div>` : ''}
       <div class="big">${fmt(p.winnerTotal)}<small> 点</small></div>
-      <div class="hf">${S.oya ? '親' : '子'}の${tsumo ? 'ツモ' : 'ロン'}　${hf}${tsumoLabel ? '　' + tsumoLabel : ''}${S.honba ? `（${S.honba}本場）` : ''}</div>
+      <div class="hf">${'東南西北'[S.bakaze - 27]}場${S.kyoku}局${S.honba ? ` ${S.honba}本場` : ''}　${S.oya ? '親' : '子'}の${tsumo ? 'ツモ' : 'ロン'}　${hf}${tsumoLabel ? '　' + tsumoLabel : ''}</div>
       <div class="pay">${pay}</div>
       <ul class="yaku">${yaku}</ul>${fuD}
       ${r.yakuman && r.yakumanCount > 1 ? '<p class="note">ダブル役満なしのため役満1倍で計算</p>' : ''}`;
@@ -3020,12 +3019,13 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     render();
   });
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m === 'fix') return; endFix(); S.mode = b.dataset.m; render(); });
-  const hb = $('honba'); for (let i = 0; i <= 20; i++) hb.add(new Option(i + '本場', i));
-  hb.onchange = () => { S.honba = +hb.value; render(); };
-  $('bakaze').onchange = e => { S.bakaze = +e.target.value; render(); };
-  $('jikaze').onchange = e => { S.jikaze = +e.target.value; render(); };
-  document.querySelectorAll('#oyaSeg button').forEach(b => b.onclick = () => { S.oya = b.dataset.v === '1'; render(); });
-  document.querySelectorAll('#tsumoSeg button').forEach(b => b.onclick = () => { S.tsumo = b.dataset.v === '1'; render(); });
+  // 場・局・自風・上がり方はボタンで選ぶ（場と局は次回も同じ値から始める）
+  const segBind = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { fn(+b.dataset.v); render(); });
+  segBind('bakazeSeg', v => { S.bakaze = v; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); });
+  segBind('kyokuSeg', v => { S.kyoku = v; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); });
+  segBind('jikazeSeg', v => { S.jikaze = v; });
+  segBind('tsumoSeg', v => { S.tsumo = v === 1; });
+  { const ba = store.get('mj_ba', null); if (ba) { S.bakaze = ba.bakaze; S.kyoku = ba.kyoku; } }
   document.querySelectorAll('.stepper').forEach(st => {
     const [minus, , plus] = st.children, k = st.dataset.k;
     minus.onclick = () => { S[k] = Math.max(0, S[k] - 1); render(); };
@@ -3046,10 +3046,10 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     render();
   };
   S.tab = store.get('mj_tab', 'score');
-  S.roi = store.get('mj_roi', 0.33);
+  S.roi = store.get('mj_roi2', 0);
   $('roi').value = String(S.roi);
   $('roi').onchange = e => {
-    S.roi = +e.target.value; store.set('mj_roi', S.roi);
+    S.roi = +e.target.value; store.set('mj_roi2', S.roi);
     if (live) { history = []; S._liveKey = ''; camStatus('認識する範囲を変更しました'); return; }
     if (lastImg) rerunPhoto(); // 同じ写真を新しい範囲で読み直す
   };
