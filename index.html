@@ -33,6 +33,7 @@ button{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px
 button:active{transform:scale(.96)}
 button:disabled{opacity:.3}
 button.primary{background:var(--gold);color:#222;border-color:var(--gold);font-weight:700}
+button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700}
 
 /* 画面モード */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}
@@ -46,6 +47,7 @@ button.primary{background:var(--gold);color:#222;border-color:var(--gold);font-w
 .camrow button.cam.live{background:#6e1a14;border-color:#ff8a80;color:#fff}
 .stage{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000;display:none}
 .stage.show{display:block}
+.stage.small{width:50%;margin-left:auto;margin-right:auto}
 .stage video,.stage canvas.photo{display:block;width:100%;height:auto}
 .stage video[hidden],.stage canvas.photo[hidden]{display:none}
 .stage canvas.overlay{position:absolute;left:0;top:0;pointer-events:none}
@@ -173,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
   </div>
   <p class="status" id="camStatus"></p>
   <div class="camrow" id="confirmRow" style="margin-top:6px;grid-template-columns:1fr;display:none">
-    <button id="btnConfirm" class="primary">✅ この読み取りは正しい（学習データに保存）</button></div>
+    <button id="btnConfirm" class="sky">✅ この読み取りは正しい（学習データに保存）</button></div>
   <div class="fixbar" id="fixbar">
     <span id="fixLabel"></span>
     <button id="fixWin">上がり牌にする</button>
@@ -2493,7 +2495,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
   // ---- 静止画 ----
   // 📷 その場で撮影：アプリ内でカメラを開き、「撮影する」でその瞬間を読み取る
   $('btnPhoto').onclick = async () => {
-    if (capturing) return;
+    if (capturing) { stopCapture(); camStatus(''); return; } // 起動中に押したら終了
     stopLive();
     const ok = await openCamera(true);
     if (!ok) { // カメラが使えない画面では、端末の撮影・画像選択に切り替える
@@ -2501,6 +2503,8 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
       $('filePhoto').click(); return;
     }
     capturing = true;
+    $('btnPhoto').textContent = '📷 カメラ起動中…（押すと終了）'; $('btnPhoto').classList.add('live');
+    stage.classList.add('small');
     $('shutterRow').style.display = 'grid';
     camStatus('手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
     guideLoop();
@@ -2756,6 +2760,8 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
   function stopCapture(keepStage) {
     if (!capturing) return;
     capturing = false;
+    $('btnPhoto').textContent = '📷 撮影して読み取り'; $('btnPhoto').classList.remove('live');
+    stage.classList.remove('small');
     $('shutterRow').style.display = 'none';
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
@@ -2783,7 +2789,8 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
       camStatus('カメラを開けませんでした' + (camErr ? `（${camErr}）` : '') + '。この画面ではカメラが使えないか、許可されていません。GitHub Pages や PC で開いたアプリでお使いください。', true); return;
     }
     live = true; history = []; S._liveKey = ''; lastDetect = null; lastImg = null; endFix(); showConfirm(false);
-    $('btnLive').textContent = '⏹ ライブ停止'; $('btnLive').classList.add('live');
+    $('btnLive').textContent = '🎥 ビデオ起動中…（押すと停止）'; $('btnLive').classList.add('live');
+    stage.classList.add('small');
     $('freezeRow').style.display = 'grid';
     camStatus('認識中…牌全体が画面に入るように構えてください');
     loop();
@@ -2793,6 +2800,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
     $('btnLive').textContent = '🎥 ライブ認識'; $('btnLive').classList.remove('live');
+    stage.classList.remove('small');
     $('freezeRow').style.display = 'none';
     if (!video.hidden) { video.hidden = true; stage.classList.remove('show'); }
   }
