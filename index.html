@@ -45,7 +45,14 @@ button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700
 .camrow button{padding:11px 0;font-size:14px}
 .camrow button.cam{background:#b5352c;border-color:#b5352c;color:#fff;font-weight:700}
 .camrow button.cam.live{background:#6e1a14;border-color:#ff8a80;color:#fff}
-.stage{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#000;display:none}
+.stage{position:relative;margin-top:8px;border-radius:10px;background:#000;display:none}
+.stage video,.stage canvas.photo{border-radius:10px}
+.tilepop{position:absolute;z-index:20;display:none;grid-template-columns:repeat(9,1fr);gap:3px;padding:6px;background:rgba(20,28,24,.96);border:2px solid #5cc8f0;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.tilepop.show{display:grid}
+.tilepop .tile{width:100%;height:auto;aspect-ratio:3/4;padding:1.5px;cursor:pointer}
+.tilepop .tile.cur{outline:3px solid #e9c46a;outline-offset:1px}
+.boxdel{position:absolute;z-index:21;display:none;width:32px;height:32px;padding:0;border-radius:50%;background:#d23b30;border:2px solid #fff;color:#fff;font-size:17px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.boxdel.show{display:block}
 .stage.show{display:block}
 .stage.small{width:50%;margin-left:auto;margin-right:auto}
 .stage video,.stage canvas.photo{display:block;width:100%;height:auto}
@@ -172,6 +179,8 @@ details[open]>summary.sumbtn{margin-bottom:8px}
     <video id="video" playsinline muted autoplay hidden></video>
     <canvas class="photo" id="photo"></canvas>
     <canvas class="overlay" id="overlay"></canvas>
+    <div class="tilepop" id="tilePop"></div>
+    <button class="boxdel" id="boxDel" type="button" title="この牌を削除">✕</button>
   </div>
   <p class="status" id="camStatus"></p>
   <div class="camrow" id="confirmRow" style="margin-top:6px;grid-template-columns:1fr;display:none">
@@ -2415,6 +2424,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     overlay.style.left = (ew - iw * k) / 2 + 'px'; overlay.style.top = (eh - ih * k) / 2 + 'px';
     const g = overlay.getContext('2d');
     g.clearRect(0, 0, canvasW, canvasH);
+    selBox = null;
     const sx = canvasW / d.debug.w0, sy = canvasH / d.debug.h0;
     const ang = d.angle, cw = d.debug.w, ch = d.debug.h;
     const map = (x, y) => { // 回転後座標 → 元画像座標
@@ -2435,6 +2445,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
       const role = roleOf(t), low = !t.back && t.margin !== undefined && t.margin < 0.06;
       g.strokeStyle = i === fixIdx ? '#fff' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
       g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+      if (i === fixIdx) selBox = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])), cw: canvasW };
       if (i === fixIdx) { // 選択中の枠：辺の中点と角に持ち手
         const hs = Math.max(8, canvasW / 90);
         g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = Math.max(1, canvasW / 600);
@@ -2453,7 +2464,41 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
       g.fillStyle = low ? '#ff8a80' : '#fff';
       g.fillText(label, pts[0][0] + 3, pts[0][1] - 4);
     });
+    placeFixUI();
   }
+  // 選択中の牌の上に牌一覧、下に削除ボタン（✕）を出す
+  let selBox = null, popFor = -1;
+  function placeFixUI() {
+    const pop = $('tilePop'), del = $('boxDel');
+    const t = lastDetect && lastDetect.d.tiles[fixIdx];
+    if (!selBox || !t || live || capturing || photo.hidden || (drag && drag.moved)) { pop.classList.remove('show'); del.classList.remove('show'); return; }
+    const k = parseFloat(overlay.style.width) / selBox.cw, ox = parseFloat(overlay.style.left) || 0, oy = parseFloat(overlay.style.top) || 0;
+    const bx0 = ox + selBox.x0 * k, bx1 = ox + selBox.x1 * k, by0 = oy + selBox.y0 * k, by1 = oy + selBox.y1 * k;
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    if (popFor !== t.tile + ':' + fixIdx || !pop.childElementCount) { // 一覧を作る（今の牌に印）
+      pop.innerHTML = '';
+      for (let n = 0; n < 34; n++) {
+        const el = tileEl(n); if (!t.back && n === t.tile) el.classList.add('cur');
+        el.onpointerdown = ev => ev.stopPropagation();
+        el.onclick = ev => { ev.stopPropagation(); fixApply(n); };
+        pop.appendChild(el);
+      }
+      popFor = t.tile + ':' + fixIdx;
+    }
+    pop.classList.add('show');
+    const pw = Math.min(sw - 8, 320); pop.style.width = pw + 'px';
+    const ph = pop.offsetHeight;
+    // 横は牌の中心に合わせて画面内に収める。縦は枠の上（入らなければ✕の下）
+    pop.style.left = Math.max(4, Math.min(sw - pw - 4, (bx0 + bx1) / 2 - pw / 2)) + 'px';
+    const gap = 22, above = by0 - gap - ph;
+    const stageTop = stage.getBoundingClientRect().top + window.scrollY;
+    pop.style.top = (stageTop + above >= 4 ? above : by1 + 50) + 'px';
+    del.classList.add('show');
+    del.style.left = Math.max(0, Math.min(sw - 32, (bx0 + bx1) / 2 - 16)) + 'px';
+    del.style.top = Math.min(sh - 34, by1 + 10) + 'px';
+  }
+  $('boxDel').onpointerdown = ev => ev.stopPropagation();
+  $('boxDel').onclick = ev => { ev.stopPropagation(); $('fixDel').onclick(); };
 
   function recognizeImage(img) {
     if (!TileVision.hasTemplates()) loadTemplates();
@@ -2626,7 +2671,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     if (i < 0) { i = addTileAt(x, y); if (i < 0) return; }
     fixIdx = i; S.mode = 'fix';
     const t = d.tiles[i];
-    $('fixLabel').textContent = `選択中：${t.back ? '裏向きの牌' : NAMES[t.tile]} → 一覧から正しい牌をタップ。枠の辺・角をドラッグで大きさ調整、隣とくっついた辺は切れ目ごと動きます`;
+    $('fixLabel').textContent = `選択中：${t.back ? '裏向きの牌' : NAMES[t.tile]} → 上の一覧から正しい牌をタップ（✕で削除）。枠の辺・角をドラッグで大きさ調整、隣とくっついた辺は切れ目ごと動きます`;
     $('fixbar').classList.add('show');
     photo.style.touchAction = 'none'; // 選択中は写真の上でスクロールしない
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
@@ -2669,7 +2714,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     const near = row.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
     const t = readBox(d, { x: x0, y: top, w: x1 - x0, h, side: false, skew: near ? near.skew || 0 : 0, added: true });
     d.tiles.push(t); refreshFromFix();
-    fixMsg(`牌を追加しました（${NAMES[t.tile]}と読みました）。違っていたら下の一覧から正しい牌をタップ。`);
+    fixMsg(`牌を追加しました（${NAMES[t.tile]}と読みました）。違っていたら上に出た一覧から正しい牌をタップ。`);
     return d.tiles.indexOf(t);
   }
   // 修正後の牌でグループを作り直す（位置は同じ）
@@ -2682,7 +2727,7 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     endFix(); refreshFromFix();
     camStatus('修正しました。この牌の見た目を覚えたので、次から間違えにくくなります。');
   }
-  function endFix() { fixIdx = -1; $('fixbar').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
+  function endFix() { fixIdx = -1; popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
   $('fixCancel').onclick = () => { endFix(); drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); render(); };
   // 1つの枠に2枚入っている → 半分ずつに分ける
   $('fixSplit').onclick = () => {
