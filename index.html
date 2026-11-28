@@ -3055,12 +3055,25 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     try {
       await DB.add(samples);
       showConfirm(false);
-      camStatus(`学習データに保存しました（牌${used.length}枚）。下の「AIの学習」から学習できます。`);
+      // 5回保存するごとに自動で学習
+      const AUTO_EVERY = 5, n = (+store.get('mj_confirm_n', 0) || 0) + 1;
+      store.set('mj_confirm_n', n);
+      const left = AUTO_EVERY - n % AUTO_EVERY;
       updateAiInfo();
+      if (n % AUTO_EVERY === 0) {
+        camStatus(`学習データに保存しました（牌${used.length}枚）。5回たまったので自動で学習します…`);
+        setTimeout(() => trainAI(true), 50);
+      } else camStatus(`学習データに保存しました（牌${used.length}枚）。あと${left}回保存すると自動で学習します（「AIの学習」からすぐ学習することもできます）。`);
     } catch (e) { camStatus('この画面では学習データを保存できません。GitHub Pages や PC で開いたアプリでお使いください。', true); }
   };
   // 学習
-  $('btnTrain').onclick = async () => {
+  $('btnTrain').onclick = () => trainAI(false);
+  let training = false;
+  async function trainAI(auto) {
+    if (training) return; training = true;
+    try { await trainAI0(auto); } finally { training = false; }
+  }
+  async function trainAI0(auto) {
     const st = $('aiStatus'); st.classList.remove('err');
     let all = []; try { all = await DB.all() || []; } catch (e) {}
     const pos = all.filter(s => s.label < 34);
@@ -3070,16 +3083,17 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
     try {
       const m = await TileAI.train(all.map(s => ({ label: s.label, img: TileAI.b64ToU8(s.img) })), {
         epochs: 20, aug: 10, augNeg: 1, base: BASE_MODEL, lambda: 0.01,
-        onProgress: (e, n) => { st.textContent = `学習中… ${e}/${n}`; }
+        onProgress: (e, n) => { st.textContent = `学習中… ${e}/${n}`; if (auto) camStatus(`🧠 自動で学習中… ${e}/${n}（そのまま使えます）`); }
       });
       TileAI.setModel(m);
       try { await DB.set('model', TileAI.exportModel(m)); } catch (e) {}
       st.textContent = `学習しました（${Math.round((performance.now() - t0) / 1000)}秒・データ${all.length}件）。`;
       updateAiInfo();
-      if (lastImg && !live) rerunPhoto();
-    } catch (e) { st.textContent = '学習中にエラーが起きました：' + (e.message || e); st.classList.add('err'); }
+      if (auto) camStatus(`🧠 自動で学習しました（データ${all.length}件）。次の読み取りから新しいAIを使います。`);
+      else if (lastImg && !live) rerunPhoto();
+    } catch (e) { st.textContent = '学習中にエラーが起きました：' + (e.message || e); st.classList.add('err'); if (auto) camStatus('自動学習でエラーが起きました。「AIの学習」から手動で学習してください。', true); }
     $('btnTrain').disabled = false;
-  };
+  }
   $('btnAiReset').onclick = async () => {
     try { await DB.del('model'); } catch (e) {}
     TileAI.setModel(BASE_MODEL); $('aiStatus').textContent = 'AIを最初の状態に戻しました（学習データは残っています）。'; updateAiInfo();
