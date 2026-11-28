@@ -2529,6 +2529,17 @@ const TILE_AI_BASE = {"W": "Ap48PvqpJj1RNiS+nhIHvmodrj12MDA9Vw2mvFG6ir0fzHM81BWz
   };
 
   // 写真の牌をタップして修正
+  // 写真の表示サイズが変わったら（ウィンドウの拡大縮小・画面の回転など）枠を描き直す
+  let resizeTimer = 0;
+  const redrawPhotoOverlay = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (lastDetect && !live && !capturing && !photo.hidden) drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height);
+    }, 50);
+  };
+  if (window.ResizeObserver) new ResizeObserver(redrawPhotoOverlay).observe(photo);
+  window.addEventListener('resize', redrawPhotoOverlay);
+
   // 画面上の位置 → 認識に使った（傾き補正後の）座標
   function toRot(e) {
     const rect = photo.getBoundingClientRect(), d = lastDetect.d;
