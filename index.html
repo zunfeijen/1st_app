@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:22</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:25</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2920,7 +2920,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(mx, fy, W - mx * 2, fh);
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2, W / 250); g.setLineDash([]);
     g.strokeRect(mx, fy, W - mx * 2, fh);
-    const fs = Math.max(14, Math.round(W / 30));
+    const fs = Math.max(9, Math.round(W / 60));
     g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
     g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = fs * 0.4;
     g.fillStyle = '#fff'; g.fillText('枠内に収まるように撮影してください', W / 2, fy - fs * 0.4);
@@ -3328,6 +3328,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     photo.getContext('2d').drawImage(video, 0, 0);
     stopLive(); stopCapture(true);
     photo.hidden = false; video.hidden = true; stage.classList.add('show');
+    // 読み取りが終わるまでの間も、撮影時の補助枠の表示を消し、写真の大きさに合わせた表示にする
+    lastDetect = null; lastGuide = true;
+    drawOverlay({ tiles: [], angle: 0, debug: { w0: photo.width, h0: photo.height, w: photo.width, h: photo.height } }, { hand: [], win: null, melds: [] }, photo.width, photo.height);
     camStatus('読み取り中…');
     const img = new Image(); img.src = photo.toDataURL('image/jpeg', 0.92);
     img.decode().then(() => setTimeout(() => {
