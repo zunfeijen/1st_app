@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 17:08</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 17:21</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1914,6 +1914,34 @@ const TileVision = (() => {
     }
     return { melds, rest };
   }
+  // 鳴きの塊は「同じ牌3〜4枚（ポン・カン）」か「同じ種類の連続した3枚（チー）」のはず。
+  // この前提で、塊の牌をまとめて読み直す（各牌の候補の点数の合計が最大になる組み合わせ）。
+  // それでも無理がある（点数が大きく下がる・手で直した牌と矛盾する）ときは doubt を立てる
+  function resolveMeld(m) {
+    const vis = m.items.filter(t => !t.back);
+    if (vis.length < 2) return m;
+    const sc = (t, k) => {
+      if (t.userLabel) return t.tile === k ? 0 : -50; // 手で直した牌は変えない
+      if (t.all && t.all.has(k)) return t.all.get(k);
+      return t.tile === k ? 0.6 : -0.3;
+    };
+    const cur = vis.reduce((a, t) => a + sc(t, t.tile), 0);
+    let best = null, bv = -1e9;
+    const tryLab = lab => { const s = vis.reduce((a, t, i) => a + sc(t, lab[i]), 0); if (s > bv) { bv = s; best = lab; } };
+    for (let k = 0; k < 34; k++) tryLab(vis.map(() => k)); // ポン・カン
+    if (vis.length === 3 && m.items.length === 3) { // チー（並び順は問わない）
+      const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+      for (let su = 0; su < 3; su++) for (let s = 0; s < 7; s++) for (const p of perms) tryLab(p.map(i => su * 9 + s + i));
+    }
+    const cost = cur - bv, changed = vis.filter((t, i) => t.tile !== best[i]).length;
+    vis.forEach((t, i) => { if (t.tile !== best[i]) { if (t.tile0 === undefined) t.tile0 = t.tile; t.tile = best[i]; t.meldFixed = true; } });
+    m.doubt = bv < -10 || cost > 0.3 + 0.1 * changed;
+    if (m.doubt) vis.forEach(t => { t.meldDoubt = true; });
+    const ts = vis.map(t => t.tile).sort((a, b) => a - b);
+    if (m.type !== 'ankan' && m.type !== 'minkan') m.type = ts[0] === ts[ts.length - 1] ? 'pon' : 'chi';
+    m.tile = ts[0]; m.valid = true;
+    return m;
+  }
   // 手牌の列から離れすぎた塊（画面端の物や手など）を除く
   function nearMain(groups) {
     if (groups.length < 2) return groups;
@@ -1944,8 +1972,14 @@ const TileVision = (() => {
   function interpret(groups0) {
     const groups = nearMain(groups0);
     const melds = [], rest = [];
+    // 前回、鳴きとして読み直した牌はいったん元の読みに戻す（並びが変わって手牌になることもある）
+    for (const g of groups) g.items.forEach(t => {
+      t.meldDoubt = false;
+      if (t.meldFixed && !t.userLabel) { t.tile = t.tile0; t.meldFixed = false; }
+    });
     for (const g of groups) {
       const p = peelMelds(g.items);
+      p.melds.forEach(resolveMeld);
       melds.push(...p.melds);
       if (p.rest.length) rest.push({ items: p.rest, x: p.rest[0].x });
     }
@@ -2599,7 +2633,15 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
   const camStatus = (msg, err) => { $('camStatus').textContent = msg; $('camStatus').classList.toggle('err', !!err); };
 
   // 認識結果を手牌に反映
+  // 読み取った手牌の枚数が正しいか（鳴きの数から決まる：鳴き0回で13〜14枚、1回で10〜11枚…。カンも1回の鳴き）
+  function countState(it) {
+    const m = it.melds.length, n = it.hand.filter(t => !t.back).length + (it.win ? 1 : 0);
+    const lo = 13 - 3 * m, hi = 14 - 3 * m;
+    return { m, n, lo, hi, ok: n >= lo && n <= hi };
+  }
   function applyRecognition(it) {
+    // 枚数が多すぎる・少なすぎるときは、手牌に反映しない（直してから反映する）
+    if (!countState(it).ok) { S.winHint = false; S.hand = []; S.win = null; S.melds = []; S.mode = 'hand'; return false; }
     const hand = it.hand.map(t => t.tile), melds = it.melds.filter(m => m.valid !== false).map(m => ({ type: m.type, tile: m.tile }));
     let win = it.win ? it.win.tile : null;
     const need = 13 - 3 * melds.length;
@@ -2615,7 +2657,10 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
     // 上がりの形なのに上がり牌が離れていないときは案内（14枚でも上がっていなければ打牌を考え中なので出さない）
     S.winHint = false;
     if (S.tab !== 'wait' && !it.win && S.win !== null && S.hand.length === need && MJA.shanten(S.hand.concat([S.win]), melds.length) === -1) S.winHint = true;
+    return true;
   }
+  // 鳴きの塊がポン・チー・カンの形にならないときの案内
+  const meldHint = it => it.melds.some(m => m.doubt) ? '⚠️ 赤枠の鳴きの牌が、ポン（同じ牌3枚）・チー（同じ種類の連続3枚）・カン（同じ牌4枚）の形になりません。牌をタップして正しい牌に直してください。' : '';
   const WIN_HINT = '上がりの形です。上がり牌を手牌から少し右に離して置いてください（今は右端の牌を上がり牌として計算しています）';
 
   // 認識結果の枠を描く（回転補正を戻して元画像に重ねる）
@@ -2648,7 +2693,7 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
       const q = t.q; // 遠近を直した四隅（台形）があればそれを描く
       const pts = q ? [map(q[0], q[1]), map(q[2], q[3]), map(q[4], q[5]), map(q[6], q[7])]
         : [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
-      const role = roleOf(t), low = !t.back && t.margin !== undefined && t.margin < 0.06;
+      const role = roleOf(t), low = !t.back && ((t.margin !== undefined && t.margin < 0.06) || t.meldDoubt);
       g.strokeStyle = i === fixIdx ? '#fff' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
       g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
       if (i === fixIdx) selBox = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])), cw: canvasW };
@@ -2699,11 +2744,12 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
   }
   // 画像の上に出す短い案内（枚数が多い・少ない）
   function countShort(it) {
-    const m = it.melds.length, n = it.hand.filter(t => !t.back).length + (it.win ? 1 : 0);
-    const lo = 13 - 3 * m, hi = 14 - 3 * m;
-    if (n === lo || n === hi) return '';
-    return n < lo ? `⚠️ 手牌が${n}枚（${lo}〜${hi}枚のはず）\n足りない牌の位置をタップで追加`
-                  : `⚠️ 手牌が${n}枚（${lo}〜${hi}枚のはず）\n余分な枠をタップして ✕ で削除`;
+    const { m, n, lo, hi, ok } = countState(it);
+    const md = it.melds.some(x => x.doubt) ? '⚠️ 赤枠の鳴きがポン・チー・カンの形になりません' : '';
+    if (ok) return md;
+    const mt = m ? `鳴き${m}回で` : '';
+    return (n < lo ? `⚠️ 手牌が${n}枚で少なすぎます（${mt}${lo}〜${hi}枚のはず）\n足りない牌の位置をタップで追加`
+                   : `⚠️ 手牌が${n}枚で多すぎます（${mt}${lo}〜${hi}枚のはず）\n余分な枠をタップして ✕ で削除`) + (md ? '\n' + md : '');
   }
   // 選択中の牌の上に牌一覧、下に削除ボタン（✕）を出す
   let selBox = null, popFor = -1;
@@ -2747,7 +2793,7 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
     lastDetect = { d, it };
     const ms = Math.round(performance.now() - t0);
     const used = it.hand.concat(it.win ? [it.win] : [], it.melds.flatMap(m => m.items)).filter(t => !t.back);
-    const n = used.length, low = used.filter(t => t.margin < 0.06).length;
+    const n = used.length, low = used.filter(t => t.margin < 0.06 || t.meldDoubt).length;
     if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮影してください。写真の牌の上をタップすると、手で追加することもできます。', true);
     else {
       const ch = countHint(it);
@@ -2757,13 +2803,12 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
   }
   // 枚数が手牌としておかしいときの案内（手牌＋上がり牌は 鳴き0回で13〜14枚、1回で10〜11枚…）
   function countHint(it) {
-    const m = it.melds.length, n = it.hand.filter(t => !t.back).length + (it.win ? 1 : 0);
-    const lo = 13 - 3 * m, hi = 14 - 3 * m;
-    if (n === lo || n === hi) return '';
+    const { m, n, lo, hi, ok } = countState(it), mh = meldHint(it);
+    if (ok) return mh;
     const mtxt = m ? `（鳴き${m}回なので${lo}〜${hi}枚）` : '（13〜14枚）';
-    return n < lo
-      ? `⚠️ 手牌が${n}枚しか見つかっていません${mtxt}。見つかっていない牌の上をタップすると追加できます。2枚が1つの枠になっていたら、その牌をタップして「2枚に分ける」。`
-      : `⚠️ 手牌が${n}枚見つかりました${mtxt}。余分な枠をタップして「削除」、1枚が2つに割れていたら「右の牌とまとめる」。`;
+    return (n < lo
+      ? `⚠️ 手牌が${n}枚で少なすぎます${mtxt}。枚数が合うまで手牌には反映しません。見つかっていない牌の上をタップすると追加できます。2枚が1つの枠になっていたら、その牌をタップして「2枚に分ける」。`
+      : `⚠️ 手牌が${n}枚で多すぎます${mtxt}。枚数が合うまで手牌には反映しません。余分な枠をタップして ✕ で削除、1枚が2つに割れていたら「右の牌とまとめる」。`) + (mh ? '　' + mh : '');
   }
 
   // 映像の上に案内を表示
@@ -3136,7 +3181,7 @@ const TILE_AI_BASE = {"W": "zAJlPFuXwL0egQa+mrwUvjVuj7xYMdm8vz4IvUHwN70zk6892IJt
         }
         const ms = Math.round(performance.now() - t0);
         if (S.winHint) { camStatus('⚠️ ' + WIN_HINT, true); drawBanner('上がり牌を少し離して置いてください'); }
-        else camStatus(n ? `ライブ認識中：${n}枚（${ms}ms）` : `ライブ認識中：牌が見つかりません（${ms}ms）。牌全体が「認識する範囲」に入るように映してください`);
+        else camStatus(n ? `ライブ認識中：${n}枚（${ms}ms）` + (countState(it).ok ? '' : `　⚠️ 枚数が合わないので手牌に反映していません（${countState(it).lo}〜${countState(it).hi}枚のはず）`) : `ライブ認識中：牌が見つかりません（${ms}ms）。牌全体が「認識する範囲」に入るように映してください`);
       } catch (err) {
         camStatus('認識中にエラーが起きました（' + (err && err.message || err) + '）。続けて認識します。', true);
       } finally { busy = false; }
