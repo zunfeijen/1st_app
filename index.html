@@ -166,7 +166,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:42</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:43</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3104,6 +3104,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         pts.forEach(([hx, hy]) => { g.beginPath(); g.arc(hx, hy, hs * 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); });
         g.fillStyle = '#fff'; g.globalAlpha = 1;
         g.lineWidth = Math.max(1, canvasW / 600);
+      }
+      if (role === 'win') { // 上がり牌：枠の下に小さく表記
+        const fs = Math.max(9, Math.min(canvasW / 40, iconW * 0.3));
+        const bx = (pts[2][0] + pts[3][0]) / 2, by = Math.max(pts[2][1], pts[3][1]) + fs * 0.25;
+        g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+        g.lineWidth = Math.max(2, fs * 0.25); g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText('上がり牌', bx, by);
+        g.fillStyle = '#e9c46a'; g.fillText('上がり牌', bx, by);
+        g.textAlign = 'start'; g.textBaseline = 'alphabetic'; g.lineWidth = Math.max(1, canvasW / 600);
       }
       // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
