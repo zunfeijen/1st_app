@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:20</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:22</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2904,6 +2904,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low);
     });
     if (live || capturing) drawShootGuide(g, canvasW, canvasH);
+    else if (lastGuide && !photo.hidden) { // アプリで撮った写真：読まなかった枠の外を暗く
+      const y0 = (GUIDE.y0 - GUIDE.pad) * canvasH, y1 = (GUIDE.y1 + GUIDE.pad) * canvasH;
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, canvasW, y0); g.fillRect(0, y1, canvasW, canvasH - y1);
+    }
     placeFixUI();
     // 撮影した画像の下部中央に、枚数がおかしいときの案内
     const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length) ? countShort(it) : '';
@@ -2911,7 +2915,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   // 撮影の補助枠：画面中央に横いっぱいの白い半透明の枠と、その上に案内文
   function drawShootGuide(g, W, H) {
-    const mx = W * 0.02, fh = H * 0.36, fy = (H - fh) / 2;
+    const mx = W * 0.02, fy = H * GUIDE.y0, fh = H * (GUIDE.y1 - GUIDE.y0);
     g.save();
     g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(mx, fy, W - mx * 2, fh);
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2, W / 250); g.setLineDash([]);
@@ -2993,7 +2997,22 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   $('boxDel').onpointerdown = ev => ev.stopPropagation();
   $('boxDel').onclick = ev => { ev.stopPropagation(); $('fixDel').onclick(); };
 
-  function recognizeImage(img) {
+  // 撮影の補助枠（画面の高さに対する割合）。アプリで撮った写真・ライブ認識では、枠の外は読まない
+  const GUIDE = { y0: 0.32, y1: 0.68, pad: 0.04 };
+  let lastGuide = false;
+  // 枠の外を暗く塗りつぶした画像を作る（座標は元の画像と同じ）
+  function guideMasked(src) {
+    const W = src.videoWidth || src.naturalWidth || src.width, H = src.videoHeight || src.naturalHeight || src.height;
+    const sc = Math.min(1, 1400 / Math.max(W, H));
+    const c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc);
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0, c.width, c.height);
+    const y0 = Math.max(0, (GUIDE.y0 - GUIDE.pad) * c.height), y1 = Math.min(c.height, (GUIDE.y1 + GUIDE.pad) * c.height);
+    g.fillStyle = '#1e1e1e'; g.fillRect(0, 0, c.width, y0); g.fillRect(0, y1, c.width, c.height - y1);
+    return c;
+  }
+  function recognizeImage(img, guide) {
+    lastGuide = !!guide;
+    if (guide) img = guideMasked(img);
     if (!TileVision.hasTemplates()) loadTemplates();
     const t0 = performance.now();
     const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi });
@@ -3312,8 +3331,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     camStatus('読み取り中…');
     const img = new Image(); img.src = photo.toDataURL('image/jpeg', 0.92);
     img.decode().then(() => setTimeout(() => {
-      lastImg = img;
-      const { d, it, after } = recognizeImage(img);
+      lastImg = img; lastImg._guide = true;
+      const { d, it, after } = recognizeImage(img, true);
       drawOverlay(d, it, photo.width, photo.height);
       applyRecognition(it); render(); after(); showConfirm(true);
     }, 20));
@@ -3401,7 +3420,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       busy = true;
       try {
         const t0 = performance.now();
-        const d = TileVision.detect(video, { maxSide: 900, roiTop: S.roi });
+        const d = TileVision.detect(guideMasked(video), { maxSide: 900, roiTop: S.roi });
         const it = TileVision.interpret(d.groups);
         drawOverlay(d, it, Math.round(video.clientWidth * 2), Math.round(video.clientWidth * 2 * video.videoHeight / video.videoWidth));
         const n = it.hand.length + (it.win ? 1 : 0) + it.melds.reduce((a, m) => a + m.items.length, 0);
@@ -3644,7 +3663,7 @@ self.onmessage = async ev => {
   // 写真を読み直す（学習後・範囲変更後）
   function rerunPhoto() {
     endFix();
-    const { d, it, after } = recognizeImage(lastImg);
+    const { d, it, after } = recognizeImage(lastImg, !!lastImg._guide);
     drawOverlay(d, it, photo.width, photo.height);
     applyRecognition(it); render(); after(); showConfirm(true);
   }
