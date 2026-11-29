@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:47</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 23:22</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1388,16 +1388,44 @@ const TileVision = (() => {
     const ctx = cv0.getContext('2d', { willReadFrequently: true });
     const mk = masks(ctx.getImageData(0, 0, W0, H0));
     const cc = components(mk.face, W0, H0, 30);
+    // 立てた牌の上面の帯と、横に並べた寝かせた牌の牌面がつながって1つの塊になることがある。
+    // 列ごとの白い部分の厚さで「薄い帯（上面）」と「厚い部分（寝かせた牌）」に分け、薄い部分だけを別の候補にする
+    const subs = [];
+    if (SPLIT) for (const c of cc.comps) {
+      if (!(c.w / c.h > 4 && c.w > W0 * minW) || Math.abs(c.angle) > 0.2) continue;
+      const hc = [];
+      for (let x = c.x0; x <= c.x1; x++) { let n = 0; for (let y = c.y0; y <= c.y1; y++) if (cc.lab[y * W0 + x] === c.id) n++; hc.push(n); }
+      const sm = hc.map((_, i) => { let s = 0, k = 0; for (let j = i - 6; j <= i + 6; j++) if (j >= 0 && j < hc.length) { s += hc[j]; k++; } return s / k; });
+      const so = sm.filter(v => v > 0).sort((a, b) => a - b); if (so.length < 20) continue;
+      const lo = so[Math.floor(so.length * 0.2)], hi = so[Math.floor(so.length * 0.8)];
+      if (!(hi > lo * 1.5)) continue;
+      const thr = Math.sqrt(lo * hi);
+      let rs = -1;
+      for (let i = 0; i <= sm.length; i++) {
+        const thin = i < sm.length && hc[i] > 0 && sm[i] < thr;
+        if (thin && rs < 0) rs = i;
+        if (!thin && rs >= 0) {
+          if (i - rs >= Math.max(lo * 4, W0 * minW * 0.5)) {
+            let y0 = H0, y1 = 0;
+            for (let x = c.x0 + rs; x < c.x0 + i; x++) for (let y = c.y0; y <= c.y1; y++) if (cc.lab[y * W0 + x] === c.id) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
+            subs.push({ id: c.id, x0: c.x0 + rs, x1: c.x0 + i - 1, y0, y1, w: i - rs, h: y1 - y0 + 1, angle: c.angle, len: i - rs, elong: 99, clip: true });
+          }
+          rs = -1;
+        }
+      }
+    }
+    if (DBG) DBG.subs = subs.map(c => [c.x0, c.x1, c.y0, c.y1]);
     // 横長の帯。斜めに写った帯（〜40°）も、主軸方向の細長さで拾う
-    return cc.comps.filter(c => (c.w / c.h > 4 ? c.w > W0 * minW : (c.elong > 5 && c.len > W0 * minW && Math.abs(c.angle) < 0.7)) && (c.y0 + c.y1) / 2 > roiTop)
-      .sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
+    return subs.filter(c => (c.y0 + c.y1) / 2 > roiTop).concat(cc.comps.filter(c => (c.w / c.h > 4 ? c.w > W0 * minW : (c.elong > 5 && c.len > W0 * minW && Math.abs(c.angle) < 0.7)) && (c.y0 + c.y1) / 2 > roiTop)
+      ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {};
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
     if (!r || !r.tiles.length) return -1;
+    const cubPen = CUB && r.cub > 1.07 ? 5 : 0;
     // 手前の列（手牌の候補）だけで評価
     const g = nearMain(r.groups)[0];
     const ts = (g ? g.items : r.tiles).filter(t => !t.back);
@@ -1412,6 +1440,7 @@ const TileVision = (() => {
     if (ga ? Math.abs(per - ga) < 0.15 : (per > 0.65 && per < 1.1)) v += 1.5;
     // ありえない状態を減点：手牌は多くても18枚、同じ牌は4枚まで、手牌の白は普通3枚まで（4枚ならカン）
     if (n > 18) v -= (n - 18) * 1.5;
+    v -= cubPen;
     const cnt = {}; ts.forEach(t => { cnt[t.tile] = (cnt[t.tile] || 0) + 1; });
     Object.entries(cnt).forEach(([k, c]) => { if (c > 4) v -= (c - 4) * 2; if (+k === 31 && c > 3) v -= (c - 3) * 1.5; });
     return v;
@@ -1421,9 +1450,28 @@ const TileVision = (() => {
     let best = null, bv = -1, tried = 0;
     for (const s0 of stripCandidates(cv0, opts, 0.12)) {
       if (tried >= 4) break;
-      const r = processStrip(cv0, s0, opts);
+      let r = processStrip(cv0, s0, opts);
       if (!r) continue;
       tried++;
+      // 読みが悪い・直方体の検算が合わないときは牌幅（枚数）の見誤りを疑い、近い枚数で区切り直して一番よく読めるものにする
+      if (RETRY && !opts.expect) {
+        const per = x => quality(x) / Math.max(1, x.tiles.filter(t => !t.back).length) - (x.cub > 1.07 ? 1 : 0);
+        const n0 = r.tiles.length, q0 = per(r);
+        const sh = r.debug.sb - r.debug.st + 1;
+        if (q0 < 0.45 && sh >= Math.max(8, cv0.height * 0.015)) { // 細すぎる帯（遠くの小物・キーボードなど）は対象外
+          const len = r.debug.xs1 - r.debug.xs0;
+          let bq = q0;
+          const ns = [14, 13, 11, 10, 8, 7, 5, 4].filter(n => !(n === n0 || n > n0 * 1.6 || len / n < sh / 0.78));
+          const cubs = ns.length ? processStrip(cv0, s0, { ...opts, probeN: ns }) || [] : [];
+          if (DBG) (DBG.probe = DBG.probe || []).push([n0, ns.join(','), cubs.map(c => +c.toFixed(2)).join(',')]);
+          for (const [i, n] of ns.entries()) {
+            if (!(cubs[i] <= 1.07) || bq >= 0.6) continue;
+            const r2 = processStrip(cv0, s0, { ...opts, expect: [n], force: true });
+            if (DBG) (DBG.retry = DBG.retry || []).push([n0, +q0.toFixed(2), n, r2 && r2.tiles.length, r2 && +per(r2).toFixed(2), r2 && +r2.cub.toFixed(2)]);
+            if (r2 && per(r2) > bq + 0.1) { bq = per(r2); r = r2; }
+          }
+        }
+      }
       const v = handLikeness(r) + tried * -0.3; // 同程度なら手前を優先
       if (v > bv) { bv = v; best = r; }
     }
@@ -1467,12 +1515,13 @@ const TileVision = (() => {
       // 回転後の帯（元の帯の中心を回転させた位置に最も近い、横長の成分）
       const scx = (s0.x0 + s0.x1) / 2, scy = (s0.y0 + s0.y1) / 2;
       const ex = scx, ey = shear ? scy - shear.t * scx + shear.oy : scy;
-      const strip = k2.comps.filter(c => c.w / c.h > 4 && c.w > w * 0.1)
+      const strip = k2.comps.filter(c => s0.clip ? c.x0 <= ex && c.x1 >= ex && c.w > (s0.x1 - s0.x0) * 0.8 : c.w / c.h > 4 && c.w > w * 0.1)
         .sort((a, b) => Math.hypot((a.x0 + a.x1) / 2 - ex, (a.y0 + a.y1) / 2 - ey) - Math.hypot((b.x0 + b.x1) / 2 - ex, (b.y0 + b.y1) / 2 - ey))[0];
       if (!strip) return null;
       // 帯の上下（列ごとの中央値）
       const tops = [], bots = [];
-      for (let x = strip.x0; x <= strip.x1; x++) {
+      const cx0 = s0.clip ? Math.max(strip.x0, s0.x0) : strip.x0, cx1 = s0.clip ? Math.min(strip.x1, s0.x1) : strip.x1;
+      for (let x = cx0; x <= cx1; x++) {
         let t = -1, b = -1;
         for (let y = strip.y0; y <= strip.y1; y++) if (k2.lab[y * w + x] === strip.id) { if (t < 0) t = y; b = y; }
         if (t >= 0) { tops.push(t); bots.push(b); }
@@ -1481,8 +1530,12 @@ const TileVision = (() => {
       const st = tops[tops.length >> 1], sb = bots[bots.length >> 1];
       const sh = Math.max(3, sb - st + 1);
       // 同じ高さにある帯の断片も含める（離して置いた上がり牌など）
-      const pieces = k2.comps.filter(c => c === strip || (Math.abs((c.y0 + c.y1) / 2 - (st + sb) / 2) < sh * 1.2 && c.h < sh * 3 && c.w > sh * 2));
-      const xs0 = Math.min(...pieces.map(c => c.x0)), xs1 = Math.max(...pieces.map(c => c.x1));
+      const pieces = k2.comps.filter(c => c === strip || (Math.abs((c.y0 + c.y1) / 2 - (st + sb) / 2) < sh * 1.2 && c.h < sh * PH && c.w > sh * 2));
+      let xs0 = Math.min(...pieces.map(c => c.x0)), xs1 = Math.max(...pieces.map(c => c.x1));
+      if (s0.clip) { // 薄い帯の部分だけ（つながった寝かせた牌は除く）
+        const pr = pieces.filter(c => c !== strip && (c.x0 > cx1 || c.x1 < cx0));
+        xs0 = Math.min(cx0, ...pr.map(c => c.x0)); xs1 = Math.max(cx1, ...pr.map(c => c.x1));
+      }
       const G = new Float32Array(w * h);
       for (let i = 0, p = 0; i < w * h; i++, p += 4) G[i] = (px.data[p] * 0.3 + px.data[p + 1] * 0.59 + px.data[p + 2] * 0.11);
       // 帯の明るさの列プロファイル → 牌の継ぎ目
@@ -1510,6 +1563,28 @@ const TileVision = (() => {
         }
       }
       if (!Wt || Wt < L / 20 || Wt > L / 2.5) Wt = period(P, Math.round(L / 19), Math.round(L / 4.5)) || Math.round(L / 13);
+      // 直方体の牌：上面の奥行き（厚み）は牌の幅より短い。帯の高さより狭い牌幅は継ぎ目の誤検出なので、周期で取り直す
+      if (PW && Wt < sh * 1.3 && L > sh * 3) Wt = period(P, Math.round(sh * 1.3), Math.round(Math.min(L / 2.5, sh * 4))) || Wt;
+      // 枚数の候補ごとに直方体の検算だけをする（重い照合の前の振り分け）
+      if (opts.probeN) {
+        let best = 0, rs = -1;
+        for (let i = 0; i <= L; i++) { const on = i < L && cover[i] > 0.3; if (on && rs < 0) rs = i; if (!on && rs >= 0) { best = Math.max(best, i - rs); rs = -1; } }
+        const rm = y => { let s = 0, n = 0; for (let x = xs0 + 2; x <= xs1 - 2; x += 2) { s += G[y * w + x]; n++; } return s / n; };
+        return opts.probeN.map(n => {
+          const Wn = best / n; if (!(Wn > 2)) return 9;
+          let fbn = Math.min(h - 1, Math.round(sb + Wn * 1.25)), bg = -1e9;
+          for (let y = Math.round(sb + Wn * 0.6); y <= Math.min(h - 5, Math.round(sb + Wn * 1.9)); y++) { const g = rm(y) - rm(y + 4); if (g > bg) { bg = g; fbn = y + 2; } }
+          const fhn = fbn - sb;
+          if (fhn < Wn * 0.5 || sh > Wn * 1.05) return 9;
+          return Math.hypot(sh / (0.73 * Wn), fhn / (1.35 * Wn));
+        });
+      }
+      // 枚数を指定して区切り直すときは、いちばん長い区間をその枚数で割った幅を最初から使う（牌の顔の下端探しも牌幅に頼るため）
+      if (opts.force && opts.expect && [].concat(opts.expect).length === 1) {
+        let best = 0, rs = -1;
+        for (let i = 0; i <= L; i++) { const on = i < L && cover[i] > 0.3; if (on && rs < 0) rs = i; if (!on && rs >= 0) { best = Math.max(best, i - rs); rs = -1; } }
+        if (best > 10) Wt = best / [].concat(opts.expect)[0];
+      }
       if (!(Wt > 2) || !isFinite(Wt) || !(L > 10)) return null; // 帯が取れない（無限ループ防止）
       // 牌面の下端：帯の下から牌幅の0.6〜1.9倍の範囲で、明→暗に最も大きく変わる行
       const rowMean = y => { let s = 0, n = 0; for (let x = xs0 + 2; x <= xs1 - 2; x += 2) { s += G[y * w + x]; n++; } return s / n; };
@@ -1519,11 +1594,11 @@ const TileVision = (() => {
         if (g > bestG) { bestG = g; fb = y + 2; }
       }
       const fh = fb - sb;
-      if (fh < Wt * 0.5) return null;
+      if (fh < Wt * 0.5) { if (DBG) (DBG.fail = DBG.fail || []).push(['fh', fh, Wt, sb]); return null; }
       // 覚えた縦横比と大きく違う牌幅なら、覚えた比率から牌幅を決め直す
       if (GEO.standing && Math.abs(Wt - GEO.standing * fh) / (GEO.standing * fh) > 0.25) Wt = GEO.standing * fh;
       // 上面の帯は牌幅に比べて細い（倒した牌の牌面の列を誤って帯とみなさない）
-      if (sh > Wt * 1.05) return null;
+      if (sh > Wt * 1.05) { if (DBG) (DBG.fail = DBG.fail || []).push(['sh', sh, Wt]); return null; }
       // 縦線の傾き（牌ごと）
       const skewAt = shearField(G, w, h, sb + 1, fh, xs0, xs1, Wt);
       // 牌の上端（帯の下端）を列ごとに測り、2次式で近似（遠近やレンズの歪みで、端ほど上下にずれる・曲がる）
@@ -1575,12 +1650,24 @@ const TileVision = (() => {
         if (on && rs < 0) rs = i;
         if (!on && rs >= 0) { if (i - rs > Wt * 0.4) runs.push([rs, i - 1]); rs = -1; }
       }
+      // 直方体の牌：立てた牌の上面は薄い帯。白い部分が帯の高さよりずっと厚い区間は、寝かせた牌の牌面（鳴きなど）なので除く
+      if (RUNF && runs.length > 1) {
+        const thick = ([a, b]) => {
+          const hs = [];
+          for (let i = a; i <= b; i += 2) { const x = xs0 + i; let n = 0; for (let y = Math.max(0, st - sh); y <= Math.min(h - 1, sb + sh * 2); y++) if (m2.face[y * w + x]) n++; hs.push(n); }
+          hs.sort((p, q) => p - q); return hs[hs.length >> 1] / sh;
+        };
+        const th = runs.map(thick);
+        if (DBG) (DBG.thick = DBG.thick || []).push(runs.map((r, i) => [r[0], r[1], +th[i].toFixed(2)]));
+        const keep = runs.filter((r, i) => th[i] < 1.6);
+        if (keep.length && keep.length < runs.length) runs.splice(0, runs.length, ...keep);
+      }
       // 枚数の手がかり：手牌は13〜14枚（鳴くと10〜11, 7〜8, 4〜5枚）。いちばん長い区間の推定枚数をそれに合わせる
       const VALID = opts.expect ? [].concat(opts.expect) : [14, 13, 11, 10, 8, 7, 5, 4];
       if (runs.length) {
         const longest = runs.slice().sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0], len = longest[1] - longest[0] + 1;
         const est = len / Wt;
-        const snap = VALID.slice().sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0];
+        const snap = VALID.filter(n => !PW || len / n >= sh * 1.3).sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0] || VALID[VALID.length - 1]; // 上面の奥行きより狭い牌幅になる枚数は除く
         if (opts.force || Math.abs(snap - est) <= (opts.expect ? 3 : 1.6)) { Wt = len / snap; longest.n = snap; }
       }
       const tiles = [];
@@ -1599,7 +1686,7 @@ const TileVision = (() => {
           (() => { const n = Math.max(1, Math.round((e - s + 1) / Wt)), o = []; for (let k = 0; k < n; k++) o.push({ a: Math.round(s + k * (e - s + 1) / n), b: Math.round(s + (k + 1) * (e - s + 1) / n) }); return o; })();
         seg.forEach(({ a, b }, k) => tiles.push({ x: xs0 + a, y: sb + 1, w: b - a, h: fh, side: false, H: fh, runL: k === 0, runR: k === seg.length - 1 }));
       }
-      if (tiles.length < 3) return null;
+      if (tiles.length < 3) { if (DBG) (DBG.fail = DBG.fail || []).push(['n', tiles.length, Wt, runs]); return null; }
       // 牌の下端も牌ごとに測り、2次式で近似（端ほど牌が小さく・低く写ることがある）
       const hx = [], hy = [], hw = [];
       for (const t of tiles) {
@@ -1638,7 +1725,10 @@ const TileVision = (() => {
         Object.assign(t, best);
       }
       tiles.sort((a, b) => a.x - b.x);
-      return { tiles, groups: group(tiles, fh), uH: fh, angle: 0, standing: true, debug: { cv, w, h, w0: W0, h0: H0, shear } };
+      // 直方体の検算：上面の見かけの奥行き＝厚み×sinθ、顔の見かけの高さ＝高さ×cosθ（牌幅を基準に 厚み0.73・高さ1.35）。
+      // sin²+cos²＝1 から大きく外れる（＞1）なら、寝かせた牌の列を立てた牌の帯と見誤っている
+      const cub = Math.hypot(sh / (0.73 * Wt), fh / (1.35 * Wt));
+      return { tiles, groups: group(tiles, fh), uH: fh, angle: 0, standing: true, debug: { cv, w, h, w0: W0, h0: H0, shear, st, sb, fb, Wt, xs0, xs1 }, cub };
     }
     return null;
   }
@@ -1897,9 +1987,11 @@ const TileVision = (() => {
     const hx0 = Math.min(...hb.map(b => b.x0)), hx1 = Math.max(...hb.map(b => b.x1));
     const hy0 = Math.min(...hb.map(b => b.y0)), hy1 = Math.max(...hb.map(b => b.y1));
     const fhO = hb.map(b => b.y1 - b.y0).sort((a, b) => a - b)[hb.length >> 1]; // 手牌の顔の高さ（元画像）
+    const wH = hm.map(t => { const c = cornersOf(r2, t); return Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]); }).sort((a, b) => a - b)[hm.length >> 1]; // 手牌の牌の幅（上辺の長さ・元画像）
     const fl = r1.tiles.map(t => ({ t, b: bbox(cornersOf(r1, t)) }));
     // 手牌の帯の範囲にある、牌くらいの大きさの寝かせた牌 → 実は全部寝かせた牌の写真（混合ではない）
     const inHand = fl.filter(({ b, t }) => (b.x0 + b.x1) / 2 < hx1 && (b.x0 + b.x1) / 2 > hx0 && Math.min(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.75 && t.tile !== 31); // 立てた牌の上面（白く見える帯）は除く
+    if (DBG) DBG.inHand = { n: inHand.length, fl: inHand.map(o => [o.t.tile, +(o.t.score || 0).toFixed(2), Math.round(o.b.y1 - o.b.y0)]), hand: hm.map(t => [t.tile, +(t.score || 0).toFixed(2)]), fhO };
     if (inHand.length >= 3) return null;
     // 手牌の右の範囲だけを切り出して、寝かせた牌を探し直す（画面全体だと他の物に引っぱられるため）
     const rx0 = Math.max(0, Math.round(hx1 - fhO * 0.3)), rx1 = Math.min(cv.width, Math.round(hx1 + fhO * 12));
@@ -1912,12 +2004,22 @@ const TileVision = (() => {
       let rs = null, rv = -1e9;
       for (const k of [0.85, 1.05, 1.3, 0]) {
         const r = detectFlat(sub, k ? { tileW: fhO * k } : {});
-        const ts = r.tiles.filter(t => !t.back || true), n = ts.length;
+        // 端の読めない塊（手牌の端や影など）は鳴きの牌ではないので外す
+        if (TRIM) { r.tiles.sort((a, b) => a.x - b.x); while (r.tiles.length && !r.tiles[0].back && r.tiles[0].score < 0) r.tiles.shift(); while (r.tiles.length && !r.tiles[r.tiles.length - 1].back && r.tiles[r.tiles.length - 1].score < 0) r.tiles.pop(); }
+        const ts = r.tiles, n = ts.length;
         if (!n) continue;
         const nb = n % 3 === 0 ? 0 : n % 3 === 1 ? 1 : 2, nm = nb + Math.max(0, (n - 4 * nb) / 3);
         const side = ts.filter(t => t.side).length;
         const mean = ts.reduce((a, t) => a + (t.back ? 0.5 : Math.max(-0.5, t.score)), 0) / n;
-        const v = mean + (nOK(n) ? 0.3 : -0.5) - 0.15 * Math.abs(side - nm);
+        // 直方体の牌：寝かせた牌の幅は手牌の牌の幅とほぼ同じ（横向きの牌だけ約1.35倍）。幅がばらばらな区切りは減点
+        const up = ts.filter(t => !t.side && !t.back).map(t => t.w);
+        let wpen = 0;
+        if (up.length) {
+          const um = up.slice().sort((a, b) => a - b)[up.length >> 1];
+          wpen = 0.6 * up.filter(x => x < wH * 0.85 || x > wH * 1.6).length / up.length + 0.4 * up.filter(x => Math.abs(x / um - 1) > 0.25).length / up.length;
+        }
+        const v = mean + (nOK(n) ? 0.3 : -0.5) - 0.15 * Math.abs(side - nm) - (WP ? wpen : 0);
+        if (DBG) (DBG.mix = DBG.mix || []).push({ k, n, side, mean: +mean.toFixed(2), v: +v.toFixed(2), wH, ws: ts.map(t => Math.round(t.w) + (t.side ? 's' : '') + ':' + (t.score || 0).toFixed(2)).join(' ') });
         if (v > rv) { rv = v; rs = r; }
       }
       const fl2 = (rs ? rs.tiles : []).map(t => {
@@ -1929,11 +2031,13 @@ const TileVision = (() => {
     // 帯の右（牌3枚分以内から始まる）、上下は手牌と重なる位置、大きさも牌くらい
     const mel = fl.filter(({ b, t }) => b.x0 > hx1 - fhO * 0.2 && b.x0 < hx1 + fhO * 12 && b.y1 > hy0 - fhO * 0.5 && b.y0 < hy1 + fhO * 1.5 &&
       Math.max(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.6 && Math.max(b.x1 - b.x0, b.y1 - b.y0) < fhO * 2.7 && (t.back || t.score > -0.35));
+    if (DBG) DBG.mel = { n: mel.length, fl: fl.map(o => [Math.round(o.b.x0), Math.round(o.b.y0), Math.round(o.b.x1 - o.b.x0), Math.round(o.b.y1 - o.b.y0), o.t.tile, +(o.t.score || 0).toFixed(2)]), hx1, hy0, hy1 };
     if (mel.length < 3) return null;
     // 鳴きらしさ：手牌のすぐ右（牌4枚分以内）から始まり、よく読めて、白っぽい物（手・紙など）ばかりではない
     {
       const x0 = Math.min(...mel.map(o => o.b.x0)), ms = mel.filter(o => !o.t.back);
       const mean = ms.reduce((a, o) => a + o.t.score, 0) / Math.max(1, ms.length);
+      if (DBG) DBG.guard = [x0 - hx1, fhO * 4, mean, ms.filter(o => o.t.tile === 31).length, ms.length];
       if (x0 - hx1 > fhO * 4 || mean < 0.3 || ms.filter(o => o.t.tile === 31).length > ms.length * 0.5) return null;
     }
     const n = mel.length, nk = n % 3 === 0 ? 0 : n % 3 === 1 ? 1 : 2, nM = Math.max(1, nk + Math.max(0, (n - 4 * nk) / 3));
@@ -1943,6 +2047,7 @@ const TileVision = (() => {
     let best = null, bq = -1;
     for (const ex of [hi, lo]) {
       const r = detectStanding(cv, { ...opts, expect: [ex], force: true });
+      if (DBG) (DBG.ex = DBG.ex || []).push([ex, r && r.tiles.length]);
       if (!r) continue;
       const q = quality(r) / Math.max(1, r.tiles.length) + (ex === hi ? 0.05 : 0); // 点数計算の写真は上がり牌込みが多い
       if (q > bq) { bq = q; best = r; }
@@ -2276,7 +2381,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
