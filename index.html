@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 00:21</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 00:36</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1145,7 +1145,7 @@ const TileVision = (() => {
   }
 
   // 1つの連結成分（横一列の牌のかたまり）を牌ごとの矩形に分ける
-  function splitRow(c, mk, V, w, ctx, tileW) {
+  function splitRow(c, mk, V, w, ctx, tileW, meld) {
     const colH = [], P = [];
     for (let x = c.x0; x <= c.x1; x++) {
       let cnt = 0, sv = 0, top = -1, bot = -1;
@@ -1198,6 +1198,45 @@ const TileVision = (() => {
     for (const [s0, e0] of runs) {
       if (e0 - s0 + 1 < upMin * 0.6) continue;
       const cands = cutCandidates(D, s0, e0, H * 0.09);
+      // 鳴きとして区切る：3枚（横向き1枚）か4枚（明槓は横向き1枚・暗槓は全部縦向き）の塊の並び。
+      // 横向きの牌は幅が約1.35倍。区間全体がちょうど塊の組み合わせになる区切り方のうち、一番よく読めるもの
+      if (meld && tileW) {
+        const u = tileW, sc = new Map();
+        const tileScore = (a, b, side) => {
+          const key = (a * 10000 + b) * 2 + (side ? 1 : 0); if (sc.has(key)) return sc.get(key);
+          const box = boxOf(a, b); let r = null;
+          if (box) for (const rot of side ? [1, 3] : [0, 2]) { const q = classifyBox(ctx, box, rot, true); if (!r || q.score > r.score) r = q; }
+          const v = r ? Math.max(-0.5, r.score) : -1; sc.set(key, v); return v;
+        };
+        const N = cands.length, S = 8, best = Array.from({ length: N }, () => new Float64Array(S).fill(-Infinity)), prev = Array.from({ length: N }, () => new Int32Array(S * 3).fill(-1));
+        best[0][0] = 0;
+        for (let i = 0; i < N; i++) for (let st = 0; st < S; st++) {
+          const cur = best[i][st]; if (cur === -Infinity) continue;
+          const m = st >> 1, sd = st & 1;
+          for (let j = i + 1; j < N; j++) {
+            const wd = cands[j] - cands[i];
+            if (wd > u * 1.65) break;
+            for (const side of [false, true]) {
+              if (side && sd) continue;
+              const ww = side ? u * 1.35 : u, dev = Math.abs(wd / ww - 1);
+              if (dev > 0.22) continue;
+              const v = cur + tileScore(cands[i], cands[j], side) - dev * 1.2;
+              const m2 = m + 1, s2 = sd + (side ? 1 : 0);
+              let st2, v2 = v;
+              if ((m2 === 3 && s2 === 1) || (m2 === 4 && s2 <= 1)) { st2 = 0; if (m2 === 4) v2 -= 0.15; } // 塊が閉じる
+              else if (m2 >= 4) continue;
+              else st2 = m2 * 2 + s2;
+              if (v2 > best[j][st2]) { best[j][st2] = v2; prev[j][st2 * 3] = i; prev[j][st2 * 3 + 1] = st; prev[j][st2 * 3 + 2] = side ? 1 : 0; }
+            }
+          }
+        }
+        if (best[N - 1][0] > -Infinity) {
+          const segs = []; let j = N - 1, st = 0;
+          while (j > 0) { const i = prev[j][st * 3], ps = prev[j][st * 3 + 1], side = prev[j][st * 3 + 2]; segs.unshift({ a: cands[i], b: cands[j], side: !!side }); j = i; st = ps; }
+          for (const g of segs) { const box = boxOf(g.a, g.b); if (box) tiles.push(Object.assign(box, { side: g.side, H, meldSeg: true })); }
+          continue;
+        }
+      }
       const cache = new Map();
       // 区間 [a,b) を縦向き牌／横向き牌として照合し、良いほうを返す
       const scoreFn = (a, b) => {
@@ -1427,7 +1466,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
@@ -1896,7 +1935,7 @@ const TileVision = (() => {
     const px = ctx.getImageData(0, 0, w, h);
     let G = null;
     for (const c of clusters) {
-      const ts = splitRow(c, cc, mk.V, w, px, opts.tileW);
+      const ts = splitRow(c, cc, mk.V, w, px, opts.tileW, opts.meld);
       // 寝かせた牌も、遠近で縦の辺が斜めに写る（扇形）。列ごとに縦線の傾きを測って、枠を平行四辺形にする
       if (ts.length >= 2) {
         if (!G) { G = new Float32Array(w * h); for (let i = 0, p = 0; i < w * h; i++, p += 4) G[i] = px.data[p] * 0.3 + px.data[p + 1] * 0.59 + px.data[p + 2] * 0.11; }
@@ -2027,8 +2066,8 @@ const TileVision = (() => {
       // 牌の幅をいくつか試し、鳴きとしてありえる形（3枚・4枚の組、横向きの牌が鳴きごとに1枚）で一番よく読めるものを使う
       const nOK = n => n >= 3 && [0, 1, 2, 3, 4].some(b => n - 4 * b >= 0 && (n - 4 * b) % 3 === 0);
       let rs = null, rv = -1e9;
-      for (const k of [0.85, 1.05, 1.3, 0]) {
-        const r = detectFlat(sub, k ? { tileW: fhO * k } : {});
+      for (const k of MSEG ? [0.85, 1.05, 1.3, 0, 'm2'] : [0.85, 1.05, 1.3, 0]) {
+        const r = typeof k === 'string' ? detectFlat(sub, { tileW: wH * { m1: 1.0, m2: 1.15, m3: 1.3 }[k], meld: true }) : detectFlat(sub, k ? { tileW: fhO * k } : {});
         // 端の読めない塊（手牌の端や影など）は鳴きの牌ではないので外す
         if (TRIM) { r.tiles.sort((a, b) => a.x - b.x); while (r.tiles.length && !r.tiles[0].back && r.tiles[0].score < 0) r.tiles.shift(); while (r.tiles.length && !r.tiles[r.tiles.length - 1].back && r.tiles[r.tiles.length - 1].score < 0) r.tiles.pop(); }
         const ts = r.tiles, n = ts.length;
@@ -2431,7 +2470,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
