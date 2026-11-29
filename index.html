@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 23:22</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 23:51</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1164,7 +1164,14 @@ const TileVision = (() => {
     const boxOf = (a, b) => {
       let top = 1e9, bot = -1;
       for (let x = a; x < b; x++) { const ch = colH[x]; if (ch.span) { top = Math.min(top, ch.top); bot = Math.max(bot, ch.bot); } }
-      return bot < 0 ? null : { x: c.x0 + a, y: top, w: b - a, h: bot - top + 1 };
+      if (bot < 0) return null;
+      // 区切りが少しずれると隣の牌の上下端が混ざる（横向きの牌は奥行きが違い、上下にずれて写る）→ 中央寄りの列の上下端で決める
+      if (BOXC && b - a > 6) {
+        const tp = [], bt = [], m = Math.round((b - a) * 0.15);
+        for (let x = a + m; x < b - m; x++) { const ch = colH[x]; if (ch.span) { tp.push(ch.top); bt.push(ch.bot); } }
+        if (tp.length >= 3) { tp.sort((p, q) => p - q); bt.sort((p, q) => p - q); top = tp[Math.floor(tp.length * BQ)]; bot = bt[Math.floor(bt.length * (1 - BQ))]; }
+      }
+      return { x: c.x0 + a, y: top, w: b - a, h: bot - top + 1 };
     };
     // 隙間（牌面の無い列）で区切った連続区間ごとに処理
     const runs = []; let rs = -1;
@@ -1420,7 +1427,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
@@ -1906,9 +1913,13 @@ const TileVision = (() => {
     // 竹色の裏向き牌（暗槓）
     const bc = components(mk.bamboo, w, h, (uH * uH) * 0.25);
     const backs = bc.comps.filter(c => c.h > uH * 0.6 && c.h < uH * 1.4 && c.w < uH * 1.1).map(c => ({ x: c.x0, y: c.y0, w: c.w, h: c.h, back: true }));
+    // 直方体の検算（寝かせた牌）：顔の見かけの奥行き＝縦×sinθ、顔の下に見える側面の高さ＝厚み×cosθ。
+    // 牌幅を基準に、縦向きは 奥行き1.35・厚み0.73、横向きは 0.74・0.54。sin²+cos²≒1 なら本当に寝かせた牌
+    if (!G) { G = new Float32Array(w * h); for (let i = 0, p = 0; i < w * h; i++, p += 4) G[i] = px.data[p] * 0.3 + px.data[p + 1] * 0.59 + px.data[p + 2] * 0.11; }
+    for (const t of tiles) t.cub = flatCub(G, w, h, t);
     // 立てた牌が明るく写ったとき：上面と顔の境目（横一線の暗い線）より上を切り落とす
     {
-      const ups = tiles.filter(t => !t.side), cand = ups.map(t => trimTop(px, t));
+      const ups = tiles.filter(t => !t.side && !(FCUB && TRIMC && cubOK(t))), cand = ups.map(t => trimTop(px, t)); // 顔の下に側面が見える＝寝かせた牌は切らない
       const ok = cand.filter(c => c);
       if (ups.length >= 3 && ok.length >= ups.length * 0.7) {
         const fr = ok.map(c => c.frac).sort((a, b) => a - b), mf = fr[fr.length >> 1];
@@ -1934,6 +1945,20 @@ const TileVision = (() => {
     return { tiles, groups: group(tiles, uH), uH, angle: Math.abs(ang) > 0.02 ? ang : 0, debug: { cv, w, h, w0, h0 } };
   }
 
+  const cubOK = t => t.back || (t.cub > 0.7 && t.cub < 1.2);
+  const cubFrac = ts => ts.length ? ts.filter(cubOK).length / ts.length : 0;
+  function flatCub(G, w, h, t) {
+    const W = t.w, sk = t.skew || 0, yb = t.y + t.h, prof = [];
+    for (let k = 0; k < Math.round(W * 1.6); k++) {
+      let s = 0, n = 0;
+      for (let i = 0; i < 12; i++) { const f = 0.2 + 0.6 * i / 11, x = Math.round(t.x + sk + W * f), y = Math.round(yb + k); if (x >= 0 && x < w && y >= 0 && y < h) { s += G[y * w + x]; n++; } }
+      prof.push(n ? s / n : 0);
+    }
+    let best = -1e9, side = 0;
+    for (let y = Math.round(W * 0.08); y < Math.min(prof.length - 4, Math.round(W * 1.3)); y++) { const g = prof[y] - prof[y + 4]; if (g > best) { best = g; side = y + 2; } }
+    if (!(W > 2)) return 9;
+    return t.side ? Math.hypot(t.h / (0.74 * W), side / (0.54 * W)) : Math.hypot(t.h / (1.35 * W), side / (0.73 * W));
+  }
   // 2つの方法（倒した牌：明るい牌面／立てた牌：上面の帯）を試し、照合スコアの合計が高いほうを採用
   function detect(src, opts = {}) {
     const cv = toCanvas(src, opts.maxSide || 900);
@@ -1959,7 +1984,7 @@ const TileVision = (() => {
       const all = nearMain(r.groups).reduce((a, x) => a + x.items.length, 0);
       const mean = ts.reduce((a, t) => a + Math.max(-0.5, t.score), 0) / n;
       const okN = valid.includes(all) || [0, 1, 2, 3, 4].some(m => valid.includes(all - 3 * m) && all - 3 * m >= 4 && m > 0 && (all - 3 * m) % 3 !== 0);
-      return mean + (okN ? 0.25 : 0) - (all > 18 ? 0.3 : 0);
+      return mean + (okN ? 0.25 : 0) - (all > 18 ? 0.3 : 0) + (FCUB ? 0.3 * (cubFrac(ts) - 0.5) : 0); // 顔＋下の側面で寝かせた牌と確かめられる割合
     };
     let best = r0, bv = evalR(r0);
     const uH = r0.uH || 40;
@@ -1990,7 +2015,7 @@ const TileVision = (() => {
     const wH = hm.map(t => { const c = cornersOf(r2, t); return Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]); }).sort((a, b) => a - b)[hm.length >> 1]; // 手牌の牌の幅（上辺の長さ・元画像）
     const fl = r1.tiles.map(t => ({ t, b: bbox(cornersOf(r1, t)) }));
     // 手牌の帯の範囲にある、牌くらいの大きさの寝かせた牌 → 実は全部寝かせた牌の写真（混合ではない）
-    const inHand = fl.filter(({ b, t }) => (b.x0 + b.x1) / 2 < hx1 && (b.x0 + b.x1) / 2 > hx0 && Math.min(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.75 && t.tile !== 31); // 立てた牌の上面（白く見える帯）は除く
+    const inHand = fl.filter(({ b, t }) => (b.x0 + b.x1) / 2 < hx1 && (b.x0 + b.x1) / 2 > hx0 && Math.min(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.75 && t.tile !== 31 && (!FCUB || cubOK(t))); // 立てた牌の上面（白く見える帯）は除く
     if (DBG) DBG.inHand = { n: inHand.length, fl: inHand.map(o => [o.t.tile, +(o.t.score || 0).toFixed(2), Math.round(o.b.y1 - o.b.y0)]), hand: hm.map(t => [t.tile, +(t.score || 0).toFixed(2)]), fhO };
     if (inHand.length >= 3) return null;
     // 手牌の右の範囲だけを切り出して、寝かせた牌を探し直す（画面全体だと他の物に引っぱられるため）
@@ -2018,7 +2043,7 @@ const TileVision = (() => {
           const um = up.slice().sort((a, b) => a - b)[up.length >> 1];
           wpen = 0.6 * up.filter(x => x < wH * 0.85 || x > wH * 1.6).length / up.length + 0.4 * up.filter(x => Math.abs(x / um - 1) > 0.25).length / up.length;
         }
-        const v = mean + (nOK(n) ? 0.3 : -0.5) - 0.15 * Math.abs(side - nm) - (WP ? wpen : 0);
+        const v = mean + (nOK(n) ? 0.3 : -0.5) - 0.15 * Math.abs(side - nm) - (WP ? wpen : 0) + (FCUB ? 0.3 * cubFrac(ts) : 0);
         if (DBG) (DBG.mix = DBG.mix || []).push({ k, n, side, mean: +mean.toFixed(2), v: +v.toFixed(2), wH, ws: ts.map(t => Math.round(t.w) + (t.side ? 's' : '') + ':' + (t.score || 0).toFixed(2)).join(' ') });
         if (v > rv) { rv = v; rs = r; }
       }
@@ -2381,7 +2406,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
