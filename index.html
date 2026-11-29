@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 19:53</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 20:32</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1209,21 +1209,23 @@ const TileVision = (() => {
             if (short) q.score -= 0.25;
             if (q.score > r.score) r = Object.assign(q, { rot, side: false });
           }
-          // 横向き：幅が牌の高さ程度、かつ列の高さが明らかに低い
-          if (short && wd >= sdMin && wd <= sdMax) for (const rot of [1, 3]) {
+          // 横向き：幅が牌の高さ程度。列の高さが明らかに低い（隣に縦向きの牌がある）か、
+          // その区間が1枚だけで横長（離して置いた横向きの牌）なら候補にする
+          const alone = (a <= s0 + 2 && b >= e0 - 2) && box.w > box.h * 1.12;
+          if ((short && wd >= sdMin && wd <= sdMax) || (alone && wd >= H * 1.1 && wd <= H * 2.4)) for (const rot of [1, 3]) {
             const q = classifyBox(ctx, box, rot, true);
             if (q.score > r.score) r = Object.assign(q, { rot, side: true });
           }
         }
         cache.set(key, r); return r;
       };
-      let seg = segmentByMatch(cands, upMin, sdMax, scoreFn);
+      let seg = segmentByMatch(cands, upMin, Math.max(sdMax, (e0 - s0 + 1) <= H * 2.4 ? H * 2.4 : 0), scoreFn);
       // 2回目：縦向き牌の幅の中央値に近い幅を優先して区切り直す
       if (seg) {
         const ws = seg.filter(t => !t.r.side).map(t => t.b - t.a).sort((a, b) => a - b);
         if (ws.length >= 3) {
           const wm = ws[Math.floor(ws.length / 2)];
-          seg = segmentByMatch(cands, Math.max(upMin, wm * 0.8), sdMax, scoreFn, wm) || seg;
+          seg = segmentByMatch(cands, Math.max(upMin, wm * 0.8), Math.max(sdMax, (e0 - s0 + 1) <= H * 2.4 ? H * 2.4 : 0), scoreFn, wm) || seg;
         }
       }
       if (!seg) {
@@ -1768,7 +1770,7 @@ const TileVision = (() => {
     // 傾き補正：最大成分の向き
     const big = cc.comps.slice().sort((a, b) => b.area - a.area)[0];
     let ang = big.angle;
-    if (big.w / big.h < 1.3 && big.h / big.w < 1.3) ang = 0; // 単牌なら補正しない
+    if (big.elong < 2.2) ang = 0; // 単牌（横向きの1枚も含む）なら補正しない。列になっているときだけ向きを合わせる
     if (Math.abs(ang) > Math.PI / 4) ang += ang > 0 ? -Math.PI / 2 : Math.PI / 2; // 縦長の塊は90°回転扱い
     if (Math.abs(ang) > 0.02) {
       cv = rotateCanvas(cv, ang); ctx = cv.getContext('2d', { willReadFrequently: true });
