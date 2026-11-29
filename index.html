@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 20:45</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 20:55</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2984,7 +2984,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const t0 = performance.now();
     const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi });
     const it = TileVision.interpret(d.groups);
-    lastDetect = { d, it };
+    lastDetect = { d, it, auto: quadsOf(d) };
     const ms = Math.round(performance.now() - t0);
     const used = it.hand.concat(it.win ? [it.win] : [], it.melds.flatMap(m => m.items)).filter(t => !t.back);
     const n = used.length, low = used.filter(t => t.margin < 0.06 || t.meldDoubt).length;
@@ -3472,11 +3472,31 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     let all = []; try { all = await DB.all() || []; } catch (e) {}
     const pos = all.filter(s => s.label < 34), kinds = new Set(pos.map(s => s.label)).size;
     const m = TileAI.getModel(), own = m && m !== BASE_MODEL;
-    $('aiInfo').textContent = `学習データ：牌${pos.length}枚（${kinds}/34種類）・牌ではない例${all.length - pos.length}件。AI：` +
+    let nf = 0; try { nf = ((await DB.get('frames')) || []).length; } catch (e) {}
+    $('aiInfo').textContent = `学習データ：牌${pos.length}枚（${kinds}/34種類）・牌ではない例${all.length - pos.length}件・枠の正解つき写真${nf}枚。AI：` +
       (own ? `学習済み（${new Date(m.date).toLocaleString('ja-JP')}・データ${m.n}件）` : '内蔵の初期状態');
   }
   DB.get('model').then(m => { if (m) TileAI.setModel(TileAI.importModel(m)); }).catch(() => {}).finally(updateAiInfo);
   const showConfirm = on => { $('confirmRow').style.display = on ? 'grid' : 'none'; };
+  // 枠（四隅）を元画像に対する割合（0〜1）で取り出す。枠の切り取り方の改善用に、自動の枠と直した後の枠を比べるため
+  function quadsOf(d) {
+    return d.tiles.map(t => {
+      const q = t.q || [t.x, t.y, t.x + t.w, t.y, t.x + t.w + (t.skew || 0), t.y + t.h, t.x + (t.skew || 0), t.y + t.h];
+      const o = [];
+      for (let i = 0; i < 4; i++) { const [x, y] = TileVision.toOrig(d, q[i * 2], q[i * 2 + 1]); o.push(+(x / d.debug.w0).toFixed(4), +(y / d.debug.h0).toFixed(4)); }
+      return { q: o, tile: t.back ? -1 : t.tile, side: !!t.side, flat: !!t.flat };
+    });
+  }
+  // 「この読み取りは正しい」を押したときの写真と正しい枠を保存（最新40枚まで）
+  async function saveFrame(d) {
+    if (!lastImg || !lastDetect) return;
+    const sc = Math.min(1, 1280 / Math.max(lastImg.naturalWidth, lastImg.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(lastImg.naturalWidth * sc); c.height = Math.round(lastImg.naturalHeight * sc);
+    c.getContext('2d').drawImage(lastImg, 0, 0, c.width, c.height);
+    const fr = { ts: Date.now(), img: c.toDataURL('image/jpeg', 0.85), auto: lastDetect.auto || [], fixed: quadsOf(d), standing: !!d.standing, mixed: !!d.mixed };
+    let list = []; try { list = (await DB.get('frames')) || []; } catch (e) {}
+    list.push(fr); await DB.set('frames', list.slice(-40));
+  }
   // 読み取りが正しいことを確認 → 牌の画像を学習データに保存
   $('btnConfirm').onclick = async () => {
     if (!lastDetect) return;
@@ -3500,6 +3520,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (r) { const g = store.get('mj_geo', {}); g[kind] = (g[kind] || []).concat([r]).slice(-20); store.set('mj_geo', g); applyGeo(); }
     try {
       await DB.add(samples);
+      try { await saveFrame(d); } catch (e) {}
       showConfirm(false);
       // 5回保存するごとに自動で学習
       const AUTO_EVERY = 5, n = (+store.get('mj_confirm_n', 0) || 0) + 1;
@@ -3574,7 +3595,7 @@ self.onmessage = async ev => {
     const st = $('aiStatus');
     let all = []; try { all = await DB.all() || []; } catch (e) {}
     const data = { app: 'mahjong-ai', version: 1, date: new Date().toISOString(), geo: store.get('mj_geo', {}), templates: store.get('mj_tpl_user', []),
-      samples: all.map(s => ({ label: s.label, img: s.img, kind: s.kind, ts: s.ts })) };
+      samples: all.map(s => ({ label: s.label, img: s.img, kind: s.kind, ts: s.ts })), frames: (await DB.get('frames').catch(() => null)) || [] };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `mahjong-ai-data-${new Date().toISOString().slice(0, 10)}.json`;
@@ -3593,6 +3614,7 @@ self.onmessage = async ev => {
       const add = (data.samples || []).filter(s => Number.isInteger(s.label) && s.label >= 0 && s.label <= 34 && typeof s.img === 'string' && !seen.has(s.img));
       await DB.add(add);
       if (data.templates && data.templates.length) addTemplates(data.templates);
+      if (Array.isArray(data.frames) && data.frames.length) { let fl = []; try { fl = (await DB.get('frames')) || []; } catch (er) {} const seen = new Set(fl.map(f => f.ts)); await DB.set('frames', fl.concat(data.frames.filter(f => !seen.has(f.ts))).slice(-40)); }
       if (data.geo) { const g = store.get('mj_geo', {}); ['standing', 'flat'].forEach(k => { g[k] = (g[k] || []).concat(data.geo[k] || []).slice(-20); }); store.set('mj_geo', g); applyGeo(); }
       st.textContent = `読み込みました（新しいデータ${add.length}件）。「学習する」を押すと反映されます。`;
       updateAiInfo();
