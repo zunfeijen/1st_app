@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 17:21</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 17:46</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1566,12 +1566,12 @@ const TileVision = (() => {
         if (!on && rs >= 0) { if (i - rs > Wt * 0.4) runs.push([rs, i - 1]); rs = -1; }
       }
       // 枚数の手がかり：手牌は13〜14枚（鳴くと10〜11, 7〜8, 4〜5枚）。いちばん長い区間の推定枚数をそれに合わせる
-      const VALID = opts.expect ? [opts.expect] : [14, 13, 11, 10, 8, 7, 5, 4];
+      const VALID = opts.expect ? [].concat(opts.expect) : [14, 13, 11, 10, 8, 7, 5, 4];
       if (runs.length) {
         const longest = runs.slice().sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0], len = longest[1] - longest[0] + 1;
         const est = len / Wt;
         const snap = VALID.slice().sort((a, b) => Math.abs(a - est) - Math.abs(b - est))[0];
-        if (Math.abs(snap - est) <= (opts.expect ? 3 : 1.6)) { Wt = len / snap; longest.n = snap; }
+        if (opts.force || Math.abs(snap - est) <= (opts.expect ? 3 : 1.6)) { Wt = len / snap; longest.n = snap; }
       }
       const tiles = [];
       for (const [s, e, n] of runs.map(r => [r[0], r[1], r.n])) {
@@ -1828,9 +1828,75 @@ const TileVision = (() => {
     // 認識範囲より上の牌は除外（画面上部の小物などへの反応を防ぐ）
     if (opts.roiTop) r1 = filterRoi(r1, opts.roiTop);
     const r2 = detectStanding(cv, opts);
-    const r = r2 && handLikeness(r2) > handLikeness(r1) ? r2 : r1;
+    const mixed = r2 && detectMixed(cv, opts, r1, r2);
+    const r = mixed || (r2 && handLikeness(r2) > handLikeness(r1) ? r2 : r1);
     enforceCounts(r.tiles);
     return r;
+  }
+  // 立てた手牌＋寝かせた鳴き（実際の対局の形）。
+  // 1) 寝かせた牌のうち、立てた手牌の帯の右にあるものを鳴きとして数える
+  // 2) 鳴きの数から手牌の枚数（13/14 − 3×鳴き）を決める
+  // 3) その枚数で手牌の帯を区切り直して読む
+  function detectMixed(cv, opts, r1, r2) {
+    if (opts.expect || !r2.tiles.length) return null;
+    // 元画像の座標での四隅
+    const cornersOf = (r, t) => {
+      const q = t.q || [t.x, t.y, t.x + t.w, t.y, t.x + t.w + (t.skew || 0), t.y + t.h, t.x + (t.skew || 0), t.y + t.h];
+      return [0, 1, 2, 3].map(i => toOrig(r, q[i * 2], q[i * 2 + 1]));
+    };
+    const bbox = cs => ({ x0: Math.min(...cs.map(p => p[0])), x1: Math.max(...cs.map(p => p[0])), y0: Math.min(...cs.map(p => p[1])), y1: Math.max(...cs.map(p => p[1])) });
+    const hm = (nearMain(r2.groups)[0] || { items: r2.tiles }).items; // 立てた手牌の塊
+    const hb = hm.map(t => bbox(cornersOf(r2, t)));
+    const hx0 = Math.min(...hb.map(b => b.x0)), hx1 = Math.max(...hb.map(b => b.x1));
+    const hy0 = Math.min(...hb.map(b => b.y0)), hy1 = Math.max(...hb.map(b => b.y1));
+    const fhO = hb.map(b => b.y1 - b.y0).sort((a, b) => a - b)[hb.length >> 1]; // 手牌の顔の高さ（元画像）
+    const fl = r1.tiles.map(t => ({ t, b: bbox(cornersOf(r1, t)) }));
+    // 手牌の帯の範囲にある、牌くらいの大きさの寝かせた牌 → 実は全部寝かせた牌の写真（混合ではない）
+    const inHand = fl.filter(({ b }) => (b.x0 + b.x1) / 2 < hx1 && (b.x0 + b.x1) / 2 > hx0 && Math.min(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.6);
+    if (inHand.length >= 3) return null;
+    // 手牌の右の範囲だけを切り出して、寝かせた牌を探し直す（画面全体だと他の物に引っぱられるため）
+    const rx0 = Math.max(0, Math.round(hx1 - fhO * 0.3)), rx1 = Math.min(cv.width, Math.round(hx1 + fhO * 12));
+    const ry0 = Math.max(0, Math.round(hy0 - fhO * 1.2)), ry1 = Math.min(cv.height, Math.round(hy1 + fhO * 1.6));
+    if (rx1 - rx0 > fhO * 2 && ry1 - ry0 > fhO) {
+      const sub = document.createElement('canvas'); sub.width = rx1 - rx0; sub.height = ry1 - ry0;
+      sub.getContext('2d', { willReadFrequently: true }).drawImage(cv, rx0, ry0, sub.width, sub.height, 0, 0, sub.width, sub.height);
+      const rs = detectFlat(sub, {});
+      const fl2 = rs.tiles.map(t => {
+        const cs = cornersOf(rs, t).map(p => [p[0] + rx0, p[1] + ry0]);
+        return { t: Object.assign({}, t, { _orig: cs }), b: bbox(cs) };
+      });
+      if (fl2.length) fl.splice(0, fl.length, ...fl2.concat(fl.filter(o => o.b.x0 < rx0)));
+    }
+    // 帯の右（牌3枚分以内から始まる）、上下は手牌と重なる位置、大きさも牌くらい
+    const mel = fl.filter(({ b, t }) => b.x0 > hx1 - fhO * 0.2 && b.x0 < hx1 + fhO * 12 && b.y1 > hy0 - fhO * 0.5 && b.y0 < hy1 + fhO * 1.5 &&
+      Math.max(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.6 && Math.max(b.x1 - b.x0, b.y1 - b.y0) < fhO * 2.2 && (t.back || t.score > 0.15));
+    if (mel.length < 3) return null;
+    const n = mel.length, nk = n % 3 === 0 ? 0 : n % 3 === 1 ? 1 : 2, nM = Math.max(1, nk + Math.max(0, (n - 4 * nk) / 3));
+    if (nM > 4) return null;
+    const lo = 13 - 3 * nM, hi = 14 - 3 * nM;
+    // 手牌の枚数を決めて区切り直す（2通り試して、よく読めたほう）
+    let best = null, bq = -1;
+    for (const ex of [hi, lo]) {
+      const r = detectStanding(cv, { ...opts, expect: [ex], force: true });
+      if (!r) continue;
+      const q = quality(r) / Math.max(1, r.tiles.length);
+      if (q > bq) { bq = q; best = r; }
+    }
+    if (!best) return null;
+    // 鳴きの牌を手牌の座標系に移す（四隅で持つので、傾きや回転が違っても同じ牌を指す）
+    const meldTiles = mel.map(({ t }) => {
+      const cs = (t._orig || cornersOf(r1, t)).map(p => toWork(best, p[0], p[1]));
+      const q = [].concat(...cs), xs = cs.map(p => p[0]), ys = cs.map(p => p[1]);
+      return Object.assign({}, t, { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), skew: 0, q, flat: true });
+    });
+    const handTiles = (nearMain(best.groups)[0] || { items: best.tiles }).items;
+    const tiles = handTiles.concat(meldTiles).sort((a, b) => a.x - b.x);
+    // 並び：手牌の帯で1つ、鳴きは右にまとめて1つ（離れ具合で分ける）
+    const handG = { items: handTiles.slice().sort((a, b) => a.x - b.x) };
+    handG.x = handG.items[0].x;
+    const ms = meldTiles.slice().sort((a, b) => a.x - b.x);
+    const groups = [handG, { items: ms, x: ms[0].x }];
+    return { ...best, tiles, groups, mixed: true };
   }
   // 同じ牌が5枚以上あれば、自信の低いものから2番目の候補に読み替える
   function enforceCounts(tiles) {
@@ -1917,9 +1983,8 @@ const TileVision = (() => {
   // 鳴きの塊は「同じ牌3〜4枚（ポン・カン）」か「同じ種類の連続した3枚（チー）」のはず。
   // この前提で、塊の牌をまとめて読み直す（各牌の候補の点数の合計が最大になる組み合わせ）。
   // それでも無理がある（点数が大きく下がる・手で直した牌と矛盾する）ときは doubt を立てる
-  function resolveMeld(m) {
-    const vis = m.items.filter(t => !t.back);
-    if (vis.length < 2) return m;
+  function meldFit(items) {
+    const vis = items.filter(t => !t.back);
     const sc = (t, k) => {
       if (t.userLabel) return t.tile === k ? 0 : -50; // 手で直した牌は変えない
       if (t.all && t.all.has(k)) return t.all.get(k);
@@ -1929,27 +1994,63 @@ const TileVision = (() => {
     let best = null, bv = -1e9;
     const tryLab = lab => { const s = vis.reduce((a, t, i) => a + sc(t, lab[i]), 0); if (s > bv) { bv = s; best = lab; } };
     for (let k = 0; k < 34; k++) tryLab(vis.map(() => k)); // ポン・カン
-    if (vis.length === 3 && m.items.length === 3) { // チー（並び順は問わない）
+    if (vis.length === 3 && items.length === 3) { // チー（並び順は問わない）
       const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
       for (let su = 0; su < 3; su++) for (let s = 0; s < 7; s++) for (const p of perms) tryLab(p.map(i => su * 9 + s + i));
     }
-    const cost = cur - bv, changed = vis.filter((t, i) => t.tile !== best[i]).length;
+    const changed = vis.filter((t, i) => t.tile !== best[i]).length;
+    return { vis, best, bv, cost: cur - bv, changed, doubt: bv < -10 || cur - bv > 0.3 + 0.1 * changed };
+  }
+  function resolveMeld(m) {
+    const f = meldFit(m.items), vis = f.vis, best = f.best;
+    if (vis.length < 2) return m;
     vis.forEach((t, i) => { if (t.tile !== best[i]) { if (t.tile0 === undefined) t.tile0 = t.tile; t.tile = best[i]; t.meldFixed = true; } });
-    m.doubt = bv < -10 || cost > 0.3 + 0.1 * changed;
+    m.doubt = f.doubt;
     if (m.doubt) vis.forEach(t => { t.meldDoubt = true; });
     const ts = vis.map(t => t.tile).sort((a, b) => a - b);
     if (m.type !== 'ankan' && m.type !== 'minkan') m.type = ts[0] === ts[ts.length - 1] ? 'pon' : 'chi';
     m.tile = ts[0]; m.valid = true;
     return m;
   }
+  // 手牌の右に離して置いた塊は鳴き：3枚（ポン・チー）か4枚（カン）ずつに分ける。
+  // 分け方は、それぞれがポン・チー・カンの形に一番よく当てはまるものを選ぶ（横向きの牌が見つからなくても分けられる）
+  function splitMelds(items) {
+    const ts = items.slice().sort((a, b) => a.x - b.x), n = ts.length;
+    const f = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(-1); f[0] = 0;
+    for (let i = 0; i < n; i++) {
+      if (!isFinite(f[i])) continue;
+      for (const k of [3, 4]) {
+        if (i + k > n) continue;
+        const ch = ts.slice(i, i + k), nb = ch.filter(t => t.back).length;
+        if (k === 3 && nb) continue;
+        const fit = meldFit(ch);
+        const c = f[i] + fit.cost + (fit.doubt ? 1 : 0) + (k === 4 ? 0.15 : 0); // 同程度ならカンより3枚
+        if (c < f[i + k]) { f[i + k] = c; from[i + k] = i; }
+      }
+    }
+    if (!isFinite(f[n])) return null;
+    const out = []; let j = n;
+    while (j > 0) { const i = from[j], ch = ts.slice(i, j); out.unshift({ type: ch.length === 4 ? (ch.some(t => t.back) ? 'ankan' : 'minkan') : 'pon', tile: ch[0].tile, items: ch }); j = i; }
+    out.forEach(resolveMeld);
+    return out;
+  }
   // 手牌の列から離れすぎた塊（画面端の物や手など）を除く
   function nearMain(groups) {
     if (groups.length < 2) return groups;
     // 手牌の列：ある程度の枚数がある塊のうち、いちばん手前（画面の下）のもの
-    const maxLen = Math.max(...groups.map(g => g.items.length));
+    // 立てた手牌＋寝かせた鳴きの写真では、寝かせた牌（鳴き）の塊は手牌の候補にしない
+    const cands = groups.some(g => g.items.some(t => !t.flat)) ? groups.filter(g => g.items.some(t => !t.flat)) : groups;
+    const maxLen = Math.max(...cands.map(g => g.items.length));
     const cyOf = g => g.items.reduce((a, t) => a + t.y + t.h, 0) / g.items.length;
-    const main = groups.filter(g => g.items.length >= Math.max(3, maxLen * 0.4)).sort((a, b) => cyOf(b) - cyOf(a))[0] ||
+    let main;
+    const main0 = cands.filter(g => g.items.length >= Math.max(3, maxLen * 0.4)).sort((a, b) => cyOf(b) - cyOf(a))[0] ||
       groups.slice().sort((a, b) => b.items.length - a.items.length)[0];
+    // 同じ行（高さが同じ）に複数の塊があれば、いちばん枚数の多いもの（同数なら左）が手牌。右の塊は鳴き
+    {
+      const cy0 = cyOf(main0), th0 = Math.max(...main0.items.map(t => t.h));
+      const row = cands.filter(g => Math.abs(cyOf(g) - cy0) < th0 * 0.6);
+      main = row.sort((a, b) => b.items.length - a.items.length || a.items[0].x - b.items[0].x)[0] || main0;
+    }
     const ws = main.items.filter(t => !t.side).map(t => t.w).sort((a, b) => a - b);
     const tw = ws[ws.length >> 1] || main.items[0].w;
     const th = Math.max(...main.items.map(t => t.h));
@@ -1960,7 +2061,7 @@ const TileVision = (() => {
     const mi = sameRow.indexOf(main), keep = [main];
     const right = g => Math.max(...g.items.map(t => t.x + t.w)), left = g => Math.min(...g.items.map(t => t.x));
     for (let i = mi + 1, edge = right(main); i < sameRow.length; i++) {
-      if (left(sameRow[i]) - edge > tw * 2.5) break;
+      if (left(sameRow[i]) - edge > tw * 4) break;
       keep.push(sameRow[i]); edge = right(sameRow[i]);
     }
     for (let i = mi - 1, edge = left(main); i >= 0; i--) {
@@ -1977,7 +2078,13 @@ const TileVision = (() => {
       t.meldDoubt = false;
       if (t.meldFixed && !t.userLabel) { t.tile = t.tile0; t.meldFixed = false; }
     });
+    const main0 = groups[0], mainRight = main0 ? Math.max(...main0.items.map(t => t.x + t.w)) : 0;
     for (const g of groups) {
+      // 手牌の右に離して置いた3枚以上の塊は、全部鳴きとして分ける
+      if (g !== main0 && g.items.length >= 3 && Math.min(...g.items.map(t => t.x)) > mainRight && !g.items.some(t => t.forceWin)) {
+        const ms = splitMelds(g.items);
+        if (ms) { melds.push(...ms); continue; }
+      }
       const p = peelMelds(g.items);
       p.melds.forEach(resolveMeld);
       melds.push(...p.melds);
@@ -1996,7 +2103,8 @@ const TileVision = (() => {
     const main = rest[0] ? rest[0].items.filter(t => !t.back) : [];
     const singles = rest.slice(1).filter(g => g.items.length === 1 && !g.items[0].back);
     let win = null;
-    if (singles.length) win = singles.sort((a, b) => b.x - a.x)[0].items[0];
+    // 鳴きがあるときは、上がり牌は手牌の右端の牌（離して置いた1枚も手牌に含める）
+    if (singles.length && !melds.length) win = singles.sort((a, b) => b.x - a.x)[0].items[0];
     const others = rest.slice(1).filter(g => !win || !g.items.includes(win)).flatMap(g => g.items).filter(t => !t.back);
     return { hand: main.concat(others), win, melds };
   }
