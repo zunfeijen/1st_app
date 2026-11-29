@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 18:52</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 19:46</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1499,7 +1499,13 @@ const TileVision = (() => {
         const mx = Math.max(...D), pk = [];
         for (let i = 2; i < D.length - 2; i++) if (D[i] > mx * 0.35 && D[i] >= D[i - 1] && D[i] >= D[i + 1] && D[i] >= D[i - 2] && D[i] >= D[i + 2]) pk.push(i);
         const sp = []; for (let i = 1; i < pk.length; i++) if (pk[i] - pk[i - 1] > L / 25) sp.push(pk[i] - pk[i - 1]);
-        if (sp.length >= 3) { sp.sort((a, b) => a - b); Wt = sp[sp.length >> 1]; }
+        if (sp.length >= 3) {
+          sp.sort((a, b) => a - b);
+          // 弱い継ぎ目が抜けると間隔が2倍・3倍になる。短めの間隔を基準に、各間隔を「何枚分か」で割ってから中央値を取る
+          const base = sp[Math.floor(sp.length * 0.25)];
+          const per = sp.map(s => s / Math.max(1, Math.round(s / base))).sort((a, b) => a - b);
+          Wt = per[per.length >> 1];
+        }
       }
       if (!Wt || Wt < L / 20 || Wt > L / 2.5) Wt = period(P, Math.round(L / 19), Math.round(L / 4.5)) || Math.round(L / 13);
       if (!(Wt > 2) || !isFinite(Wt) || !(L > 10)) return null; // 帯が取れない（無限ループ防止）
@@ -1789,7 +1795,20 @@ const TileVision = (() => {
     clusters.forEach(k => { k.w = k.x1 - k.x0 + 1; k.h = k.y1 - k.y0 + 1; });
     let tiles = [];
     const px = ctx.getImageData(0, 0, w, h);
-    for (const c of clusters) tiles.push(...splitRow(c, cc, mk.V, w, px, opts.tileW));
+    let G = null;
+    for (const c of clusters) {
+      const ts = splitRow(c, cc, mk.V, w, px, opts.tileW);
+      // 寝かせた牌も、遠近で縦の辺が斜めに写る（扇形）。列ごとに縦線の傾きを測って、枠を平行四辺形にする
+      if (ts.length >= 2) {
+        if (!G) { G = new Float32Array(w * h); for (let i = 0, p = 0; i < w * h; i++, p += 4) G[i] = px.data[p] * 0.3 + px.data[p + 1] * 0.59 + px.data[p + 2] * 0.11; }
+        const hs = ts.map(t => t.h).sort((a, b) => a - b), ws = ts.filter(t => !t.side).map(t => t.w).sort((a, b) => a - b);
+        const fh = hs[hs.length >> 1], Wt = ws[ws.length >> 1] || ts[0].w, y0 = Math.min(...ts.map(t => t.y));
+        const skewAt = shearField(G, w, h, y0, fh, c.x0, c.x1, Wt);
+        // 区切りは列の縦方向の平均（＝高さの中ほど）で決めているので、上端の位置は傾きの半分だけずらす
+        ts.forEach(t => { t.skew = skewAt(t.x + t.w / 2) * t.h / fh; t.x -= t.skew / 2; });
+      }
+      tiles.push(...ts);
+    }
     const th = tiles.filter(t => !t.side).map(t => t.h).sort((a, b) => a - b);
     const uH = th[Math.floor(th.length / 2)] || hRef;
     // 竹色の裏向き牌（暗槓）
@@ -1878,7 +1897,7 @@ const TileVision = (() => {
     const fhO = hb.map(b => b.y1 - b.y0).sort((a, b) => a - b)[hb.length >> 1]; // 手牌の顔の高さ（元画像）
     const fl = r1.tiles.map(t => ({ t, b: bbox(cornersOf(r1, t)) }));
     // 手牌の帯の範囲にある、牌くらいの大きさの寝かせた牌 → 実は全部寝かせた牌の写真（混合ではない）
-    const inHand = fl.filter(({ b }) => (b.x0 + b.x1) / 2 < hx1 && (b.x0 + b.x1) / 2 > hx0 && Math.min(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.6);
+    const inHand = fl.filter(({ b, t }) => (b.x0 + b.x1) / 2 < hx1 && (b.x0 + b.x1) / 2 > hx0 && Math.min(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.75 && t.tile !== 31); // 立てた牌の上面（白く見える帯）は除く
     if (inHand.length >= 3) return null;
     // 手牌の右の範囲だけを切り出して、寝かせた牌を探し直す（画面全体だと他の物に引っぱられるため）
     const rx0 = Math.max(0, Math.round(hx1 - fhO * 0.3)), rx1 = Math.min(cv.width, Math.round(hx1 + fhO * 12));
@@ -1907,7 +1926,7 @@ const TileVision = (() => {
     }
     // 帯の右（牌3枚分以内から始まる）、上下は手牌と重なる位置、大きさも牌くらい
     const mel = fl.filter(({ b, t }) => b.x0 > hx1 - fhO * 0.2 && b.x0 < hx1 + fhO * 12 && b.y1 > hy0 - fhO * 0.5 && b.y0 < hy1 + fhO * 1.5 &&
-      Math.max(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.6 && Math.max(b.x1 - b.x0, b.y1 - b.y0) < fhO * 2.2 && (t.back || t.score > -0.1));
+      Math.max(b.x1 - b.x0, b.y1 - b.y0) > fhO * 0.6 && Math.max(b.x1 - b.x0, b.y1 - b.y0) < fhO * 2.7 && (t.back || t.score > -0.35));
     if (mel.length < 3) return null;
     // 鳴きらしさ：手牌のすぐ右（牌4枚分以内）から始まり、よく読めて、白っぽい物（手・紙など）ばかりではない
     {
