@@ -166,7 +166,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:23</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:27</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3088,7 +3088,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const pts = q ? [map(q[0], q[1]), map(q[2], q[3]), map(q[4], q[5]), map(q[6], q[7])]
         : [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
       const role = roleOf(t), low = !t.back && ((t.margin !== undefined && t.margin < 0.06) || t.meldDoubt);
-      g.strokeStyle = i === fixIdx ? '#fff' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
+      g.strokeStyle = i === fixIdx ? '#ff3df0' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
       g.globalAlpha = BOX_A;
       g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
       g.globalAlpha = 1;
@@ -3096,7 +3096,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (i === fixIdx) { // 選択中の枠：辺の中点と角に持ち手
         const hs = Math.max(6, canvasW / 140);
         g.globalAlpha = BOX_A;
-        g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = Math.max(0.5, canvasW / 1200);
+        g.fillStyle = '#ff3df0'; g.strokeStyle = '#222'; g.lineWidth = Math.max(0.5, canvasW / 1200); // 選択中は牌の白と紛れないマゼンタ
         const mids = pts.map((p, k) => { const q = pts[(k + 1) % 4]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
         // 辺の中点は四角（辺を動かす）、角は丸（その角だけ動かす）
         mids.forEach(([hx, hy]) => { g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); g.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs); });
