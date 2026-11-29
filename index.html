@@ -64,11 +64,13 @@ button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700
 .stage canvas.overlay{position:absolute;left:0;top:0;pointer-events:none}
 .status{font-size:12px;color:var(--muted);margin:6px 2px 0;min-height:16px}
 .status.err{color:var(--warn)}
-.fixbar{display:none;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--gold)}
+.fixbar{display:none;gap:4px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:11px;color:var(--gold);position:absolute;z-index:18;top:6px;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.55)}
 .fixbar.show{display:flex}
+.fixlabel{display:none;margin-top:6px;font-size:12px;color:var(--gold)}
+.fixlabel.show{display:block}
 .camopt{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
 .camopt select{flex:1;font-size:14px;padding:6px 8px}
-.fixbar button{font-size:12px;padding:6px 8px}
+.fixbar button{font-size:11px;padding:5px 7px}
 
 /* 牌：象牙色の表面＋竹の背（下側の黄色い層） */
 .tile{display:inline-block;position:relative;width:34px;height:46px;padding:2px;flex:none;
@@ -161,7 +163,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 00:36</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:09</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -186,19 +188,19 @@ details[open]>summary.sumbtn{margin-bottom:8px}
     <div class="tilepop" id="tilePop"></div>
     <button class="boxdel" id="boxDel" type="button" title="この牌を削除">✕</button>
     <div class="stagemsg" id="stageMsg"></div>
+    <div class="fixbar" id="fixbar">
+      <button id="fixWin">上がり牌にする</button>
+      <button id="fixSplit">2枚に分ける</button>
+      <button id="fixMerge">右の牌とまとめる</button>
+      <button id="fixRow">上下の調整を列全体に反映</button>
+      <button id="fixDel">削除</button>
+      <button id="fixCancel">閉じる</button>
+    </div>
   </div>
+  <div class="fixlabel" id="fixLabelRow"><span id="fixLabel"></span></div>
   <p class="status" id="camStatus"></p>
   <div class="camrow" id="confirmRow" style="margin-top:6px;grid-template-columns:1fr;display:none">
     <button id="btnConfirm" class="sky">✅ この読み取りは正しい（学習データに保存）</button></div>
-  <div class="fixbar" id="fixbar">
-    <span id="fixLabel"></span>
-    <button id="fixWin">上がり牌にする</button>
-    <button id="fixSplit">2枚に分ける</button>
-    <button id="fixMerge">右の牌とまとめる</button>
-    <button id="fixRow">上下の調整を列全体に反映</button>
-    <button id="fixDel">削除</button>
-    <button id="fixCancel">閉じる</button>
-  </div>
 </div>
 
 <div class="card">
@@ -1466,7 +1468,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
@@ -2230,7 +2232,10 @@ const TileVision = (() => {
     let best = null, bv = -1e9;
     const tryLab = lab => { const s = vis.reduce((a, t, i) => a + sc(t, lab[i]), 0); if (s > bv) { bv = s; best = lab; } };
     for (let k = 0; k < 34; k++) tryLab(vis.map(() => k)); // ポン・カン
-    if (vis.length === 3 && items.length === 3) { // チー（並び順は問わない）
+    // チーは上家からしか鳴けないので、横向きの牌は必ず左端。左端以外が横向きならポン（同じ牌）しかありえない
+    const byX = items.slice().sort((a, b) => a.x - b.x), sIdx = byX.findIndex(t => t.side);
+    const chiOK = !CHIL || sIdx <= 0;
+    if (chiOK && vis.length === 3 && items.length === 3) { // チー（並び順は問わない）
       const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
       for (let su = 0; su < 3; su++) for (let s = 0; s < 7; s++) for (const p of perms) tryLab(p.map(i => su * 9 + s + i));
     }
@@ -2470,7 +2475,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
@@ -3070,7 +3075,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       g.beginPath(); g.moveTo(0, canvasH * S.roi); g.lineTo(canvasW, canvasH * S.roi); g.stroke(); g.setLineDash([]);
     }
     const roleOf = t => it.win === t ? 'win' : it.melds.some(m => m.items.includes(t)) ? 'meld' : 'hand';
-    g.lineWidth = Math.max(2, canvasW / 300);
+    g.lineWidth = Math.max(1, canvasW / 600);
+    const BOX_A = 0.6; // 枠と持ち手は半透明（下の牌の縁が見えて位置合わせしやすい）
     const iconW = med(d.tiles.map(t => t.w * sx)) || 30;
     d.tiles.forEach((t, i) => {
       const sk = t.skew || 0; // 区切り線の傾き
@@ -3079,18 +3085,21 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         : [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
       const role = roleOf(t), low = !t.back && ((t.margin !== undefined && t.margin < 0.06) || t.meldDoubt);
       g.strokeStyle = i === fixIdx ? '#fff' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
+      g.globalAlpha = BOX_A;
       g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+      g.globalAlpha = 1;
       if (i === fixIdx) selBox = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])), cw: canvasW };
       if (i === fixIdx) { // 選択中の枠：辺の中点と角に持ち手
-        const hs = Math.max(8, canvasW / 90);
-        g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = Math.max(1, canvasW / 600);
+        const hs = Math.max(6, canvasW / 140);
+        g.globalAlpha = BOX_A;
+        g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = Math.max(0.5, canvasW / 1200);
         const mids = pts.map((p, k) => { const q = pts[(k + 1) % 4]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
         // 辺の中点は四角（辺を動かす）、角は丸（その角だけ動かす）
         mids.forEach(([hx, hy]) => { g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); g.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs); });
         g.fillStyle = '#5cc8f0';
         pts.forEach(([hx, hy]) => { g.beginPath(); g.arc(hx, hy, hs * 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); });
-        g.fillStyle = '#fff';
-        g.lineWidth = Math.max(2, canvasW / 300);
+        g.fillStyle = '#fff'; g.globalAlpha = 1;
+        g.lineWidth = Math.max(1, canvasW / 600);
       }
       // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
@@ -3410,7 +3419,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     fixIdx = i; S.mode = 'fix';
     const t = d.tiles[i];
     $('fixLabel').textContent = `選択中：${t.back ? '裏向きの牌' : NAMES[t.tile]} → 上の一覧から正しい牌をタップ（✕で削除）。枠の辺をドラッグで大きさ調整（隣とくっついた辺は切れ目ごと動きます）、角をドラッグするとその角だけ動いて傾きや形も直せます`;
-    $('fixbar').classList.add('show');
+    $('fixbar').classList.add('show'); $('fixLabelRow').classList.add('show');
     photo.style.touchAction = 'none'; // 選択中は写真の上でスクロールしない
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
     render();
@@ -3465,7 +3474,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     endFix(); refreshFromFix();
     camStatus('修正しました。この牌の見た目を覚えたので、次から間違えにくくなります。');
   }
-  function endFix() { fixIdx = -1; popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
+  function endFix() { fixIdx = -1; popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); $('fixLabelRow').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
   $('fixCancel').onclick = () => { endFix(); drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); render(); };
   // 1つの枠に2枚入っている → 半分ずつに分ける
   $('fixSplit').onclick = () => {
