@@ -173,7 +173,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 02:01</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 02:20</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3782,12 +3782,18 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     });
   }
   // 「この読み取りは正しい」を押したときの写真と正しい枠を保存（最新40枚まで）
+  // どのカメラで撮ったか（精度をカメラ別に比べるための記録。認識には使わない）
+  function camInfo() {
+    const ua = navigator.userAgent || '';
+    const dev = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'PC';
+    return { dev, src: lastGuide ? 'camera' : 'file', w: lastImg ? lastImg.naturalWidth : 0, h: lastImg ? lastImg.naturalHeight : 0 };
+  }
   async function saveFrame(d) {
     if (!lastImg || !lastDetect) return;
     const sc = Math.min(1, 1280 / Math.max(lastImg.naturalWidth, lastImg.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(lastImg.naturalWidth * sc); c.height = Math.round(lastImg.naturalHeight * sc);
     c.getContext('2d').drawImage(lastImg, 0, 0, c.width, c.height);
-    const fr = { ts: Date.now(), img: c.toDataURL('image/jpeg', 0.85), auto: lastDetect.auto || [], fixed: quadsOf(d), standing: !!d.standing, mixed: !!d.mixed };
+    const fr = { ts: Date.now(), img: c.toDataURL('image/jpeg', 0.85), auto: lastDetect.auto || [], fixed: quadsOf(d), standing: !!d.standing, mixed: !!d.mixed, cam: camInfo() };
     let list = []; try { list = (await DB.get('frames')) || []; } catch (e) {}
     list.push(fr); await DB.set('frames', list.slice(-40));
   }
@@ -3798,15 +3804,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const used = it.hand.concat(it.win ? [it.win] : [], it.melds.flatMap(m => m.items)).filter(t => !t.back && t.tile >= 0);
     if (!used.length) return;
     const px = d.debug.cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, d.debug.w, d.debug.h);
-    const kind = d.standing ? 'standing' : 'flat', ts = Date.now(), samples = [];
+    const kind = d.standing ? 'standing' : 'flat', ts = Date.now(), samples = [], cam = camInfo();
     for (const t of used) {
       const rot = t.rot ?? (t.side ? 1 : 0);
-      samples.push({ label: t.tile, img: TileAI.u8ToB64(TileAI.crop(px, t, rot)), kind, ts });
+      samples.push({ label: t.tile, img: TileAI.u8ToB64(TileAI.crop(px, t, rot)), kind, ts, cam });
       // ずらした枠は「牌ではない」例（区切り位置の学習に使う）
       for (const [dx, sw] of [[-0.48, 1], [0.48, 1], [0, 0.5], [0.5, 0.5]]) {
         const b = { x: t.x + dx * t.w, y: t.y, w: t.w * sw, h: t.h, skew: t.skew || 0 };
         if (b.x < 0 || b.x + b.w > px.width) continue;
-        samples.push({ label: 34, img: TileAI.u8ToB64(TileAI.crop(px, b, rot)), kind, ts });
+        samples.push({ label: 34, img: TileAI.u8ToB64(TileAI.crop(px, b, rot)), kind, ts, cam });
       }
     }
     // 位置の学習：牌1枚の 横÷縦
@@ -3889,7 +3895,7 @@ self.onmessage = async ev => {
     const st = $('aiStatus');
     let all = []; try { all = await DB.all() || []; } catch (e) {}
     const data = { app: 'mahjong-ai', version: 1, date: new Date().toISOString(), geo: store.get('mj_geo', {}), templates: store.get('mj_tpl_user', []),
-      samples: all.map(s => ({ label: s.label, img: s.img, kind: s.kind, ts: s.ts })), frames: (await DB.get('frames').catch(() => null)) || [] };
+      samples: all.map(s => ({ label: s.label, img: s.img, kind: s.kind, ts: s.ts, cam: s.cam })), frames: (await DB.get('frames').catch(() => null)) || [] };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `mahjong-ai-data-${new Date().toISOString().slice(0, 10)}.json`;
