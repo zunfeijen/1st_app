@@ -64,8 +64,11 @@ button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700
 .stage canvas.overlay{position:absolute;left:0;top:0;pointer-events:none}
 .status{font-size:12px;color:var(--muted);margin:6px 2px 0;min-height:16px}
 .status.err{color:var(--warn)}
-.fixbar{display:none;gap:4px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:11px;color:var(--gold);position:absolute;z-index:18;top:6px;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.55)}
+.fixbar{display:none;gap:4px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:11px;color:var(--gold);position:absolute;z-index:18;top:6px;left:0;width:max-content;max-width:96vw;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.55)}
 .fixbar.show{display:flex}
+.btnnew{position:absolute;z-index:22;left:6px;top:6px;display:none;font-size:11px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btnnew.show{display:block}
+.btnnew.on{background:#2a9d8f;border-color:#fff}
 .fixlabel{display:none;margin-top:6px;font-size:12px;color:var(--gold)}
 .fixlabel.show{display:block}
 .camopt{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
@@ -163,7 +166,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:09</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 01:23</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -188,6 +191,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
     <div class="tilepop" id="tilePop"></div>
     <button class="boxdel" id="boxDel" type="button" title="この牌を削除">✕</button>
     <div class="stagemsg" id="stageMsg"></div>
+    <button class="btnnew" id="btnNew" type="button">＋新規作成</button>
     <div class="fixbar" id="fixbar">
       <button id="fixWin">上がり牌にする</button>
       <button id="fixSplit">2枚に分ける</button>
@@ -3171,7 +3175,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function placeFixUI() {
     const pop = $('tilePop'), del = $('boxDel');
     const t = lastDetect && lastDetect.d.tiles[fixIdx];
-    if (!selBox || !t || live || capturing || photo.hidden || (drag && drag.moved)) { pop.classList.remove('show'); del.classList.remove('show'); return; }
+    const nb = $('btnNew'); nb.classList.toggle('show', !!lastDetect && !live && !capturing && !photo.hidden); nb.classList.toggle('on', createMode);
+    const bar = $('fixbar');
+    if (!selBox || !t || live || capturing || photo.hidden || (drag && drag.moved)) { pop.classList.remove('show'); del.classList.remove('show'); bar.style.visibility = (drag && drag.moved) ? 'hidden' : ''; return; }
     const k = parseFloat(overlay.style.width) / selBox.cw, ox = parseFloat(overlay.style.left) || 0, oy = parseFloat(overlay.style.top) || 0;
     const bx0 = ox + selBox.x0 * k, bx1 = ox + selBox.x1 * k, by0 = oy + selBox.y0 * k, by1 = oy + selBox.y1 * k;
     const sw = stage.clientWidth, sh = stage.clientHeight;
@@ -3196,6 +3202,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     del.classList.add('show');
     del.style.left = Math.max(0, Math.min(sw - 32, (bx0 + bx1) / 2 - 16)) + 'px';
     del.style.top = Math.min(sh - 34, by1 + 10) + 'px';
+    // 修正ボタンは ✕ の下（一覧が枠の下に出たときはその下）
+    bar.style.visibility = '';
+    if (bar.classList.contains('show')) {
+      const bw = bar.offsetWidth, sr = stage.getBoundingClientRect();
+      bar.style.left = Math.max(4 - sr.left, Math.min(window.innerWidth - sr.left - bw - 4, (bx0 + bx1) / 2 - bw / 2)) + 'px';
+      const popBelow = parseFloat(pop.style.top) > by1;
+      bar.style.top = (popBelow ? parseFloat(pop.style.top) + ph + 6 : Math.min(sh - 34, by1 + 10) + 38) + 'px';
+    }
   }
   $('boxDel').onpointerdown = ev => ev.stopPropagation();
   $('boxDel').onclick = ev => { ev.stopPropagation(); $('fixDel').onclick(); };
@@ -3237,7 +3251,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (ok) return mh;
     const mtxt = m ? `（鳴き${m}回なので${lo}〜${hi}枚）` : '（13〜14枚）';
     return (n < lo
-      ? `⚠️ 手牌が${n}枚で少なすぎます${mtxt}。枚数が合うまで手牌には反映しません。見つかっていない牌の上をタップすると追加できます。2枚が1つの枠になっていたら、その牌をタップして「2枚に分ける」。`
+      ? `⚠️ 手牌が${n}枚で少なすぎます${mtxt}。枚数が合うまで手牌には反映しません。見つかっていない牌は「＋新規作成」を押してから、その牌の上をタップすると追加できます。2枚が1つの枠になっていたら、その牌をタップして「2枚に分ける」。`
       : `⚠️ 手牌が${n}枚で多すぎます${mtxt}。枚数が合うまで手牌には反映しません。余分な枠をタップして ✕ で削除、1枚が2つに割れていたら「右の牌とまとめる」。`) + (mh ? '　' + mh : '');
   }
 
@@ -3400,6 +3414,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const dg = drag; drag = null;
     if (!dg || !lastDetect || live || capturing) return;
     if (dg.edges && dg.moved) { // 大きさを変えた枠を読み直す（手で直した牌の種類はそのまま）
+      if (createMode) createEdited = true; // 一度でも枠を動かしたら、次に外を押すと閉じる
       const d = lastDetect.d;
       [dg.t, dg.nl, dg.nr].filter(Boolean).forEach(t => readBox(d, t));
       refreshFromFix();
@@ -3415,7 +3430,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function selectAt(x, y) {
     const d = lastDetect.d;
     let i = d.tiles.findIndex(t => x >= t.x && x <= t.x + t.w + (t.skew || 0) * 0.5 && y >= t.y && y <= t.y + t.h);
-    if (i < 0) { i = addTileAt(x, y); if (i < 0) return; }
+    if (i < 0) {
+      // 枠の外：新規作成中（まだ枠を動かしていない）ならその位置に枠を作る。それ以外は「閉じる」と同じ
+      if (createMode && !createEdited) { i = addTileAt(x, y); if (i < 0) return; }
+      else { closeFix(); return; }
+    }
     fixIdx = i; S.mode = 'fix';
     const t = d.tiles[i];
     $('fixLabel').textContent = `選択中：${t.back ? '裏向きの牌' : NAMES[t.tile]} → 上の一覧から正しい牌をタップ（✕で削除）。枠の辺をドラッグで大きさ調整（隣とくっついた辺は切れ目ごと動きます）、角をドラッグするとその角だけ動いて傾きや形も直せます`;
@@ -3475,7 +3494,18 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     camStatus('修正しました。この牌の見た目を覚えたので、次から間違えにくくなります。');
   }
   function endFix() { fixIdx = -1; popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); $('fixLabelRow').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
-  $('fixCancel').onclick = () => { endFix(); drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); render(); };
+  var createMode = false, createEdited = false; // 新規作成中か・作った枠を動かしたか
+  function closeFix() { createMode = false; createEdited = false; endFix(); drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); render(); }
+  $('fixCancel').onclick = closeFix;
+  // ＋新規作成：押したあと画像をタップすると、その位置に枠を作る（枠を動かすまでは続けて何枚でも作れる）
+  $('btnNew').onpointerdown = ev => ev.stopPropagation();
+  $('btnNew').onclick = ev => {
+    ev.stopPropagation(); if (!lastDetect) return;
+    if (createMode) { closeFix(); return; } // もう一度押すとやめる
+    endFix(); createMode = true; createEdited = false;
+    drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height);
+    camStatus('新規作成：牌の位置をタップすると枠を作ります（続けて別の位置をタップすると次の枠）。枠の辺や角を動かした後に外をタップすると終わります。');
+  };
   // 1つの枠に2枚入っている → 半分ずつに分ける
   $('fixSplit').onclick = () => {
     const d = lastDetect.d, t = d.tiles[fixIdx]; if (!t) return;
