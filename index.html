@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 20:55</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:20</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2903,10 +2903,24 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2, iy = Math.min(pts[0][1], pts[1][1]) - ih - Math.max(3, iw * 0.12);
       drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low);
     });
+    if (live || capturing) drawShootGuide(g, canvasW, canvasH);
     placeFixUI();
     // 撮影した画像の下部中央に、枚数がおかしいときの案内
     const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length) ? countShort(it) : '';
     sm.textContent = short; sm.classList.toggle('show', !!short);
+  }
+  // 撮影の補助枠：画面中央に横いっぱいの白い半透明の枠と、その上に案内文
+  function drawShootGuide(g, W, H) {
+    const mx = W * 0.02, fh = H * 0.36, fy = (H - fh) / 2;
+    g.save();
+    g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(mx, fy, W - mx * 2, fh);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2, W / 250); g.setLineDash([]);
+    g.strokeRect(mx, fy, W - mx * 2, fh);
+    const fs = Math.max(14, Math.round(W / 30));
+    g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = fs * 0.4;
+    g.fillStyle = '#fff'; g.fillText('枠内に収まるように撮影してください', W / 2, fy - fs * 0.4);
+    g.restore();
   }
   // 牌の絵（一覧と同じSVG）を画像にして使い回す
   const iconImgs = [];
