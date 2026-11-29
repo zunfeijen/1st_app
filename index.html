@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 20:44</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 20:45</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2894,7 +2894,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         // 辺の中点は四角（辺を動かす）、角は丸（その角だけ動かす）
         mids.forEach(([hx, hy]) => { g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); g.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs); });
         g.fillStyle = '#5cc8f0';
-        pts.forEach(([hx, hy]) => { g.beginPath(); g.arc(hx, hy, hs * 0.75, 0, Math.PI * 2); g.fill(); g.stroke(); });
+        pts.forEach(([hx, hy]) => { g.beginPath(); g.arc(hx, hy, hs * 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); });
         g.fillStyle = '#fff';
         g.lineWidth = Math.max(2, canvasW / 300);
       }
