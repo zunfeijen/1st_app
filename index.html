@@ -161,7 +161,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:25</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/29 21:47</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1420,7 +1420,7 @@ const TileVision = (() => {
     // 手前（画面の下）にある帯から最大4本を評価して、いちばん手牌らしいものを選ぶ
     let best = null, bv = -1, tried = 0;
     for (const s0 of stripCandidates(cv0, opts, 0.12)) {
-      if (tried >= 2) break;
+      if (tried >= 4) break;
       const r = processStrip(cv0, s0, opts);
       if (!r) continue;
       tried++;
@@ -1783,7 +1783,7 @@ const TileVision = (() => {
     const bigC = (plaus.length ? plaus : cc.comps).slice().sort((a, b) => b.area - a.area)[0];
     const hRef = Math.min(bigC.h, bigC.w * 1.6);
     const comps = cc.comps.filter(c => Math.max(c.h, c.w) > hRef * 0.6 && Math.min(c.h, c.w) > hRef * 0.4 &&
-      c.area > hRef * hRef * 0.3 && c.area / (c.w * c.h) > 0.55);
+      c.area > hRef * hRef * 0.3 && c.area / (c.w * c.h) > 0.42);
     // 同じ行で近接する塊（わずかな隙間で分かれた牌）をまとめる
     const sorted = comps.slice().sort((a, b) => a.x0 - b.x0), clusters = [];
     for (const c of sorted) {
