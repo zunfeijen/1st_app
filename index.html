@@ -173,7 +173,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/11/30 02:20</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 00:11</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1479,7 +1479,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
@@ -1743,6 +1743,16 @@ const TileVision = (() => {
         const scl = x => scaleAt(xs0 + x);
         const seg = (n ? segmentByMatchN(cands, Wt * 0.78, Wt * 1.22, scoreFn, Wt, n, scl) : segmentByMatch(cands, Wt * 0.7, Wt * 1.3, scoreFn, Wt, scl)) ||
           (() => { const n = Math.max(1, Math.round((e - s + 1) / Wt)), o = []; for (let k = 0; k < n; k++) o.push({ a: Math.round(s + k * (e - s + 1) / n), b: Math.round(s + (k + 1) * (e - s + 1) / n) }); return o; })();
+        // 同じ大きさの牌が同じ平面に一列に並ぶ → 継ぎ目は実物では等間隔。遠近法で写すと i 番目の継ぎ目は
+        // x(i) = (a + b·i) / (1 + d·i) に並ぶ。区切り位置をこの式に当てはめ、外れた継ぎ目（見逃し・偽物）と両端を式で直す
+        if (PF && seg.length >= 4) {
+          const bd = [seg[0].a].concat(seg.map(q => q.b)), fit = projFit(bd, Wt);
+          if (fit) {
+            const last = bd.length - 1, nb = bd.map((p, i) => PF === 2 ? (Math.abs(fit[i] - p) > Wt * PFT ? fit[i] : p) : PF === 3 ? (i === 0 || i === last ? fit[i] : p) : PF === 4 ? (i === 0 ? Math.min(p, fit[i]) : i === last ? Math.max(p, fit[i]) : p) : fit[i]);
+            if (DBG) (DBG.pf = DBG.pf || []).push(bd.map((p, i) => Math.round(fit[i] - p)).join(','));
+            seg.forEach((q, k) => { q.a = Math.round(nb[k]); q.b = Math.round(nb[k + 1]); });
+          }
+        }
         seg.forEach(({ a, b }, k) => tiles.push({ x: xs0 + a, y: sb + 1, w: b - a, h: fh, side: false, H: fh, runL: k === 0, runR: k === seg.length - 1 }));
       }
       if (tiles.length < 3) { if (DBG) (DBG.fail = DBG.fail || []).push(['n', tiles.length, Wt, runs]); return null; }
@@ -1784,6 +1794,11 @@ const TileVision = (() => {
         Object.assign(t, best);
       }
       tiles.sort((a, b) => a.x - b.x);
+      // 継ぎ目の線は隣の牌との隙間の中央。牌の顔はそれより少し内側なので、左右を少しだけ内側に寄せる
+      if (INSET) for (const t of tiles) if (t.q) {
+        const q = t.q, dl = (q[2] - q[0]) * INSET, dr = (q[4] - q[6]) * INSET;
+        q[0] += dl; q[2] -= dl; q[6] += dr; q[4] -= dr; t.x += dl; t.w -= 2 * dl;
+      }
       // 直方体の検算：上面の見かけの奥行き＝厚み×sinθ、顔の見かけの高さ＝高さ×cosθ（牌幅を基準に 厚み0.73・高さ1.35）。
       // sin²+cos²＝1 から大きく外れる（＞1）なら、寝かせた牌の列を立てた牌の帯と見誤っている
       const cub = Math.hypot(sh / (0.73 * Wt), fh / (1.35 * Wt));
@@ -1856,6 +1871,27 @@ const TileVision = (() => {
       if (use.filter(Boolean).length < 5) break;
     }
     return x => coef[0] + coef[1] * (x - cx) / sc + coef[2] * ((x - cx) / sc) ** 2;
+  }
+  // 等間隔の点を遠近法で写した並び x(i) = (a + b·i) / (1 + d·i) を、区切り位置 bd[0..n] に当てはめる
+  // （両端は継ぎ目が見えにくいので軽く、外れ値は除いて2回）。当てはまりが悪ければ null
+  function projFit(bd, Wt) {
+    const n = bd.length - 1;
+    let wt = bd.map((_, i) => (i === 0 || i === n) ? 0.3 : 1), sol = null;
+    for (let pass = 0; pass < 3; pass++) {
+      // p(1 + d i) = a + b i → p = a + b i − d·(i p)：a, b, d について線形
+      const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r = [0, 0, 0];
+      bd.forEach((p, i) => { const f = [1, i, -i * p], ww = wt[i]; if (!ww) return; for (let u = 0; u < 3; u++) { r[u] += ww * f[u] * p; for (let v = 0; v < 3; v++) M[u][v] += ww * f[u] * f[v]; } });
+      const s = solve3(M, r); if (!s) return null;
+      sol = s;
+      const fx = i => (s[0] + s[1] * i) / (1 + s[2] * i);
+      wt = bd.map((p, i) => Math.abs(fx(i) - p) > Wt * 0.15 ? 0 : (i === 0 || i === n) ? 0.3 : 1);
+      if (wt.filter(x => x === 1).length < Math.max(3, (n - 1) * 0.6)) return null; // 継ぎ目の大半が式に乗らない
+    }
+    const [a, b, d] = sol, fx = i => (a + b * i) / (1 + d * i);
+    // 牌幅が端から端までで極端に変わる解（1 + d·i が0に近い等）は捨てる
+    const w0 = fx(1) - fx(0), w1 = fx(n) - fx(n - 1);
+    if (!(w0 > Wt * 0.6 && w1 > Wt * 0.6 && w0 / w1 < 1.6 && w1 / w0 < 1.6)) return null;
+    return bd.map((_, i) => fx(i));
   }
   function solve3(M, r) {
     const A = M.map((row, i) => row.concat([r[i]]));
@@ -2020,8 +2056,77 @@ const TileVision = (() => {
     const r2 = detectStanding(cv, opts);
     const mixed = r2 && detectMixed(cv, opts, r1, r2);
     const r = mixed || (r2 && handLikeness(r2) > handLikeness(r1) ? r2 : r1);
+    if (VP) fixSlantsByVP(r);
     enforceCounts(r.tiles);
     return r;
+  }
+  // 同じ向きの辺は1点（消失点）に集まる：立てた牌の縦の辺は全部平行、寝かせた牌の奥行き方向の辺も全部平行。
+  // 写真全体の牌の左右の辺からその点を1つ求め、各牌の左右の辺をその点に向け直す（上下の辺と左右の辺の中点はそのまま）
+  function fixSlantsByVP(r) {
+    const quadOf = t => t.q ? t.q.slice() : [t.x, t.y, t.x + t.w, t.y, t.x + t.w + (t.skew || 0), t.y + t.h, t.x + (t.skew || 0), t.y + t.h];
+    const isFlat = t => r.mixed ? !!t.flat : !r.standing;
+    for (const flat of [true, false]) {
+      if (flat && !(VP & 1) || !flat && !(VP & 2)) continue;
+      const ts = r.tiles.filter(t => !t.back && isFlat(t) === flat);
+      if (ts.length < 4) continue;
+      // 辺ごとの直線 n·X = c（n は単位法線）。消失点 D=(x,y,w) は同次座標で n_x x + n_y y − c w = 0
+      const lines = [];
+      for (const t of ts) {
+        const q = quadOf(t);
+        for (const [a, b] of [[0, 3], [1, 2]]) {
+          const px = q[a * 2], py = q[a * 2 + 1], vx = q[b * 2] - px, vy = q[b * 2 + 1] - py, L = Math.hypot(vx, vy);
+          if (L < 3) continue;
+          const nx = -vy / L, ny = vx / L; lines.push([nx, ny, -(nx * px + ny * py), L, (px + q[b * 2]) / 2, (py + q[b * 2 + 1]) / 2]);
+        }
+      }
+      if (lines.length < 6) continue;
+      const S = Math.max(...ts.map(t => t.w)) * 10; // 座標の目盛りをそろえる（数値の安定のため）
+      let use = lines.map(() => 1), D = null;
+      for (let pass = 0; pass < 3; pass++) {
+        // 最小固有ベクトル（3×3、べき乗法の逆の代わりに：行列の余因子で解く）
+        const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        lines.forEach((l, i) => { if (!use[i]) return; const v = [l[0], l[1], l[2] / S], w = l[3]; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) M[a][b] += w * v[a] * v[b]; });
+        D = minEig3(M); if (!D) break;
+        // 各辺の、消失点への向きとの角度のずれ
+        const ang = l => { const dx = D[0] * S - l[4] * D[2], dy = D[1] * S - l[5] * D[2], n = Math.hypot(dx, dy); return n ? Math.abs(l[0] * dx + l[1] * dy) / n : 0; };
+        const errs = lines.map(ang), so = errs.slice().sort((a, b) => a - b), med = so[so.length >> 1];
+        use = errs.map(e => e <= Math.max(0.03, med * 2.5) ? 1 : 0);
+      }
+      if (!D) continue;
+      if (DBG) (DBG.vp = DBG.vp || []).push([flat, D.map(v => +v.toFixed(4)), lines.length]);
+      for (const t of ts) {
+        const q = quadOf(t), o = q.slice();
+        for (const [a, b] of [[0, 3], [1, 2]]) {
+          const mx = (o[a * 2] + o[b * 2]) / 2, my = (o[a * 2 + 1] + o[b * 2 + 1]) / 2;
+          let dx = D[0] * S - mx * D[2], dy = D[1] * S - my * D[2];
+          if (Math.hypot(dx, dy) < 1e-9) continue;
+          // 辺の上端・下端の高さはそのまま（上下の辺の直線上で動かす簡略化：y を保って x を直す）
+          for (const c of [a, b]) {
+            const y = o[c * 2 + 1];
+            if (Math.abs(dy) < 1e-9) continue;
+            const nx = mx + dx * (y - my) / dy;
+            if (Math.abs(nx - o[c * 2]) < t.w * VPMAX) q[c * 2] = nx;
+          }
+        }
+        t.q = q;
+        const xs = [q[0], q[2], q[4], q[6]];
+        t.x = Math.min(...xs); t.w = Math.max(...xs) - t.x;
+      }
+    }
+  }
+  function minEig3(M) {
+    // 対称3×3の最小固有値の固有ベクトル（ヤコビ法）
+    const A = M.map(r => r.slice()), V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    for (let it = 0; it < 30; it++) {
+      let p = 0, q = 1; for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) if (Math.abs(A[i][j]) > Math.abs(A[p][q])) { p = i; q = j; }
+      if (Math.abs(A[p][q]) < 1e-12) break;
+      const th = 0.5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]), c = Math.cos(th), s = Math.sin(th);
+      for (let k = 0; k < 3; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+      for (let k = 0; k < 3; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+      for (let k = 0; k < 3; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; }
+    }
+    let m = 0; for (let i = 1; i < 3; i++) if (A[i][i] < A[m][m]) m = i;
+    return [V[0][m], V[1][m], V[2][m]];
   }
   // 寝かせた牌を低い角度から撮ると、牌は縦に縮んで写る（顔の高さから幅を見積もると1枚を2つに割ってしまう）。
   // 牌の幅をいくつか仮定して区切り、よく読めて、手牌としてありえる枚数になるものを選ぶ
@@ -2486,7 +2591,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
