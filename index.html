@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 11:12</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 11:22</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -196,8 +196,8 @@ details[open]>summary.sumbtn{margin-bottom:8px}
     <select id="netMode"><option value="1">学習モデル（新）</option><option value="0">従来の計算</option></select></label>
   <input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
   <div class="stage" id="stage">
-    <video id="video" playsinline muted autoplay hidden></video>
     <div class="zoomclip"><div class="zoomwrap" id="zoomWrap">
+    <video id="video" playsinline muted autoplay hidden></video>
     <canvas class="photo" id="photo"></canvas>
     <canvas class="overlay" id="overlay"></canvas>
     </div></div>
@@ -3477,8 +3477,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function drawShootGuide(g, W, H) {
     const mx = W * 0.02, fy = H * GUIDE.y0, fh = H * (GUIDE.y1 - GUIDE.y0);
     g.save();
-    g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(mx, fy, W - mx * 2, fh);
-    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2, W / 250); g.setLineDash([]);
+    // 枠の外側を少し暗く、枠は半透明の白
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.fillRect(0, 0, W, fy); g.fillRect(0, fy + fh, W, H - fy - fh); g.fillRect(0, fy, mx, fh); g.fillRect(W - mx, fy, mx, fh);
+    g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = Math.max(2, W / 250); g.setLineDash([]);
     g.strokeRect(mx, fy, W - mx * 2, fh);
     const fs = Math.max(9, Math.round(W / 60));
     g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
