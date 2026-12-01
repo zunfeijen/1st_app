@@ -267,7 +267,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:51</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1116,10 +1116,14 @@ const QuadNet = (() => {
   }
   // canvas（任意の大きさ）→ [{q:[8]（canvas の座標）, type, score}]
   function run(cv, thr = 0.3) {
-    load();
     const t = document.createElement('canvas'); t.width = OW; t.height = OH;
     const g = t.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, OW, OH);
-    const d = g.getImageData(0, 0, OW, OH).data, x = new Float32Array(OW * OH * 3);
+    return runData(g.getImageData(0, 0, OW, OH).data, cv.width, cv.height, thr);
+  }
+  // 512×288 に縮めた画素（RGBA）から。四隅は cw×ch の座標で返す（別スレッドからも使う）
+  function runData(d, cw, ch, thr = 0.3) {
+    load();
+    const x = new Float32Array(OW * OH * 3);
     // 学習は OpenCV の BGR 順で行った
     for (let i = 0, p = 0; i < OW * OH; i++, p += 4) { x[i * 3] = d[p + 2] / 255 - 0.5; x[i * 3 + 1] = d[p + 1] / 255 - 0.5; x[i * 3 + 2] = d[p] / 255 - 0.5; }
     let a = conv(x, OH, OW, P.c1, 2, true); a = conv(a.y, a.h, a.w, P.c2, 1, true);
@@ -1132,7 +1136,7 @@ const QuadNet = (() => {
     const hm = conv(a.y, a.h, a.w, P.heat, 1, false), of = conv(a.y, a.h, a.w, P.off, 1, false);
     const gh = hm.h, gw = hm.w, pm = new Float32Array(gh * gw), ty = new Uint8Array(gh * gw);
     for (let i = 0; i < gh * gw; i++) { let b = -1e9, bt = 0; for (let c = 0; c < 3; c++) if (hm.y[i * 3 + c] > b) { b = hm.y[i * 3 + c]; bt = c; } pm[i] = 1 / (1 + Math.exp(-b)); ty[i] = bt; }
-    const out = [], sx = cv.width / OW, sy = cv.height / OH;
+    const out = [], sx = cw / OW, sy = ch / OH;
     for (let y = 0; y < gh; y++) for (let xx = 0; xx < gw; xx++) {
       const v = pm[y * gw + xx]; if (v <= thr) continue;
       let peak = true;
@@ -1147,8 +1151,11 @@ const QuadNet = (() => {
     }
     return out;
   }
-  return { run, load, setWeights: b64 => { WOVR = b64; P = null; } };
+  return { run, runData, OW, OH, load, setWeights: b64 => { WOVR = b64; P = null; } };
 })();
+
+// 撮影中に枠を表示し続けるため、別スレッドで動かす元のコード
+const QNET_SRC = "// 牌の顔の四隅を当てる小さなモデル（3D模型の画像＋実写で学習）。入力 512×288 の写真 → 牌ごとの四隅と種類（0 立て・1 寝かせ縦・2 寝かせ横）\nconst QuadNet = (() => {\n  const OW = 512, OH = 288, S = 4;\n  const ARCH = [['c1', 3, 16, 2], ['c2', 16, 16, 1], ['c3', 16, 32, 2], ['c4', 32, 32, 1], ['c5', 32, 64, 2], ['c6', 64, 64, 1],\n    ['c7', 64, 96, 2], ['c8', 96, 96, 1], ['c9', 96, 96, 1], ['u1', 160, 64, 1], ['u2', 96, 48, 1], ['h1', 48, 48, 1]];\n  let P = null, WOVR = null;\n  function f16(u) { // 半精度 → 単精度\n    const s = (u & 0x8000) ? -1 : 1, e = (u >> 10) & 0x1f, f = u & 0x3ff;\n    if (e === 0) return s * Math.pow(2, -14) * (f / 1024);\n    if (e === 31) return f ? NaN : s * Infinity;\n    return s * Math.pow(2, e - 15) * (1 + f / 1024);\n  }\n  function load() {\n    if (P) return P;\n    const bin = atob(WOVR || QUADNET_W), n = bin.length >> 1, a = new Float32Array(n);\n    for (let i = 0; i < n; i++) a[i] = f16(bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8));\n    P = {}; let o = 0;\n    const take = len => { const v = a.subarray(o, o + len); o += len; return v; };\n    for (const [nm, ci, co] of ARCH) P[nm] = { w: take(9 * ci * co), b: take(co), k: 3, ci, co };\n    P.heat = { w: take(48 * 3), b: take(3), k: 1, ci: 48, co: 3 };\n    P.off = { w: take(48 * 8), b: take(8), k: 1, ci: 48, co: 8 };\n    return P;\n  }\n  // 畳み込み（NHWC、TensorFlow の SAME と同じ余白：前に floor(全体/2)）\n  function conv(x, h, w, p, st, relu) {\n    const { k, ci, co } = p, oh = Math.ceil(h / st), ow = Math.ceil(w / st);\n    const ph = Math.floor(Math.max((oh - 1) * st + k - h, 0) / 2), pw = Math.floor(Math.max((ow - 1) * st + k - w, 0) / 2);\n    const y = new Float32Array(oh * ow * co), W = p.w, B = p.b, acc = new Float32Array(co);\n    for (let oy = 0; oy < oh; oy++) for (let ox = 0; ox < ow; ox++) {\n      acc.set(B);\n      for (let ky = 0; ky < k; ky++) {\n        const iy = oy * st + ky - ph; if (iy < 0 || iy >= h) continue;\n        for (let kx = 0; kx < k; kx++) {\n          const ix = ox * st + kx - pw; if (ix < 0 || ix >= w) continue;\n          const io = (iy * w + ix) * ci, wo = (ky * k + kx) * ci * co;\n          for (let c = 0; c < ci; c++) {\n            const v = x[io + c]; if (v === 0) continue;\n            const wc = wo + c * co;\n            for (let d = 0; d < co; d++) acc[d] += v * W[wc + d];\n          }\n        }\n      }\n      const yo = (oy * ow + ox) * co;\n      for (let d = 0; d < co; d++) y[yo + d] = relu && acc[d] < 0 ? 0 : acc[d];\n    }\n    return { y, h: oh, w: ow };\n  }\n  function upcat(a, b) { // a を2倍に拡大して b と並べる\n    const h = b.h, w = b.w, ca = a.y.length / (a.h * a.w), cb = b.y.length / (h * w), y = new Float32Array(h * w * (ca + cb));\n    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) {\n      const o = (i * w + j) * (ca + cb), sa = ((Math.min(a.h - 1, i >> 1)) * a.w + Math.min(a.w - 1, j >> 1)) * ca, sb = (i * w + j) * cb;\n      for (let c = 0; c < ca; c++) y[o + c] = a.y[sa + c];\n      for (let c = 0; c < cb; c++) y[o + ca + c] = b.y[sb + c];\n    }\n    return { y, h, w };\n  }\n  // canvas（任意の大きさ）→ [{q:[8]（canvas の座標）, type, score}]\n  function run(cv, thr = 0.3) {\n    const t = document.createElement('canvas'); t.width = OW; t.height = OH;\n    const g = t.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, OW, OH);\n    return runData(g.getImageData(0, 0, OW, OH).data, cv.width, cv.height, thr);\n  }\n  // 512×288 に縮めた画素（RGBA）から。四隅は cw×ch の座標で返す（別スレッドからも使う）\n  function runData(d, cw, ch, thr = 0.3) {\n    load();\n    const x = new Float32Array(OW * OH * 3);\n    // 学習は OpenCV の BGR 順で行った\n    for (let i = 0, p = 0; i < OW * OH; i++, p += 4) { x[i * 3] = d[p + 2] / 255 - 0.5; x[i * 3 + 1] = d[p + 1] / 255 - 0.5; x[i * 3 + 2] = d[p] / 255 - 0.5; }\n    let a = conv(x, OH, OW, P.c1, 2, true); a = conv(a.y, a.h, a.w, P.c2, 1, true);\n    a = conv(a.y, a.h, a.w, P.c3, 2, true); const f4 = conv(a.y, a.h, a.w, P.c4, 1, true);\n    a = conv(f4.y, f4.h, f4.w, P.c5, 2, true); const f8 = conv(a.y, a.h, a.w, P.c6, 1, true);\n    a = conv(f8.y, f8.h, f8.w, P.c7, 2, true); a = conv(a.y, a.h, a.w, P.c8, 1, true); a = conv(a.y, a.h, a.w, P.c9, 1, true);\n    a = upcat(a, f8); a = conv(a.y, a.h, a.w, P.u1, 1, true);\n    a = upcat(a, f4); a = conv(a.y, a.h, a.w, P.u2, 1, true);\n    a = conv(a.y, a.h, a.w, P.h1, 1, true);\n    const hm = conv(a.y, a.h, a.w, P.heat, 1, false), of = conv(a.y, a.h, a.w, P.off, 1, false);\n    const gh = hm.h, gw = hm.w, pm = new Float32Array(gh * gw), ty = new Uint8Array(gh * gw);\n    for (let i = 0; i < gh * gw; i++) { let b = -1e9, bt = 0; for (let c = 0; c < 3; c++) if (hm.y[i * 3 + c] > b) { b = hm.y[i * 3 + c]; bt = c; } pm[i] = 1 / (1 + Math.exp(-b)); ty[i] = bt; }\n    const out = [], sx = cw / OW, sy = ch / OH;\n    for (let y = 0; y < gh; y++) for (let xx = 0; xx < gw; xx++) {\n      const v = pm[y * gw + xx]; if (v <= thr) continue;\n      let peak = true;\n      for (let dy = -1; dy <= 1 && peak; dy++) for (let dx = -1; dx <= 1; dx++) {\n        const yy = y + dy, x2 = xx + dx; if (yy < 0 || x2 < 0 || yy >= gh || x2 >= gw) continue;\n        if (pm[yy * gw + x2] > v) { peak = false; break; }\n      }\n      if (!peak) continue;\n      const cx = (xx + 0.5) * S, cy = (y + 0.5) * S, o = (y * gw + xx) * 8, q = [];\n      for (let k = 0; k < 4; k++) q.push((of.y[o + 2 * k] * 16 + cx) * sx, (of.y[o + 2 * k + 1] * 16 + cy) * sy);\n      out.push({ q, type: ty[y * gw + xx], score: v });\n    }\n    return out;\n  }\n  return { run, runData, OW, OH, load, setWeights: b64 => { WOVR = b64; P = null; } };\n})();\n";
 // ===== 牌の画像認識（端末内・画像照合） =====
 // 流れ: 牌面（白）マスク → 連結成分 → 傾き補正 → 列ごとに牌を分割（周期推定＋継ぎ目探索）
 //       → 横向き牌・裏向き牌（竹色）の判定 → テンプレート照合 → 面子のグループ化
@@ -4127,6 +4134,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     $('btnPhotoTxt').textContent = 'カメラ起動中…（押すと終了）'; $('heroSub').textContent = captureKind === 'river' ? '河（捨て牌）全体を入れて「📸 撮影する」' : '手牌を枠に入れて「📸 撮影する」'; $('btnPhoto').classList.add('live');
     stage.classList.add('small');
     $('shutterRow').style.display = 'grid';
+    liveQuads = null; quadLoop();
     camStatus(captureKind === 'river' ? '自分の河（捨て牌）全体が画面に入るように構えて、「📸 撮影する」を押してください。' : '手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
     if (captureKind === 'river') stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
     guideLoop();
@@ -4458,8 +4466,63 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (video.videoWidth) {
       const W = Math.round(video.clientWidth * 2), H = Math.round(W * video.videoHeight / video.videoWidth);
       drawOverlay({ tiles: [], angle: 0, debug: { w0: W, h0: H, w: W, h: H } }, { hand: [], win: null, melds: [] }, W, H);
+      drawLiveQuads(overlay.getContext('2d'), W, H);
     }
     setTimeout(guideLoop, 300);
+  }
+  // ---- 撮影中、見つかった牌の四角形を表示し続ける（計算は別スレッドで。牌種は読まない） ----
+  let qWorker = null, qBusy = false, liveQuads = null;
+  function quadWorker() {
+    if (qWorker || typeof Worker === 'undefined' || typeof QNET_SRC === 'undefined') return qWorker;
+    try {
+      const src = QNET_SRC + `
+self.onmessage = e => { const m = e.data;
+  if (m.w) { QuadNet.setWeights(m.w); QuadNet.load(); return; }
+  let out = []; try { out = QuadNet.runData(new Uint8ClampedArray(m.d), m.cw, m.ch, 0.3); } catch (err) {}
+  self.postMessage({ out, cw: m.cw, ch: m.ch }); };`;
+      qWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      qWorker.postMessage({ w: QUADNET_W });
+      qWorker.onmessage = e => { qBusy = false; liveQuads = e.data; if (capturing) { redrawGuide(); setTimeout(quadLoop, 80); } };
+      qWorker.onerror = () => { qWorker = null; };
+    } catch (e) { qWorker = null; }
+    return qWorker;
+  }
+  const qcv = document.createElement('canvas');
+  function quadLoop() {
+    if (!capturing || qBusy) return;
+    const w = quadWorker(); if (!w) return;
+    if (!video.videoWidth) { setTimeout(quadLoop, 200); return; }
+    qcv.width = 512; qcv.height = 288;
+    const g = qcv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, 512, 288);
+    const data = g.getImageData(0, 0, 512, 288).data;
+    qBusy = true; w.postMessage({ d: data.buffer, cw: video.videoWidth, ch: video.videoHeight }, [data.buffer]);
+  }
+  function redrawGuide() {
+    if (!capturing || !video.videoWidth) return;
+    const W = Math.round(video.clientWidth * 2), H = Math.round(W * video.videoHeight / video.videoWidth);
+    drawOverlay({ tiles: [], angle: 0, debug: { w0: W, h0: H, w: W, h: H } }, { hand: [], win: null, melds: [] }, W, H);
+    drawLiveQuads(overlay.getContext('2d'), W, H);
+  }
+  // 色：手牌は 立てた牌＝緑・寝かせた牌（鳴き）＝青。全部寝かせた手は横向きだけ青。河は全部緑
+  function drawLiveQuads(g, W, H) {
+    if (!liveQuads || !liveQuads.out) return;
+    const k = W / liveQuads.cw, kh = H / liveQuads.ch;
+    const bb = q => { const xs = [q[0], q[2], q[4], q[6]], ys = [q[1], q[3], q[5], q[7]]; const x = Math.min(...xs), y = Math.min(...ys); return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }; };
+    const keep = [];
+    for (const d of liveQuads.out.slice().sort((a, b) => b.score - a.score)) {
+      const b = bb(d.q), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      if (keep.some(o => { const c = bb(o.q); return Math.abs(cx - (c.x + c.w / 2)) < Math.min(b.w, c.w) * 0.5 && Math.abs(cy - (c.y + c.h / 2)) < Math.min(b.h, c.h) * 0.5; })) continue;
+      if (captureKind !== 'river') { const fy = cy / liveQuads.ch; if (fy < GUIDE.y0 - GUIDE.pad || fy > GUIDE.y1 + GUIDE.pad) continue; } // 手牌は読み取る帯の中だけ
+      keep.push(d);
+    }
+    const standing = keep.filter(d => d.type === 0).length >= 3;
+    g.save(); g.lineWidth = Math.max(1.5, W / 450); g.globalAlpha = 0.85; g.lineJoin = 'round';
+    for (const d of keep) {
+      const meld = captureKind !== 'river' && (standing ? d.type > 0 : d.type === 2);
+      g.strokeStyle = meld ? '#4fc1ff' : '#3ee07a';
+      g.beginPath(); for (let i = 0; i < 4; i++) { const x = d.q[i * 2] * k, y = d.q[i * 2 + 1] * kh; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.stroke();
+    }
+    g.restore();
   }
   function stopCapture(keepStage) {
     if (!capturing) return;
