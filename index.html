@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 20:58</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 21:00</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -206,6 +206,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
     <div class="stagemsg" id="stageMsg"></div>
     <button class="btnnew" id="btnNew" type="button">＋新規作成</button>
     <div class="fixbar" id="fixbar">
+      <button id="fixSide">横向き（鳴き）にする</button>
       <button id="fixWin">上がり牌にする</button>
       <button id="fixSplit">2枚に分ける</button>
       <button id="fixMerge">右の牌とまとめる</button>
@@ -3928,6 +3929,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     fixIdx = i; S.mode = 'fix';
     const t = d.tiles[i];
     $('fixLabel').textContent = `選択中：${t.back ? '裏向きの牌' : NAMES[t.tile]} → 上の一覧から正しい牌をタップ（✕で削除）。枠の辺をドラッグで大きさ調整（隣とくっついた辺は切れ目ごと動きます）、角をドラッグするとその角だけ動いて傾きや形も直せます`;
+    $('fixSide').textContent = t.side ? '横向きを取り消す' : '横向き（鳴き）にする';
     $('fixbar').classList.add('show'); $('fixLabelRow').classList.add('show');
     photo.style.touchAction = 'none'; // 選択中は写真の上でスクロールしない
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
@@ -4039,6 +4041,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const d = lastDetect.d, t = d.tiles[fixIdx];
     d.tiles.splice(fixIdx, 1); endFix(); refreshFromFix();
     fixMsg('削除しました。');
+  };
+  // 横向きの牌を見落とした（緑の枠）→ 横向き＝鳴きの牌にする。もう一度押すと取り消す
+  $('fixSide').onclick = () => {
+    const d = lastDetect.d, t = d.tiles[fixIdx]; if (!t) return;
+    t.side = !t.side; t.userSide = true;
+    if (t.side) { t.flat = true; t.standing = false; }
+    if (!t.back) readBox(d, t); // 向きが変わったので読み直す（手で直した牌種はそのまま）
+    const on = t.side; endFix(); refreshFromFix();
+    fixMsg(on ? '横向き（鳴き）の牌にしました。' : '横向きを取り消しました。');
   };
   $('fixWin').onclick = () => {
     const d = lastDetect.d, t = d.tiles[fixIdx];
@@ -4247,7 +4258,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const q = t.q || [t.x, t.y, t.x + t.w, t.y, t.x + t.w + (t.skew || 0), t.y + t.h, t.x + (t.skew || 0), t.y + t.h];
       const o = [];
       for (let i = 0; i < 4; i++) { const [x, y] = TileVision.toOrig(d, q[i * 2], q[i * 2 + 1]); o.push(+(x / d.debug.w0).toFixed(4), +(y / d.debug.h0).toFixed(4)); }
-      return { q: o, tile: t.back ? -1 : t.tile, side: !!t.side, flat: !!t.flat };
+      return { q: o, tile: t.back ? -1 : t.tile, side: !!t.side, flat: !!t.flat, ...(t.userSide ? { us: 1 } : {}) };
     });
   }
   // 「この読み取りは正しい」を押したときの写真と正しい枠を保存（最新40枚まで）
