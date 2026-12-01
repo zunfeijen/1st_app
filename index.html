@@ -48,6 +48,8 @@ button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700
 .camrow button.cam{background:#b5352c;border-color:#b5352c;color:#fff;font-weight:700}
 .camrow button.cam.live{background:#6e1a14;border-color:#ff8a80;color:#fff}
 .stage{position:relative;margin-top:8px;border-radius:10px;background:#000;display:none}
+.zoomclip{position:relative;overflow:hidden;border-radius:10px}
+.zoomwrap{position:relative;transform-origin:0 0;transition:transform .25s ease}
 .stage video,.stage canvas.photo{border-radius:10px}
 .tilepop{position:absolute;z-index:20;display:none;grid-template-columns:repeat(9,1fr);gap:3px;padding:6px;background:rgba(20,28,24,.96);border:2px solid #5cc8f0;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.55)}
 .tilepop.show{display:grid}
@@ -64,7 +66,7 @@ button.sky{background:#5cc8f0;color:#06283a;border-color:#5cc8f0;font-weight:700
 .stage canvas.overlay{position:absolute;left:0;top:0;pointer-events:none}
 .status{font-size:12px;color:var(--muted);margin:6px 2px 0;min-height:16px}
 .status.err{color:var(--warn)}
-.fixbar{display:none;gap:4px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:11px;color:var(--gold);position:absolute;z-index:18;top:6px;left:0;width:max-content;max-width:96vw;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.55)}
+.fixbar{display:none;gap:4px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:11px;color:var(--gold);position:absolute;z-index:21;top:6px;left:0;width:max-content;max-width:96vw;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.55)}
 .fixbar.show{display:flex}
 .btnnew{position:absolute;z-index:22;left:6px;top:6px;display:none;font-size:11px;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5)}
 .btnnew.show{display:block}
@@ -173,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 05:27</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 11:09</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -195,8 +197,10 @@ details[open]>summary.sumbtn{margin-bottom:8px}
   <input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
   <div class="stage" id="stage">
     <video id="video" playsinline muted autoplay hidden></video>
+    <div class="zoomclip"><div class="zoomwrap" id="zoomWrap">
     <canvas class="photo" id="photo"></canvas>
     <canvas class="overlay" id="overlay"></canvas>
+    </div></div>
     <div class="tilepop" id="tilePop"></div>
     <button class="boxdel" id="boxDel" type="button" title="この牌を削除">✕</button>
     <div class="stagemsg" id="stageMsg"></div>
@@ -3417,7 +3421,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       g.beginPath(); g.moveTo(0, canvasH * S.roi); g.lineTo(canvasW, canvasH * S.roi); g.stroke(); g.setLineDash([]);
     }
     const roleOf = t => it.win === t ? 'win' : it.melds.some(m => m.items.includes(t)) ? 'meld' : 'hand';
-    g.lineWidth = Math.max(1, canvasW / 600);
+    g.lineWidth = Math.max(1, canvasW / 600) / ZM.s;
     const BOX_A = 0.6; // 枠と持ち手は半透明（下の牌の縁が見えて位置合わせしやすい）
     const iconW = med(d.tiles.map(t => t.w * sx)) || 30;
     d.tiles.forEach((t, i) => {
@@ -3432,16 +3436,16 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       g.globalAlpha = 1;
       if (i === fixIdx) selBox = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])), cw: canvasW };
       if (i === fixIdx) { // 選択中の枠：辺の中点と角に持ち手
-        const hs = Math.max(6, canvasW / 140);
+        const hs = Math.max(6, canvasW / 140) / Math.sqrt(ZM.s);
         g.globalAlpha = BOX_A;
-        g.fillStyle = '#3a3a3a'; g.strokeStyle = '#222'; g.lineWidth = Math.max(0.5, canvasW / 1200); // 選択中は牌の白と紛れない黒めのグレー（半透明）
+        g.fillStyle = '#3a3a3a'; g.strokeStyle = '#222'; g.lineWidth = Math.max(0.5, canvasW / 1200) / ZM.s; // 選択中は牌の白と紛れない黒めのグレー（半透明）
         const mids = pts.map((p, k) => { const q = pts[(k + 1) % 4]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
         // 辺の中点は四角（辺を動かす）、角は丸（その角だけ動かす）
         mids.forEach(([hx, hy]) => { g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); g.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs); });
         g.fillStyle = '#5cc8f0';
         pts.forEach(([hx, hy]) => { g.beginPath(); g.arc(hx, hy, hs * 0.5, 0, Math.PI * 2); g.fill(); g.stroke(); });
         g.fillStyle = '#fff'; g.globalAlpha = 1;
-        g.lineWidth = Math.max(1, canvasW / 600);
+        g.lineWidth = Math.max(1, canvasW / 600) / ZM.s;
       }
       if (role === 'win') { // 上がり牌：枠の下に小さく表記
         const fs = Math.max(9, Math.min(canvasW / 40, iconW * 0.3));
@@ -3449,7 +3453,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
         g.lineWidth = Math.max(2, fs * 0.25); g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText('上がり牌', bx, by);
         g.fillStyle = '#e9c46a'; g.fillText('上がり牌', bx, by);
-        g.textAlign = 'start'; g.textBaseline = 'alphabetic'; g.lineWidth = Math.max(1, canvasW / 600);
+        g.textAlign = 'start'; g.textBaseline = 'alphabetic'; g.lineWidth = Math.max(1, canvasW / 600) / ZM.s;
       }
       // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
@@ -3518,14 +3522,38 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   // 選択中の牌の上に牌一覧、下に削除ボタン（✕）を出す
   let selBox = null, popFor = -1;
+  // 枠を選んだら、その周りを拡大して表示する（位置合わせをしやすく）
+  var ZM = { s: 1, tx: 0, ty: 0, key: null };
+  function setZoom(s, tx, ty) {
+    ZM.s = s; ZM.tx = tx; ZM.ty = ty;
+    $('zoomWrap').style.transform = s === 1 ? '' : `translate(${tx}px,${ty}px) scale(${s})`;
+  }
+  function resetZoom() { if (ZM.s !== 1 || ZM.key !== null) { ZM.key = null; setZoom(1, 0, 0); if (lastDetect) drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); } }
+  function zoomTo(bx0, by0, bx1, by1) {
+    const sw = stage.clientWidth, sh = stage.clientHeight, bw = Math.max(4, bx1 - bx0), bh = Math.max(4, by1 - by0);
+    // 枠の周り（左右に約1枚分ずつ）が見える倍率。最大3倍
+    const s = Math.max(1, Math.min(3, sw / (bw * 3.2), sh / (bh * 2.2)));
+    const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+    const tx = Math.min(0, Math.max(sw - sw * s, sw / 2 - cx * s)), ty = Math.min(0, Math.max(sh - sh * s, sh / 2 - cy * s));
+    setZoom(s, tx, ty);
+  }
   function placeFixUI() {
     const pop = $('tilePop'), del = $('boxDel');
     const t = lastDetect && lastDetect.d.tiles[fixIdx];
     const nb = $('btnNew'); nb.classList.toggle('show', !!lastDetect && !live && !capturing && !photo.hidden); nb.classList.toggle('on', createMode);
     const bar = $('fixbar');
+    if ((!selBox || !t || live || capturing || photo.hidden) && ZM.key !== null && !(drag && drag.moved)) { // 選択が外れたら拡大も戻す
+      ZM.key = null; setZoom(1, 0, 0); if (lastDetect && !photo.hidden) requestAnimationFrame(() => drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height));
+    }
     if (!selBox || !t || live || capturing || photo.hidden || (drag && drag.moved)) { pop.classList.remove('show'); del.classList.remove('show'); bar.style.visibility = (drag && drag.moved) ? 'hidden' : ''; return; }
     const k = parseFloat(overlay.style.width) / selBox.cw, ox = parseFloat(overlay.style.left) || 0, oy = parseFloat(overlay.style.top) || 0;
-    const bx0 = ox + selBox.x0 * k, bx1 = ox + selBox.x1 * k, by0 = oy + selBox.y0 * k, by1 = oy + selBox.y1 * k;
+    // 選んだ枠が変わったら、その周りへ拡大（枠を動かしている間は動かさない）
+    if (ZM.key !== fixIdx) {
+      ZM.key = fixIdx;
+      zoomTo(ox + selBox.x0 * k, oy + selBox.y0 * k, ox + selBox.x1 * k, oy + selBox.y1 * k);
+      requestAnimationFrame(() => drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height)); // 線の太さを倍率に合わせる
+    }
+    const bx0 = ZM.tx + ZM.s * (ox + selBox.x0 * k), bx1 = ZM.tx + ZM.s * (ox + selBox.x1 * k), by0 = ZM.ty + ZM.s * (oy + selBox.y0 * k), by1 = ZM.ty + ZM.s * (oy + selBox.y1 * k);
     const sw = stage.clientWidth, sh = stage.clientHeight;
     if (popFor !== t.tile + ':' + fixIdx || !pop.childElementCount) { // 一覧を作る（今の牌に印）
       pop.innerHTML = '';
@@ -3839,7 +3867,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     endFix(); refreshFromFix();
     camStatus('修正しました。この牌の見た目を覚えたので、次から間違えにくくなります。');
   }
-  function endFix() { fixIdx = -1; popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); $('fixLabelRow').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
+  function endFix() { fixIdx = -1; resetZoom(); popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); $('fixLabelRow').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
   var createMode = false, createEdited = false; // 新規作成中か・作った枠を動かしたか
   function closeFix() { createMode = false; createEdited = false; endFix(); drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); render(); }
   $('fixCancel').onclick = closeFix;
