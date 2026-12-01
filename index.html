@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 17:28</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 17:34</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3503,9 +3503,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
       const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2, iy = Math.min(...pts.map(p => p[1])) - ih - Math.max(2, iw * 0.08); // 枠の一番高い角より少し上（枠と重ならない）
       if (i !== fixIdx) drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low);
-      else { // 選んだ牌の絵は半分の大きさ・半透明（写真の牌と見比べて迷わないように）。枠の一番高い角の少し上
+      else { // 選んだ牌の絵は半分の大きさ（写真の牌と見比べて迷わないように）。枠の一番高い角の少し上
         const w2 = iw / 2, h2 = ih / 2;
-        g.globalAlpha = 0.5; drawTileIcon(g, t.back ? -1 : t.tile, ix + iw / 4, iy + ih - h2, w2, h2, low); g.globalAlpha = 1;
+        drawTileIcon(g, t.back ? -1 : t.tile, ix + iw / 4, iy + ih - h2, w2, h2, low);
       }
     });
     if (live || capturing) drawShootGuide(g, canvasW, canvasH);
