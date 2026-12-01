@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 15:48</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 16:48</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2607,11 +2607,22 @@ const TileVision = (() => {
     return { vis, best, bv, cost: cur - bv, changed, doubt: bv < -10 || cur - bv > 0.3 + 0.1 * changed };
   }
   function resolveMeld(m) {
+    // 手で牌種を直した塊は、他の牌の牌種を合わせて変えない（今の牌種のまま、形が正しいかだけ確かめる）
+    if (m.items.some(t => t.userLabel)) {
+      const vis = m.items.filter(t => !t.back && t.tile >= 0), ts = vis.map(t => t.tile).sort((a, b) => a - b);
+      const same = ts.length >= 2 && ts[0] === ts[ts.length - 1];
+      const chi = ts.length === 3 && ts[2] < 27 && Math.floor(ts[0] / 9) === Math.floor(ts[2] / 9) && ts[1] === ts[0] + 1 && ts[2] === ts[0] + 2;
+      m.doubt = !(same || chi);
+      m.items.forEach(t => { t.meldDoubt = m.doubt; });
+      if (m.type !== 'ankan' && m.type !== 'minkan') m.type = same ? 'pon' : 'chi';
+      m.tile = ts[0]; m.valid = !m.doubt;
+      return m;
+    }
     const f = meldFit(m.items), vis = f.vis, best = f.best;
     if (vis.length < 2) return m;
     vis.forEach((t, i) => { if (t.tile !== best[i]) { if (t.tile0 === undefined) t.tile0 = t.tile; t.tile = best[i]; t.meldFixed = true; } });
     m.doubt = f.doubt;
-    if (m.doubt) vis.forEach(t => { t.meldDoubt = true; });
+    m.items.forEach(t => { t.meldDoubt = !!m.doubt; }); // 直って形が合えば赤枠も消す
     const ts = vis.map(t => t.tile).sort((a, b) => a - b);
     if (m.type !== 'ankan' && m.type !== 'minkan') m.type = ts[0] === ts[ts.length - 1] ? 'pon' : 'chi';
     m.tile = ts[0]; m.valid = true;
@@ -3910,6 +3921,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function fixApply(tile) {
     const t = lastDetect.d.tiles[fixIdx]; if (!t) return;
     t.tile = tile; t.back = false; t.margin = 1; t.userLabel = true;
+    // 同じ鳴きの塊の他の牌は、今見えている牌種のまま固定する（手で直した牌に合わせて変えない）
+    const mm = lastDetect.it && lastDetect.it.melds.find(m => m.items.includes(t));
+    if (mm) mm.items.forEach(o => { if (o !== t) { o.meldFixed = false; delete o.tile0; } });
     // 直した牌の画像を見本として覚える（次から間違えにくくなる）
     try { addTemplates([TileVision.sampleOf(lastDetect.d, t)]); } catch (e) {}
     endFix(); refreshFromFix();
