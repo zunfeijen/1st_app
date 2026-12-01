@@ -254,7 +254,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .rhead small{display:block;font-size:10px;opacity:.8}
 .rhead small.furi{color:#ff8a80;opacity:1;font-weight:700}
 .rbtns{display:flex;gap:4px}.rbtns button{font-size:12px;padding:6px 9px;white-space:nowrap}
-.river{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:34px;margin-top:6px;padding:4px 6px;border:1px dashed var(--line);border-radius:10px}
+.river{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:34px;margin-top:6px;padding:4px 6px;border:1px dashed var(--line);border-radius:10px}
+.river .rrow{display:flex;gap:3px;align-items:center}
 .river .ph{font-size:11px;color:var(--muted)}
 .river .tile{cursor:pointer}
 .river .tile.side{transform:rotate(90deg);margin:0 5px}
@@ -266,7 +267,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:25</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3523,10 +3524,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const rv = $('river'); rv.innerHTML = '';
       const hits = new Set(furiWaits());
       if (!S.river.length) rv.innerHTML = '<span class="ph">「河を撮る」か、下の「捨て牌」から入力（任意）</span>';
+      let row = null; // 実際の河と同じく6枚ずつ
       S.river.forEach((x, i) => {
+        if (i % 6 === 0) { row = document.createElement('div'); row.className = 'rrow'; rv.appendChild(row); }
         const el = tileEl(x.t, 'xs' + (x.side ? ' side' : '') + (hits.has(x.t) ? ' hit' : ''));
         el.title = 'タップで削除'; el.onclick = () => { S.river.splice(i, 1); render(); };
-        rv.appendChild(el);
+        row.appendChild(el);
       });
       const inf = $('riverInfo');
       inf.textContent = hits.size ? 'フリテン：待ち牌を捨てています（ロン不可・ツモのみ）' : S.river.length ? `${S.river.length}枚・フリテンなし` : 'フリテンの判定に使います';
@@ -3741,7 +3744,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 河（捨て牌）の写真：見つかった牌を、手前の列から順に・各列は左から並べる
   var captureKind = 'hand';
   function riverIt(d) {
-    const ts = d.tiles.filter(t => !t.back && t.tile >= 0);
+    // 河に立てた牌はない：立てた牌がまとまって写っていたら手前の手牌が入ったものとして除く（少しなら寝かせた牌の見間違いとして残す）
+    const all = d.tiles.filter(t => !t.back && t.tile >= 0), st = all.filter(t => !t.flat);
+    const ts = st.length >= 4 ? all.filter(t => t.flat) : all;
+    d._riverDropped = st.length >= 4 ? st.length : 0;
     const hs = ts.map(t => t.h).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 30;
     const rows = [];
     ts.slice().sort((a, b) => (b.y + b.h / 2) - (a.y + a.h / 2)).forEach(t => {
@@ -3749,7 +3755,31 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (r) { r.items.push(t); r.cy = r.items.reduce((a, o) => a + o.y + o.h / 2, 0) / r.items.length; } else rows.push({ cy, items: [t] });
     });
     rows.sort((a, b) => b.cy - a.cy);
-    return { hand: rows.flatMap(r => r.items.sort((a, b) => a.x - b.x)), win: null, melds: [] };
+    return { hand: rows.flatMap(r => r.items.sort((a, b) => a.x - b.x)), win: null, melds: [], river: true };
+  }
+  // 全部寝かせた14枚は、ほぼ必ず上がった手。上がりの形にならないときは、自信の低い牌を2番目以降の候補に読み替えて上がりの形になる組み合わせを探す
+  var AGARI_TOL = -0.1;
+  function agariFix(it) {
+    const melds = it.melds.filter(m => m.valid !== false), need = 13 - 3 * melds.length;
+    const tiles = it.hand.concat(it.win ? [it.win] : []).filter(t => !t.back);
+    if (tiles.length !== need + 1 || !tiles.every(t => t.flat)) return;
+    const ids = () => tiles.map(t => t.tile);
+    const ok = arr => { try { return MJA.shanten(arr, melds.length) === -1; } catch (e) { return false; } };
+    if (ok(ids())) return;
+    const cnt = {}; tiles.concat(melds.flatMap(m => m.items || [])).forEach(t => { cnt[t.tile] = (cnt[t.tile] || 0) + 1; });
+    const cand = t => (t.top || []).slice(1, 4).filter(c => c >= 0 && c !== t.tile);
+    const sc = (t, c) => (t.all && t.all.get ? t.all.get(c) ?? -1 : -1) - (t.all && t.all.get ? t.all.get(t.tile) ?? 0 : 0);
+    const low = tiles.filter(t => !t.userLabel && cand(t).length && (t.margin ?? 1) < 0.15).sort((a, b) => (a.margin ?? 1) - (b.margin ?? 1)).slice(0, 6);
+    let best = null;
+    const base = ids();
+    for (let i = 0; i < low.length; i++) for (const c of cand(low[i])) {
+      if ((cnt[c] || 0) >= 4) continue;
+      const a = base.slice(); a[tiles.indexOf(low[i])] = c;
+      if (ok(a)) { const v = sc(low[i], c); if (!best || v > best.v) best = { v, ch: [[low[i], c]] }; }
+    }
+    if (!best || best.v < AGARI_TOL) return;
+    best.ch.forEach(([t, c]) => { t.tile0 = t.tile; t.tile = c; t.margin = 0; t.agariFix = true; });
+    it.agariFixed = best.ch.map(([t, c]) => `${NAMES[t.tile0]}→${NAMES[c]}`);
   }
   function applyAny(it) {
     if (!(lastDetect && lastDetect.kind === 'river')) return applyRecognition(it);
@@ -3757,6 +3787,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (S.river.some(x => x.side) && !S.doubleRiichi) S.riichi = true;
     return S.river.length > 0;
   }
+  var tabNote = '';
   function applyRecognition(it) {
     // 枚数が多すぎる・少なすぎるときは、手牌に反映しない（直してから反映する）
     if (!countState(it).ok) { S.winHint = false; S.hand = []; S.win = null; S.melds = []; S.pend = []; S.mode = 'hand'; return false; }
@@ -3764,6 +3795,19 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     let win = it.win ? it.win.tile : null;
     const need = 13 - 3 * melds.length;
     S.melds = melds; S.pend = [];
+    // 枚数と牌の置き方からタブを選ぶ：14枚で全部寝かせている＝上がった手（点数計算）、立てた14枚＝打牌に迷っている（何切る）、13枚＝待ち確認
+    tabNote = '';
+    const total = hand.length + (win !== null ? 1 : 0), tiles = it.hand.concat(it.win ? [it.win] : []);
+    let want = null;
+    if (total === need + 1) {
+      let agari = false; try { agari = MJA.shanten(hand.concat(win !== null ? [win] : []), melds.length) === -1; } catch (e) {}
+      want = tiles.every(t => t.flat) || agari ? 'score' : 'discard';
+      if (want === 'score') var flatNote = agari ? '14枚で上がりの形なので' : '14枚すべて寝かせてある（上がった手）ので';
+    } else if (total === need) want = 'wait';
+    if (want && want !== S.tab) {
+      S.tab = want; store.set('mj_tab', S.tab);
+      tabNote = { score: `${flatNote}「点数計算」に切り替えました。`, discard: '14枚で上がっていないので「何切る」に切り替えました。', wait: '13枚なので「待ち確認」に切り替えました。' }[want];
+    }
     if (S.tab === 'wait') { S.hand = hand.concat(win !== null ? [win] : []).slice(0, need); S.win = null; }
     else {
       let all = hand.slice();
@@ -3838,6 +3882,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       }
       // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
+      if (it.river) { // 河：列が詰まっているので、牌の絵は牌の上に重ねる（手牌として除いた牌は描かない）
+        if (!it.hand.includes(t)) return;
+        const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
+        const qw = Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])), qh = Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1]));
+        const h2 = Math.min(qh * 0.95, qw * 0.8 * 4 / 3, iconW * 0.9 * 4 / 3), w2 = h2 * 3 / 4;
+        icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, cx - w2 / 2, cy - h2 / 2, w2, h2, low));
+        return;
+      }
       const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2, iy = Math.min(...pts.map(p => p[1])) - ih - Math.max(2, iw * 0.08); // 枠の一番高い角より少し上（枠と重ならない）
       // 牌の絵は、暗くする領域より後で描く（暗くならないように）
       if (i !== fixIdx) icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low));
@@ -4026,15 +4078,16 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi });
     const kind = captureKind;
     const it = kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups);
+    if (kind !== 'river') agariFix(it);
     lastDetect = { d, it, auto: quadsOf(d), kind };
     const ms = Math.round(performance.now() - t0);
     const used = it.hand.concat(it.win ? [it.win] : [], it.melds.flatMap(m => m.items)).filter(t => !t.back);
     const n = used.length, low = used.filter(t => t.margin < 0.06 || t.meldDoubt).length;
-    if (kind === 'river') { camStatus(n ? `河（捨て牌）を${n}枚読み取りました（${ms}ms）。${it.hand.some(t => t.side) ? '横向きの牌があるので立直にしました。' : ''}違う牌は写真の牌をタップして直せます。` : '河の牌が見つかりませんでした。', !n); return { d, it, after: () => {} }; }
+    if (kind === 'river') { const n2 = it.hand.length, dr = d._riverDropped; camStatus(n2 ? `河（捨て牌）を${n2}枚読み取りました（${ms}ms）。${dr ? `立てた牌${dr}枚は手牌として除きました。` : ''}${it.hand.some(t => t.side) ? '横向きの牌があるので立直にしました。' : ''}違う牌は写真の牌をタップして直せます。` : '河の牌が見つかりませんでした。', !n); return { d, it, after: () => {} }; }
     if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮影してください。写真の牌の上をタップすると、手で追加することもできます。', true);
     else {
       const ch = countHint(it);
-      camStatus(`${n}枚を認識（${ms}ms）。${low ? `赤枠の${low}枚は自信が低いので確認してください。` : ''}` + (ch || '写真の牌をタップすると修正できます。'), !!ch);
+      camStatus(`${n}枚を認識（${ms}ms）。${it.agariFixed ? `寝かせた14枚なので、上がりの形になるように ${it.agariFixed.join('、')} と読み替えました（赤枠・確認してください）。` : ''}${low ? `赤枠の${low}枚は自信が低いので確認してください。` : ''}` + (ch || '写真の牌をタップすると修正できます。'), !!ch);
     }
     return { d, it, after: () => { if (S.winHint) camStatus('⚠️ ' + WIN_HINT, true); } };
   }
@@ -4745,6 +4798,7 @@ self.onmessage = async ev => {
   // 読み取りが終わったら：手入力の欄を閉じ、結果が見えるところまで送る
   function afterRecognized(ok) {
     $('btnPhotoTxt').textContent = '撮り直す';
+    if (ok && tabNote) { camStatus($('camStatus').textContent + '　' + tabNote); tabNote = ''; }
     if (!ok) return;
     if (lastDetect && lastDetect.kind === 'river') { setTimeout(() => $('river').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 400); return; }
     $('manualFold').open = false;
