@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 12:58</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 15:48</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2157,6 +2157,35 @@ const TileVision = (() => {
   // 2つの方法（倒した牌：明るい牌面／立てた牌：上面の帯）を試し、照合スコアの合計が高いほうを採用
   // 学習モデル（3D模型の画像＋実写で学習）で牌の顔の四隅を直接当てる。
   // 牌の種類の読み取り・鳴きの分け方は今までと同じ処理につなぐ
+  // 学習モデルの枠の並べ方：立てた手牌＋寝かせた鳴きなら2つにまとめる。それ以外は斜めの列もたどって列にし、広い隙間で区切る
+  function netGroups(tiles, uH) {
+    const med = a => { const s = a.slice().sort((p, q) => p - q); return s[s.length >> 1] || 0; };
+    const st = tiles.filter(t => !t.flat), fl = tiles.filter(t => t.flat);
+    if (st.length >= 3 && fl.length) {
+      const handG = { items: st.slice().sort((a, b) => a.x - b.x) }; handG.x = handG.items[0].x;
+      const ms = fl.slice().sort((a, b) => a.x - b.x);
+      return { groups: [handG, { items: ms, x: ms[0].x }], mixed: true, standing: true };
+    }
+    const gapFn = items => {
+      const gs = []; for (let i = 1; i < items.length; i++) gs.push(items[i].x - (items[i - 1].x + items[i - 1].w));
+      const gm = med(gs.filter(g => g > -uH)) || 0;
+      return Math.max(uH * NET_GAP, gm + uH * 0.1);
+    };
+    const chains = [];
+    for (const t of tiles.slice().sort((a, b) => a.x - b.x)) {
+      const b = t.y + t.h;
+      let best = null, bd = 1e9;
+      for (const c of chains) { const l = c[c.length - 1], dy = Math.abs(l.y + l.h - b), dx = t.x - (l.x + l.w); if (dy < uH * 0.4 && dx < uH * 3 && dy + Math.max(0, dx) < bd) { bd = dy + Math.max(0, dx); best = c; } }
+      if (best) best.push(t); else chains.push([t]);
+    }
+    const groups = [];
+    for (const c of chains) {
+      const lim = gapFn(c); let g = [c[0]];
+      for (let i = 1; i < c.length; i++) { if (c[i].x - (c[i - 1].x + c[i - 1].w) > lim) { groups.push(g); g = []; } g.push(c[i]); }
+      groups.push(g);
+    }
+    return { groups: groups.map(items => ({ items, x: items[0].x, y: Math.min(...items.map(t => t.y)) })), mixed: false, standing: st.length >= fl.length };
+  }
   function detectNet(cv, opts) {
     if (typeof QuadNet === 'undefined') return null;
     let dets = QuadNet.run(cv, NET_THR);
@@ -2225,39 +2254,11 @@ const TileVision = (() => {
         const b = bb(s.q); Object.assign(s, b);
       }
     }
-    const st = tiles.filter(t => !t.flat), fl = tiles.filter(t => t.flat);
     const med = a => { const s = a.slice().sort((p, q) => p - q); return s[s.length >> 1] || 0; };
     const uH = med(tiles.map(t => t.h));
     const base = { tiles, uH, angle: 0, net: true, debug: { cv, w: cv.width, h: cv.height, w0: cv.width, h0: cv.height } };
     tiles.sort((a, b) => a.x - b.x);
-    if (st.length >= 3 && fl.length) {
-      // 立てた手牌＋寝かせた鳴き：手牌の帯で1つ、鳴きは右にまとめて1つ
-      fl.forEach(t => { t.flat = true; });
-      const handG = { items: st.sort((a, b) => a.x - b.x) }; handG.x = handG.items[0].x;
-      const ms = fl.sort((a, b) => a.x - b.x);
-      return Object.assign(base, { groups: [handG, { items: ms, x: ms[0].x }], mixed: true, standing: true });
-    }
-    // 学習モデルの枠は顔いっぱいなので、牌の間の隙間は小さく写る。列の中のふつうの隙間より、はっきり広い所で区切る
-    const gapFn = items => {
-      const gs = []; for (let i = 1; i < items.length; i++) gs.push(items[i].x - (items[i - 1].x + items[i - 1].w));
-      const gm = med(gs.filter(g => g > -uH)) || 0;
-      return Math.max(uH * NET_GAP, gm + uH * 0.1);
-    };
-    // 列は斜めに写ることもあるので、高さの近い隣の牌を左からつないで列にする
-    const chains = [];
-    for (const t of tiles.slice().sort((a, b) => a.x - b.x)) {
-      const b = t.y + t.h;
-      let best = null, bd = 1e9;
-      for (const c of chains) { const l = c[c.length - 1], dy = Math.abs(l.y + l.h - b), dx = t.x - (l.x + l.w); if (dy < uH * 0.4 && dx < uH * 3 && dy + Math.max(0, dx) < bd) { bd = dy + Math.max(0, dx); best = c; } }
-      if (best) best.push(t); else chains.push([t]);
-    }
-    const groups = [];
-    for (const c of chains) {
-      const lim = gapFn(c); let g = [c[0]];
-      for (let i = 1; i < c.length; i++) { if (c[i].x - (c[i - 1].x + c[i - 1].w) > lim) { groups.push(g); g = []; } g.push(c[i]); }
-      groups.push(g);
-    }
-    return Object.assign(base, { groups: groups.map(items => ({ items, x: items[0].x, y: Math.min(...items.map(t => t.y)) })), standing: st.length >= fl.length });
+    return Object.assign(base, netGroups(tiles, uH));
   }
   function detect(src, opts = {}) {
     const cv = toCanvas(src, opts.maxSide || 900);
@@ -2597,7 +2598,7 @@ const TileVision = (() => {
     for (let k = 0; k < 34; k++) tryLab(vis.map(() => k)); // ポン・カン
     // チーは上家からしか鳴けないので、横向きの牌は必ず左端。左端以外が横向きならポン（同じ牌）しかありえない
     const byX = items.slice().sort((a, b) => a.x - b.x), sIdx = byX.findIndex(t => t.side);
-    const chiOK = !CHIL || sIdx <= 0;
+    const chiOK = !CHIL || sIdx <= 0 || items.some(t => t.userLabel); // 手で直した牌があれば、横向きの判定の誤りもありうるので人の修正を優先
     if (chiOK && vis.length === 3 && items.length === 3) { // チー（並び順は問わない）
       const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
       for (let su = 0; su < 3; su++) for (let s = 0; s < 7; s++) for (const p of perms) tryLab(p.map(i => su * 9 + s + i));
@@ -2838,7 +2839,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _bk: v => { BK = v; }, _net: (v, th, tp) => { NET = v; if (th) NET_THR = th; if (tp != null) NET_TOP = tp; }, _netgap: v => { NET_GAP = v; }, _sidefix: v => { SIDEFIX = v; }, _align: (v, mn, mx) => { ALIGN = v; if (mn != null) ALIGN_MIN = mn; if (mx) ALIGN_MAX = mx; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _bk: v => { BK = v; }, _net: (v, th, tp) => { NET = v; if (th) NET_THR = th; if (tp != null) NET_TOP = tp; }, _netgap: v => { NET_GAP = v; }, _sidefix: v => { SIDEFIX = v; }, _align: (v, mn, mx) => { ALIGN = v; if (mn != null) ALIGN_MIN = mn; if (mx) ALIGN_MAX = mx; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), regroupD: d => { const uH = d.uH || 40; if (d.net || d.mixed) { const r = netGroups(d.tiles, uH); d.groups = r.groups; d.mixed = r.mixed; } else d.groups = group(d.tiles, uH); return d.groups; }, setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
@@ -3768,8 +3769,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (!lastDetect || live || capturing) return;
     const p = toRot(e), d = lastDetect.d, t = d.tiles[fixIdx];
     // 角をつかんだら、その角だけを動かす（どんな形の四角形にもできる）。辺は今までどおり
-    const corner = t ? hitCorner(t, p.x, p.y, 16 * p.unit) : -1;
-    const edges = t ? (corner >= 0 ? { c: corner } : hitEdges(t, p.x, p.y, 14 * p.unit)) : null;
+    const corner = t ? hitCorner(t, p.x, p.y, 22 * p.unit) : -1;
+    const edges = t ? (corner >= 0 ? { c: corner } : hitEdges(t, p.x, p.y, 18 * p.unit)) : null;
     drag = { sx: e.clientX, sy: e.clientY, moved: false, edges, t, p0: p, q0: t ? quadOf(t) : null,
       orig: t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null,
       nl: edges && edges.l && !t.q ? neighbor(d, t, 'l') : null, nr: edges && edges.r && !t.q ? neighbor(d, t, 'r') : null };
@@ -3835,7 +3836,21 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // タップ：牌を選ぶ／何もない所なら牌を追加
   function selectAt(x, y) {
     const d = lastDetect.d;
-    let i = d.tiles.findIndex(t => x >= t.x && x <= t.x + t.w + (t.skew || 0) * 0.5 && y >= t.y && y <= t.y + t.h);
+    // 枠の中、または枠のすぐ外（大きさの15%まで）をタップしたら、その牌。いくつか当たれば中心が近いほう
+    let i = -1, bd = 1e9;
+    d.tiles.forEach((t, k) => {
+      const q = quadOf(t), cx = (q[0] + q[2] + q[4] + q[6]) / 4, cy = (q[1] + q[3] + q[5] + q[7]) / 4;
+      let inside = true, out = 0;
+      for (let j = 0; j < 4; j++) { // 四角形の各辺の内側か（はみ出した距離も測る）
+        const ax = q[j * 2], ay = q[j * 2 + 1], bx = q[(j * 2 + 2) % 8], by = q[(j * 2 + 3) % 8];
+        const ex = bx - ax, ey = by - ay, L = Math.hypot(ex, ey) || 1, c = ((x - ax) * ey - (y - ay) * ex) / L, sgn = ((cx - ax) * ey - (cy - ay) * ex) > 0 ? 1 : -1;
+        if (c * sgn < 0) { inside = false; out = Math.max(out, -c * sgn); }
+      }
+      const sz = Math.min(t.w, t.h), dist = Math.hypot(x - cx, y - cy) / sz;
+      if (!inside && out > sz * 0.15) return;
+      const v = dist + (inside ? 0 : 1) + (k === fixIdx ? -0.05 : 0);
+      if (v < bd) { bd = v; i = k; }
+    });
     if (i < 0) {
       // 枠の外：新規作成中（まだ枠を動かしていない）ならその位置に枠を作る。それ以外は「閉じる」と同じ
       if (createMode && !createEdited) { i = addTileAt(x, y); if (i < 0) return; }
@@ -3853,7 +3868,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const d = lastDetect.d;
     // 牌を足したり分けたりしたので、位置から並びを作り直す
     d.tiles.sort((a, b) => a.x - b.x);
-    d.groups = TileVision.regroup(d.tiles, d.uH || med(d.tiles.map(t => t.h)) || 40);
+    if (!d.uH) d.uH = med(d.tiles.map(t => t.h)) || 40;
+    TileVision.regroupD(d); // 立てた手牌＋寝かせた鳴きの分け方は認識したときと同じ
     lastDetect.it = TileVision.interpret(d.groups);
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
     applyRecognition(lastDetect.it); render();
