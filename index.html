@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 16:55</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 17:01</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3502,7 +3502,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
       const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2, iy = Math.min(pts[0][1], pts[1][1]) - ih - Math.max(3, iw * 0.12);
-      drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low);
+      if (fixIdx < 0) drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low); // 枠を直している間は、牌の絵を出さない（枠に重なって見づらいため。今の牌は一覧で印）
     });
     if (live || capturing) drawShootGuide(g, canvasW, canvasH);
     else if (lastGuide && !photo.hidden) { // アプリで撮った写真：読まなかった枠の外を暗く
