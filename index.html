@@ -266,11 +266,15 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .rtcheck{position:absolute;z-index:22;top:4px;left:4px;display:none;align-items:center;gap:4px;padding:2px 6px;font-size:10px;line-height:1.25;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(0,0,0,.55);cursor:pointer;white-space:nowrap}
 .stage.small .rtcheck{display:flex}
 .rtcheck input{width:13px;height:13px;margin:0;accent-color:var(--gold)}
+.meldask{display:none;margin-top:8px;padding:10px;border-radius:12px;background:rgba(79,193,255,.12);border:1px solid rgba(79,193,255,.5);animation:rise .35s ease both}
+.meldask.show{display:block}
+.meldask p{margin:0 0 8px;font-size:14px;font-weight:700;text-align:center}
+.meldask button{font-size:13px;padding:10px 4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:04</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:11</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -308,6 +312,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
   </div>
   <div class="fixlabel" id="fixLabelRow"><span id="fixLabel"></span></div>
   <p class="status" id="camStatus"></p>
+  <div class="meldask" id="meldAsk"><p id="meldAskTxt"></p>
+    <div class="camrow"><button id="btnAskRetake">鳴き牌も含めて撮り直す</button><button id="btnAskMelds" class="primary">続けて鳴き牌だけを撮影する</button></div></div>
   <div class="camrow" id="confirmRow" style="margin-top:6px;grid-template-columns:1fr;display:none">
     <button id="btnConfirm" class="sky">✅ この読み取りは正しい（学習データに保存）</button></div>
 </div>
@@ -3791,13 +3797,32 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     best.ch.forEach(([t, c]) => { t.tile0 = t.tile; t.tile = c; t.margin = 0; t.agariFix = true; });
     it.agariFixed = best.ch.map(([t, c]) => `${NAMES[t.tile0]}→${NAMES[c]}`);
   }
+  // 手牌だけを撮ったとき（鳴きを写さなかった）の手牌。続けて撮った鳴き牌と合わせる
+  var handOnly = null;
+  function shortHand(it) { // 立てた牌だけで、鳴き1〜4組分少ない（1〜11枚・3の倍数でない）
+    const ts = it.hand.concat(it.win ? [it.win] : []).filter(t => !t.back), n = ts.length;
+    return !it.melds.length && n >= 1 && n <= 11 && n % 3 !== 0 && ts.every(t => !t.flat) ? n : 0;
+  }
   function applyAny(it) {
-    if (!(lastDetect && lastDetect.kind === 'river')) return applyRecognition(it);
+    if (lastDetect && lastDetect.kind === 'melds') {
+      if (!handOnly) return false;
+      return applyRecognition({ hand: handOnly.hand, win: handOnly.win, melds: it.melds.filter(m => !m.doubt) });
+    }
+    if (!(lastDetect && lastDetect.kind === 'river')) {
+      const n = shortHand(it);
+      if (n) { handOnly = { hand: it.hand, win: it.win, n }; showMeldAsk(n); camStatus(`手牌を${n}枚読み取りました。鳴いている場合は、下のボタンから続けて鳴き牌だけを撮影できます。`); return false; }
+      handOnly = null; showMeldAsk(0);
+      return applyRecognition(it);
+    }
     S.river = it.hand.map(t => ({ t: t.tile, side: !!t.side }));
     if (S.river.some(x => x.side) && !S.doubleRiichi) S.riichi = true;
     return S.river.length > 0;
   }
   var tabNote = '';
+  function showMeldAsk(n) {
+    $('meldAsk').classList.toggle('show', !!n);
+    if (n) { const k = Math.floor((14 - n) / 3); $('meldAskTxt').textContent = `手牌が少ないです（${n}枚）。鳴いていますか？（鳴き${k}組分）`; }
+  }
   function applyRecognition(it) {
     // 枚数が多すぎる・少なすぎるときは、手牌に反映しない（直してから反映する）
     if (!countState(it).ok) { S.winHint = false; S.hand = []; S.win = null; S.melds = []; S.pend = []; S.mode = 'hand'; return false; }
@@ -3935,14 +3960,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     }
     placeFixUI();
     // 撮影した画像の下部中央に、枚数がおかしいときの案内
-    const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length && !(lastDetect && lastDetect.kind === 'river')) ? countShort(it) : '';
+    const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length && !(lastDetect && (lastDetect.kind === 'river' || lastDetect.kind === 'melds')) && !shortHand(it)) ? countShort(it) : '';
     sm.textContent = short; sm.classList.toggle('show', !!short);
   }
   // 撮影の補助枠：画面中央に横いっぱいの白い半透明の枠と、その上に案内文
   function drawShootGuide(g, W, H) {
-    if (captureKind === 'river') { // 河は全体を使う：案内文だけ
+    if (captureKind !== 'hand') { // 河・鳴き牌だけのときは全体を使う：案内文だけ
       const fs = Math.max(9, Math.round(W / 60)); g.save(); g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
-      g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = fs * 0.4; g.fillStyle = '#fff'; g.fillText('河（捨て牌）全体が入るように撮影してください', W / 2, fs * 0.6); g.restore(); return;
+      g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = fs * 0.4; g.fillStyle = '#fff'; g.fillText(captureKind === 'melds' ? '鳴き牌だけが入るように撮影してください' : '河（捨て牌）全体が入るように撮影してください', W / 2, fs * 0.6); g.restore(); return;
     }
     const mx = W * 0.02, fy = H * GUIDE.y0, fh = H * (GUIDE.y1 - GUIDE.y0);
     g.save();
@@ -4085,12 +4110,21 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const t0 = performance.now();
     const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi });
     const kind = captureKind;
-    const it = kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups);
+    if (kind === 'melds') { // 鳴き牌だけの写真：立てた牌は除き、寝かせた牌のまとまりは全部鳴きとして読む
+      d.tiles = d.tiles.filter(t => t.flat); d.mixed = false; TileVision.regroupD(d);
+      TileVision._meldmark(0);
+    }
+    let it; try { it = kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
     // 寝かせた14枚を上がりの形に読み替える処理（agariFix）は使わない：寝かせた14枚の写真を枠の精度向上用のデータとして集めるため
     lastDetect = { d, it, auto: quadsOf(d), kind };
     const ms = Math.round(performance.now() - t0);
     const used = it.hand.concat(it.win ? [it.win] : [], it.melds.flatMap(m => m.items)).filter(t => !t.back);
     const n = used.length, low = used.filter(t => t.margin < 0.06 || t.meldDoubt).length;
+    if (kind === 'melds') {
+      const ms = it.melds, bad = ms.filter(m => m.doubt).length, left = it.hand.filter(t => !t.back).length;
+      camStatus(ms.length ? `鳴き牌を${ms.length}組 読み取りました（${ms.map(m => ({ chi: 'チー', pon: 'ポン', minkan: 'カン', ankan: '暗カン' })[m.type] || '鳴き').join('・')}）。${bad ? '赤枠の組はポン・チー・カンの形になりません。牌をタップして直してください。' : ''}${left ? `組にならない牌が${left}枚あります。` : ''}` : '鳴き牌が見つかりませんでした。寝かせた鳴き牌が写るように撮影してください。', !ms.length || !!bad || !!left);
+      return { d, it, after: () => {} };
+    }
     if (kind === 'river') { const n2 = it.hand.length, dr = d._riverDropped; camStatus(n2 ? `河（捨て牌）を${n2}枚読み取りました（${ms}ms）。${dr ? `立てた牌${dr}枚は手牌として除きました。` : ''}${it.hand.some(t => t.side) ? '横向きの牌があるので立直にしました。' : ''}違う牌は写真の牌をタップして直せます。` : '河の牌が見つかりませんでした。', !n); return { d, it, after: () => {} }; }
     if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮影してください。写真の牌の上をタップすると、手で追加することもできます。', true);
     else {
@@ -4101,7 +4135,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   // 枚数が手牌としておかしいときの案内（手牌＋上がり牌は 鳴き0回で13〜14枚、1回で10〜11枚…）
   function countHint(it) {
-    if (lastDetect && lastDetect.kind === 'river') return '';
+    if (lastDetect && (lastDetect.kind === 'river' || lastDetect.kind === 'melds')) return '';
     const { m, n, lo, hi, ok } = countState(it), mh = meldHint(it);
     if (ok) return mh;
     const mtxt = m ? `（鳴き${m}回なので${lo}〜${hi}枚）` : '（13〜14枚）';
@@ -4122,7 +4156,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
 
   // ---- 静止画 ----
   // 📷 その場で撮影：アプリ内でカメラを開き、「撮影する」でその瞬間を読み取る
-  $('btnPhoto').onclick = async () => { captureKind = 'hand'; return startPhoto(); };
+  $('btnPhoto').onclick = async () => { captureKind = 'hand'; showMeldAsk(0); return startPhoto(); };
   async function startPhoto() {
     if (capturing) { stopCapture(); camStatus(''); return; } // 起動中に押したら終了
     stopLive();
@@ -4132,15 +4166,17 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       $('filePhoto').click(); return;
     }
     capturing = true;
-    $('btnPhotoTxt').textContent = 'カメラ起動中…（押すと終了）'; $('heroSub').textContent = captureKind === 'river' ? '河（捨て牌）全体を入れて「📸 撮影する」' : '手牌を枠に入れて「📸 撮影する」'; $('btnPhoto').classList.add('live');
+    $('btnPhotoTxt').textContent = 'カメラ起動中…（押すと終了）'; $('heroSub').textContent = captureKind === 'melds' ? '鳴き牌だけを入れて「📸 撮影する」' : captureKind === 'river' ? '河（捨て牌）全体を入れて「📸 撮影する」' : '手牌を枠に入れて「📸 撮影する」'; $('btnPhoto').classList.add('live');
     stage.classList.add('small');
     $('shutterRow').style.display = 'grid';
     liveQuads = null; quadLoop();
-    camStatus(captureKind === 'river' ? '自分の河（捨て牌）全体が画面に入るように構えて、「📸 撮影する」を押してください。' : '手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
-    if (captureKind === 'river') stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    camStatus(captureKind === 'melds' ? '続けて、鳴き牌（ポン・チー・カンした牌）だけが画面に入るように構えて、「📸 撮影する」を押してください。' : captureKind === 'river' ? '自分の河（捨て牌）全体が画面に入るように構えて、「📸 撮影する」を押してください。' : '手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
+    if (captureKind !== 'hand') stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
     guideLoop();
   };
   $('btnFile').onclick = () => { captureKind = 'hand'; stopLive(); stopCapture(); $('filePhoto').click(); };
+  $('btnAskRetake').onclick = () => { showMeldAsk(0); handOnly = null; captureKind = 'hand'; startPhoto(); };
+  $('btnAskMelds').onclick = () => { showMeldAsk(0); captureKind = 'melds'; startPhoto(); };
   $('btnRiver').onclick = () => { if (capturing && captureKind !== 'river') stopCapture(); captureKind = 'river'; startPhoto(); };
   $('btnRiverFile').onclick = () => { captureKind = 'river'; stopLive(); stopCapture(); $('filePhoto').click(); };
   $('btnShutter').onclick = () => { if (capturing && video.videoWidth) captureFrame(); };
@@ -4324,7 +4360,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     d.tiles.sort((a, b) => a.x - b.x);
     if (!d.uH) d.uH = med(d.tiles.map(t => t.h)) || 40;
     TileVision.regroupD(d); // 立てた手牌＋寝かせた鳴きの分け方は認識したときと同じ
-    lastDetect.it = lastDetect.kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups);
+    if (lastDetect.kind === 'melds') TileVision._meldmark(0);
+    try { lastDetect.it = lastDetect.kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
     applyAny(lastDetect.it); render();
     const ch = countHint(lastDetect.it); if (ch) camStatus(ch, true);
@@ -4450,13 +4487,13 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     stopLive(); stopCapture(true);
     photo.hidden = false; video.hidden = true; stage.classList.add('show');
     // 読み取りが終わるまでの間も、撮影時の補助枠の表示を消し、写真の大きさに合わせた表示にする
-    lastDetect = null; lastGuide = captureKind !== 'river';
+    lastDetect = null; lastGuide = captureKind === 'hand';
     drawOverlay({ tiles: [], angle: 0, debug: { w0: photo.width, h0: photo.height, w: photo.width, h: photo.height } }, { hand: [], win: null, melds: [] }, photo.width, photo.height);
     camStatus('読み取り中…'); flash(); startScan();
     const img = new Image(); img.src = photo.toDataURL('image/jpeg', 0.92);
     img.decode().then(() => setTimeout(() => {
       lastImg = img; lastImg._guide = true;
-      const { d, it, after } = recognizeImage(img, captureKind !== 'river');
+      const { d, it, after } = recognizeImage(img, captureKind === 'hand');
       drawOverlay(d, it, photo.width, photo.height);
       const ok = applyAny(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok);
     }, 120));
@@ -4518,13 +4555,13 @@ self.onmessage = e => { const m = e.data;
     for (const d of liveQuads.out.slice().sort((a, b) => b.score - a.score)) {
       const b = bb(d.q), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
       if (keep.some(o => { const c = bb(o.q); return Math.abs(cx - (c.x + c.w / 2)) < Math.min(b.w, c.w) * 0.5 && Math.abs(cy - (c.y + c.h / 2)) < Math.min(b.h, c.h) * 0.5; })) continue;
-      if (captureKind !== 'river') { const fy = cy / liveQuads.ch; if (fy < GUIDE.y0 - GUIDE.pad || fy > GUIDE.y1 + GUIDE.pad) continue; } // 手牌は読み取る帯の中だけ
+      if (captureKind === 'hand') { const fy = cy / liveQuads.ch; if (fy < GUIDE.y0 - GUIDE.pad || fy > GUIDE.y1 + GUIDE.pad) continue; } // 手牌は読み取る帯の中だけ
       keep.push(d);
     }
     const standing = keep.filter(d => d.type === 0).length >= 3;
     g.save(); g.lineWidth = Math.max(1.5, W / 450); g.globalAlpha = 0.85; g.lineJoin = 'round';
     for (const d of keep) {
-      const meld = captureKind !== 'river' && (standing ? d.type > 0 : d.type === 2);
+      const meld = captureKind === 'melds' ? d.type > 0 : captureKind !== 'river' && (standing ? d.type > 0 : d.type === 2);
       g.strokeStyle = meld ? '#4fc1ff' : '#3ee07a';
       g.beginPath(); for (let i = 0; i < 4; i++) { const x = d.q[i * 2] * k, y = d.q[i * 2 + 1] * kh; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.stroke();
     }
@@ -4943,7 +4980,7 @@ self.onmessage = async ev => {
     endFix(); lastDetect = null; lastImg = null; S._liveKey = ''; history = []; showConfirm(false);
     stopCapture();
     if (!live) { stage.classList.remove('show'); camStatus(''); document.body.classList.remove('hasphoto'); }
-    $('btnPhotoTxt').textContent = '撮影して読み取る'; $('manualFold').open = true;
+    $('btnPhotoTxt').textContent = '撮影して読み取る'; $('manualFold').open = true; handOnly = null; showMeldAsk(0);
     render();
   };
   S.tab = store.get('mj_tab', 'score');
