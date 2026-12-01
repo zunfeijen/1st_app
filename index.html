@@ -187,7 +187,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 21:35</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 22:16</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1590,7 +1590,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3, ALIGN = 0, ALIGN_MIN = 0.45, ALIGN_MAX = 0.1, BK = 0, NET = 0, NET_THR = 0.3, NET_TOP = 1, NET_GAP = 0.15, SIDEFIX = 0.5, HONOR_MIN = 0.6, MELDMARK = 1, SIDEW = 99, SIDENB = 0, SIDEGRP = 1, EDGE = 2, EDGE_R = 0.05;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3, ALIGN = 0, ALIGN_MIN = 0.45, ALIGN_MAX = 0.1, BK = 0, NET = 0, NET_THR = 0.3, NET_TOP = 1, NET_GAP = 0.15, SIDEFIX = 0, HONOR_MIN = 0.6, MELDMARK = 1, SIDEW = 99, SIDENB = 1, SIDEGRP = 1, EDGE = 2, EDGE_R = 0.05;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
