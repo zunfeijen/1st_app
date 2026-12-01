@@ -249,11 +249,24 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .minires .go{color:var(--muted);font-size:12px}
 .tabs button{transition:background .2s ease,color .2s ease}
 .status:empty{display:none}
+.riverrow{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.rhead small{display:block;font-size:10px;opacity:.8}
+.rhead small.furi{color:#ff8a80;opacity:1;font-weight:700}
+.rbtns{display:flex;gap:4px}.rbtns button{font-size:12px;padding:6px 9px;white-space:nowrap}
+.river{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:34px;margin-top:6px;padding:4px 6px;border:1px dashed var(--line);border-radius:10px}
+.river .ph{font-size:11px;color:var(--muted)}
+.river .tile{cursor:pointer}
+.river .tile.side{transform:rotate(90deg);margin:0 5px}
+.river .tile.hit{outline:2px solid #ff5a4e;outline-offset:1px}
+.wtable tr.furi td{opacity:.75}
+.badge.furi{background:#c0262d;color:#fff}
+.furiwarn{background:rgba(192,38,45,.18);border:1px solid rgba(255,90,78,.55);color:#ffd0c9;border-radius:10px;padding:8px 10px;font-size:13px;text-align:left;margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:16</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:25</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -302,6 +315,11 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
     <div class="winslot" id="winslot"><span class="cap" id="winCap">上がり牌</span><div id="win"></div></div>
     <div class="meldzone" id="meldzone"><span class="zcap">鳴き牌</span><div class="melds" id="melds"></div><div class="pend" id="pend"></div><span class="zph" id="zph">手牌をここへドラッグ</span></div>
   </div>
+  <div class="riverrow">
+    <div class="rhead"><span>河（自分の捨て牌）<small id="riverInfo">フリテンの判定に使います</small></span>
+      <span class="rbtns"><button id="btnRiver" type="button">📷 河を撮る</button><button id="btnRiverFile" type="button" aria-label="河の画像を選ぶ">🖼</button></span></div>
+    <div class="river" id="river"></div>
+  </div>
 </div>
 <div class="card result" id="result"></div>
 <div class="card" id="sitCard">
@@ -339,7 +357,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
     <button data-m="hand">手牌</button><button data-m="win" id="modeWin">上がり牌</button>
     <button data-m="chi">チー</button><button data-m="pon">ポン</button>
     <button data-m="minkan">明槓</button><button data-m="ankan">暗槓</button>
-    <button data-m="dora">ドラ表示</button><button data-m="fix" id="modeFix" hidden>修正</button>
+    <button data-m="dora">ドラ表示</button><button data-m="river">捨て牌</button><button data-m="fix" id="modeFix" hidden>修正</button>
   </div>
   <div class="palette" id="palette"></div>
   <p class="hint" id="hint"></p>
@@ -968,7 +986,11 @@ const MJA = (() => {
 
   // ---- 打牌提案（14枚＋副露） ----
   // 向聴数が下がらない打牌の中から、受け入れ枚数とテンパイ時の点数で並べる
-  function suggest(hand14, melds, settings, extraVisible = []) {
+  // フリテン：待ちのどれかが自分の河にあるとロンできない（ツモのみ）。ツモだけだと上がれる機会が減るので価値を下げて比べる
+  const FURI_K = 0.35;
+  const tsPts = b => Math.max(ronPts(b.tsumo), ronPts(b.tsumoRiichi));
+  // river：自分の捨て牌（牌の番号の配列）
+  function suggest(hand14, melds, settings, extraVisible = [], river = []) {
     const meldCount = melds.length;
     const vis = visibleCounts(hand14, melds, extraVisible.concat(settings.doraInd || []));
     const cur = shanten(hand14, meldCount);
@@ -990,8 +1012,10 @@ const MJA = (() => {
         const w = waits(rest, melds, settings, extraVisible);
         item.waits = w;
         const tot = w.reduce((a, b) => a + b.left, 0);
-        const val = w.reduce((a, b) => a + b.left * Math.max(ronPts(b.ron), ronPts(b.ronRiichi)), 0);
-        item.avgPts = tot ? Math.round(val / tot) : 0;
+        const furi = w.some(x => x.tile === d || river.includes(x.tile)); // 切った牌も河に入る
+        const val = furi ? w.reduce((a, b) => a + b.left * tsPts(b), 0) * FURI_K : w.reduce((a, b) => a + b.left * Math.max(ronPts(b.ron), ronPts(b.ronRiichi)), 0);
+        item.furiten = furi;
+        item.avgPts = tot ? Math.round((furi ? val / FURI_K : val) / tot) : 0;
         item.value = val; // 待ち枚数×点数（上がりやすさと打点の両方）
         item.yakuless = w.length > 0 && w.every(x => x.ron.error);
       } else if (s === 1) {
@@ -1005,7 +1029,8 @@ const MJA = (() => {
             if (shanten(r2, meldCount) !== 0) continue;
             const w = waits(r2, melds, settings, extraVisible.concat([a.tile]));
             const tot = w.reduce((x, y) => x + y.left, 0);
-            const v = w.reduce((x, y) => x + y.left * Math.max(ronPts(y.ron), ronPts(y.ronRiichi)), 0);
+            const furi = w.some(x => x.tile === d || x.tile === d2 || river.includes(x.tile));
+            const v = furi ? w.reduce((x, y) => x + y.left * tsPts(y), 0) * FURI_K : w.reduce((x, y) => x + y.left * Math.max(ronPts(y.ron), ronPts(y.ronRiichi)), 0);
             if (v > best) { best = v; bestPts = tot ? v / tot : 0; }
           }
           val += a.left * best; cnt += a.left; ptsSum += a.left * bestPts;
@@ -1021,7 +1046,8 @@ const MJA = (() => {
     return { shanten: cur, list: out };
   }
 
-  return { shanten, waits, suggest, doraOf, countDora, visibleCounts };
+  const isFuriten = (waitTiles, river) => waitTiles.some(t => river.includes(t));
+  return { shanten, waits, suggest, doraOf, countDora, visibleCounts, isFuriten };
 })();
 
 
@@ -3312,7 +3338,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const NAMES = ['萬', '筒', '索'].flatMap(s => KANJI.map(k => k + s)).concat(['東', '南', '西', '北', '白', '發', '中']);
   const S = {
     tab: 'score',
-    hand: [], win: null, melds: [], pend: [], mode: 'hand', doraInd: [],
+    hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', doraInd: [],
     bakaze: 27, kyoku: 1, honba: 0, oya: false, jikaze: 28, tsumo: false,
     kyotaku: 0, dora: 0,
     riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false
@@ -3353,7 +3379,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const tileHTML = (t, cls = 'xs') => `<span class="tile ${cls}" aria-label="${NAMES[t]}">${TileArt.svg(t)}</span>`;
   const meldTiles = m => m.type === 'chi' ? [m.tile, m.tile + 1, m.tile + 2] : (m.type === 'pon' ? [m.tile, m.tile, m.tile] : [m.tile, m.tile, m.tile, m.tile]);
   function usedCount(t) {
-    let c = S.hand.filter(x => x === t).length + (S.win === t ? 1 : 0) + S.doraInd.filter(x => x === t).length;
+    let c = S.hand.filter(x => x === t).length + (S.win === t ? 1 : 0) + S.doraInd.filter(x => x === t).length + (S.river || []).filter(x => x.t === t).length;
     S.melds.forEach(m => meldTiles(m).forEach(x => { if (x === t) c++; }));
     return c;
   }
@@ -3366,6 +3392,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const m = S.mode;
     if (m === 'fix') return true;
     if (m === 'dora') return S.doraInd.length < 5 && usedCount(t) < 4;
+    if (m === 'river') return S.river.length < 30 && usedCount(t) < 4;
     if (m === 'hand') return S.hand.length < needHand() && usedCount(t) < 4;
     if (m === 'win') return usedCount(t) < 4 || S.win === t;
     if (S.melds.length >= 4 || S.hand.length > needHand() - 3) return false;
@@ -3379,6 +3406,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const m = S.mode;
     if (m === 'fix') { fixApply(t); return; }
     if (m === 'dora') { S.doraInd.push(t); if (S.doraInd.length >= 1) S.mode = 'hand'; }
+    else if (m === 'river') { S.river.push({ t, side: false }); }
     else if (m === 'hand') {
       S.hand.push(t); S.hand.sort((a, b) => a - b);
       if (S.hand.length === needHand() && S.win === null && useWinSlot()) S.mode = 'win';
@@ -3491,6 +3519,20 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if ((S.pend || []).length) for (let k = S.pend.length; k < 3; k++) { const e = document.createElement('div'); e.className = 'slot'; pd.appendChild(e); }
     pd.classList.toggle('bad', (S.pend || []).length >= 3);
     $('zph').style.display = S.melds.length || (S.pend || []).length ? 'none' : '';
+    { // 河
+      const rv = $('river'); rv.innerHTML = '';
+      const hits = new Set(furiWaits());
+      if (!S.river.length) rv.innerHTML = '<span class="ph">「河を撮る」か、下の「捨て牌」から入力（任意）</span>';
+      S.river.forEach((x, i) => {
+        const el = tileEl(x.t, 'xs' + (x.side ? ' side' : '') + (hits.has(x.t) ? ' hit' : ''));
+        el.title = 'タップで削除'; el.onclick = () => { S.river.splice(i, 1); render(); };
+        rv.appendChild(el);
+      });
+      const inf = $('riverInfo');
+      inf.textContent = hits.size ? 'フリテン：待ち牌を捨てています（ロン不可・ツモのみ）' : S.river.length ? `${S.river.length}枚・フリテンなし` : 'フリテンの判定に使います';
+      inf.classList.toggle('furi', hits.size > 0);
+      rv.classList.toggle('active', S.mode === 'river');
+    }
     popNext = false;
     const total = S.hand.length + (useWinSlot() && S.win !== null ? 1 : 0);
     const need = needHand() + (useWinSlot() ? 1 : 0);
@@ -3515,6 +3557,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     minkan: '明槓（大明槓・加槓）：その牌をタップ。',
     ankan: '暗槓：その牌をタップ。',
     dora: 'ドラ表示牌（めくれている牌）を選んでください。表示牌をタップで削除。',
+    river: '自分の捨て牌を選んでください（フリテンの判定に使います）。河の牌はタップで削除。',
     fix: '写真の中の選んだ牌を、正しい牌に置き換えます。'
   };
 
@@ -3588,15 +3631,25 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const ptsShort = r => r && !r.error ? (S.oya && r.pts.each ? `${fmt(r.pts.each)}オール` : r.pts.ko ? `${fmt(r.pts.ko)}-${fmt(r.pts.oyaPay)}` : `${fmt(r.pts.ron)}`) : '';
   const hanShort = r => r && !r.error ? (r.yakuman ? '役満' : `${r.han}飜${r.fu}符`) : '';
 
+  // 河（捨て牌）
+  const riverTiles = () => (S.river || []).map(x => x.t);
+  // 今の手（13枚）がテンパイのとき、待ち牌のうち河にあるもの（あればフリテン）
+  function furiWaits() {
+    const riv = riverTiles();
+    if (!riv.length || S.hand.length !== needHand()) return [];
+    try { if (MJA.shanten(S.hand, S.melds.length) !== 0) return []; return MJA.waits(S.hand, S.melds, settings(), riv).map(w => w.tile).filter(t => riv.includes(t)); } catch (e) { return []; }
+  }
+  const furiWarnHTML = tiles => `<div class="furiwarn">⚠️ <b>フリテン</b>：待ち牌の${[...new Set(tiles)].map(t => NAMES[t]).join('・')}を自分で捨てているので、ロンでは上がれません（ツモなら上がれます）</div>`;
   // 待ちの表
   function waitsHTML(w, opts = {}) {
+    const riv = riverTiles(), furi = w.filter(x => riv.includes(x.tile)).map(x => x.tile);
     const rows = w.map(x => {
-      const ronTxt = x.ron.error ? (x.ronRiichi && !x.ronRiichi.error ? `<span style="color:var(--muted)">役なし</span><small>リーチで ${ptsShort(x.ronRiichi)}</small>` : '<span style="color:var(--warn)">役なし</span>') : `${ptsShort(x.ron)}<small>${hanShort(x.ron)}</small>`;
+      const ronTxt = furi.length ? '<span style="color:var(--warn)">フリテン</span>' : x.ron.error ? (x.ronRiichi && !x.ronRiichi.error ? `<span style="color:var(--muted)">役なし</span><small>リーチで ${ptsShort(x.ronRiichi)}</small>` : '<span style="color:var(--warn)">役なし</span>') : `${ptsShort(x.ron)}<small>${hanShort(x.ron)}</small>`;
       const tsTxt = x.tsumo.error ? (x.tsumoRiichi && !x.tsumoRiichi.error ? `<small>リーチで ${ptsShort(x.tsumoRiichi)}</small>` : '—') : `${ptsShort(x.tsumo)}<small>${hanShort(x.tsumo)}</small>`;
       return `<tr class="tap" data-win="${x.tile}"><td>${tileHTML(x.tile, 'sm')}</td><td>${x.left}枚</td><td>${ronTxt}</td><td>${tsTxt}</td></tr>`;
     }).join('');
     const total = w.reduce((a, b) => a + b.left, 0);
-    return `<h3>テンパイ：${w.length}種 残り${total}枚${opts.title ? '　' + opts.title : ''}</h3>
+    return (furi.length ? furiWarnHTML(furi) : '') + `<h3>テンパイ：${w.length}種 残り${total}枚${opts.title ? '　' + opts.title : ''}</h3>
       <table class="wtable"><tr><th>上がり牌</th><th>残り</th><th>ロン</th><th>ツモ</th></tr>${rows}</table>
       <p class="note">行をタップすると、その牌で上がったときの詳しい点数を表示します</p>`;
   }
@@ -3607,13 +3660,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const need = needHand();
     if (S.tab === 'score') {
       if (S.hand.length === need && S.win === null) {
-        const w = MJA.waits(S.hand, S.melds, st);
+        const w = MJA.waits(S.hand, S.melds, st, riverTiles());
         R.innerHTML = w && w.length ? waitsHTML(w, { title: '（上がり牌を選ぶと詳しい点数）' }) : `<div class="muted">上がり牌を入力すると点数を表示します</div>`;
         bindWaitRows(); return;
       }
       if (S.hand.length < need || S.win === null) { R.innerHTML = `<div class="muted">手牌と上がり牌を入力すると点数を表示します</div>`; return; }
       const r = MJ.calc({ ...S, hand: S.hand, win: S.win, melds: S.melds, dora: totalDora(S.hand.concat([S.win])) });
-      R.innerHTML = r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, S.tsumo);
+      const fw = S.tsumo ? [] : furiWaits();
+      R.innerHTML = (fw.length ? furiWarnHTML(fw) : '') + (r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, S.tsumo));
       return;
     }
     if (S.tab === 'wait') {
@@ -3621,7 +3675,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const sh = MJA.shanten(S.hand, S.melds.length);
       if (sh > 0) { R.innerHTML = `<div class="muted">まだテンパイしていません（${sh}向聴）。<br>14枚目を入れて「何切る」で打牌の候補を確認できます。</div>`; return; }
       if (sh < 0) { R.innerHTML = `<div class="muted">この手はすでに上がっています。「点数計算」で上がり牌を選んでください。</div>`; return; }
-      R.innerHTML = waitsHTML(MJA.waits(S.hand, S.melds, st));
+      R.innerHTML = waitsHTML(MJA.waits(S.hand, S.melds, st, riverTiles()));
       bindWaitRows(); return;
     }
     // 何切る
@@ -3635,7 +3689,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       R.innerHTML = `<h3>🎉 ツモ和了！</h3>` + (r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, true));
       return;
     }
-    const sg = MJA.suggest(h14, S.melds, st);
+    const sg = MJA.suggest(h14, S.melds, st, riverTiles(), riverTiles());
     R.innerHTML = suggestHTML(sg);
   }
 
@@ -3646,7 +3700,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       let extra = '';
       if (x.shanten === 0 && x.waits) {
         const yl = x.yakuless ? '（役なし：リーチで上がれる）' : '';
-        sub = `テンパイ・待ち ${x.waits.length}種${x.ukeire}枚・平均 ${fmt(x.avgPts)}点${yl}`;
+        sub = x.furiten ? `テンパイ・待ち ${x.waits.length}種${x.ukeire}枚・<b style="color:#ff8a80">フリテン（ツモのみ）</b>・ツモ平均 ${fmt(x.avgPts)}点` : `テンパイ・待ち ${x.waits.length}種${x.ukeire}枚・平均 ${fmt(x.avgPts)}点${yl}`;
         extra = `<div class="acc">${x.waits.map(w => tileHTML(w.tile)).join('')}</div>`;
       } else {
         if (x.shanten === 1 && x.avgPts) sub += `・テンパイ時 平均${fmt(x.avgPts)}点`;
@@ -3683,6 +3737,25 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const m = it.melds.length, n = it.hand.filter(t => !t.back).length + (it.win ? 1 : 0);
     const lo = 13 - 3 * m, hi = 14 - 3 * m;
     return { m, n, lo, hi, ok: n >= lo && n <= hi };
+  }
+  // 河（捨て牌）の写真：見つかった牌を、手前の列から順に・各列は左から並べる
+  var captureKind = 'hand';
+  function riverIt(d) {
+    const ts = d.tiles.filter(t => !t.back && t.tile >= 0);
+    const hs = ts.map(t => t.h).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 30;
+    const rows = [];
+    ts.slice().sort((a, b) => (b.y + b.h / 2) - (a.y + a.h / 2)).forEach(t => {
+      const cy = t.y + t.h / 2, r = rows.find(r => Math.abs(r.cy - cy) < hm * 0.55);
+      if (r) { r.items.push(t); r.cy = r.items.reduce((a, o) => a + o.y + o.h / 2, 0) / r.items.length; } else rows.push({ cy, items: [t] });
+    });
+    rows.sort((a, b) => b.cy - a.cy);
+    return { hand: rows.flatMap(r => r.items.sort((a, b) => a.x - b.x)), win: null, melds: [] };
+  }
+  function applyAny(it) {
+    if (!(lastDetect && lastDetect.kind === 'river')) return applyRecognition(it);
+    S.river = it.hand.map(t => ({ t: t.tile, side: !!t.side }));
+    if (S.river.some(x => x.side) && !S.doubleRiichi) S.riichi = true;
+    return S.river.length > 0;
   }
   function applyRecognition(it) {
     // 枚数が多すぎる・少なすぎるときは、手牌に反映しない（直してから反映する）
@@ -3802,11 +3875,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     }
     placeFixUI();
     // 撮影した画像の下部中央に、枚数がおかしいときの案内
-    const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length) ? countShort(it) : '';
+    const sm = $('stageMsg'), short = (!live && !capturing && !photo.hidden && d.tiles.length && !(lastDetect && lastDetect.kind === 'river')) ? countShort(it) : '';
     sm.textContent = short; sm.classList.toggle('show', !!short);
   }
   // 撮影の補助枠：画面中央に横いっぱいの白い半透明の枠と、その上に案内文
   function drawShootGuide(g, W, H) {
+    if (captureKind === 'river') { // 河は全体を使う：案内文だけ
+      const fs = Math.max(9, Math.round(W / 60)); g.save(); g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = fs * 0.4; g.fillStyle = '#fff'; g.fillText('河（捨て牌）全体が入るように撮影してください', W / 2, fs * 0.6); g.restore(); return;
+    }
     const mx = W * 0.02, fy = H * GUIDE.y0, fh = H * (GUIDE.y1 - GUIDE.y0);
     g.save();
     // 枠の外側を少し暗く、枠は半透明の白
@@ -3947,11 +4024,13 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (!TileVision.hasTemplates()) loadTemplates();
     const t0 = performance.now();
     const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi });
-    const it = TileVision.interpret(d.groups);
-    lastDetect = { d, it, auto: quadsOf(d) };
+    const kind = captureKind;
+    const it = kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups);
+    lastDetect = { d, it, auto: quadsOf(d), kind };
     const ms = Math.round(performance.now() - t0);
     const used = it.hand.concat(it.win ? [it.win] : [], it.melds.flatMap(m => m.items)).filter(t => !t.back);
     const n = used.length, low = used.filter(t => t.margin < 0.06 || t.meldDoubt).length;
+    if (kind === 'river') { camStatus(n ? `河（捨て牌）を${n}枚読み取りました（${ms}ms）。${it.hand.some(t => t.side) ? '横向きの牌があるので立直にしました。' : ''}違う牌は写真の牌をタップして直せます。` : '河の牌が見つかりませんでした。', !n); return { d, it, after: () => {} }; }
     if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮影してください。写真の牌の上をタップすると、手で追加することもできます。', true);
     else {
       const ch = countHint(it);
@@ -3961,6 +4040,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   // 枚数が手牌としておかしいときの案内（手牌＋上がり牌は 鳴き0回で13〜14枚、1回で10〜11枚…）
   function countHint(it) {
+    if (lastDetect && lastDetect.kind === 'river') return '';
     const { m, n, lo, hi, ok } = countState(it), mh = meldHint(it);
     if (ok) return mh;
     const mtxt = m ? `（鳴き${m}回なので${lo}〜${hi}枚）` : '（13〜14枚）';
@@ -3981,7 +4061,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
 
   // ---- 静止画 ----
   // 📷 その場で撮影：アプリ内でカメラを開き、「撮影する」でその瞬間を読み取る
-  $('btnPhoto').onclick = async () => {
+  $('btnPhoto').onclick = async () => { captureKind = 'hand'; return startPhoto(); };
+  async function startPhoto() {
     if (capturing) { stopCapture(); camStatus(''); return; } // 起動中に押したら終了
     stopLive();
     const ok = await openCamera(true);
@@ -3990,13 +4071,16 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       $('filePhoto').click(); return;
     }
     capturing = true;
-    $('btnPhotoTxt').textContent = 'カメラ起動中…（押すと終了）'; $('heroSub').textContent = '手牌を枠に入れて「📸 撮影する」'; $('btnPhoto').classList.add('live');
+    $('btnPhotoTxt').textContent = 'カメラ起動中…（押すと終了）'; $('heroSub').textContent = captureKind === 'river' ? '河（捨て牌）全体を入れて「📸 撮影する」' : '手牌を枠に入れて「📸 撮影する」'; $('btnPhoto').classList.add('live');
     stage.classList.add('small');
     $('shutterRow').style.display = 'grid';
-    camStatus('手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
+    camStatus(captureKind === 'river' ? '自分の河（捨て牌）全体が画面に入るように構えて、「📸 撮影する」を押してください。' : '手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
+    if (captureKind === 'river') stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
     guideLoop();
   };
-  $('btnFile').onclick = () => { stopLive(); stopCapture(); $('filePhoto').click(); };
+  $('btnFile').onclick = () => { captureKind = 'hand'; stopLive(); stopCapture(); $('filePhoto').click(); };
+  $('btnRiver').onclick = () => { if (capturing && captureKind !== 'river') stopCapture(); captureKind = 'river'; startPhoto(); };
+  $('btnRiverFile').onclick = () => { captureKind = 'river'; stopLive(); stopCapture(); $('filePhoto').click(); };
   $('btnShutter').onclick = () => { if (capturing && video.videoWidth) captureFrame(); };
   $('btnShutterCancel').onclick = () => { stopCapture(); camStatus(''); };
   $('filePhoto').onchange = async e => {
@@ -4013,7 +4097,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     setTimeout(() => {
       const { d, it, after } = recognizeImage(img);
       drawOverlay(d, it, photo.width, photo.height);
-      const ok = applyRecognition(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok);
+      const ok = applyAny(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok);
       e.target.value = '';
     }, 60);
   };
@@ -4178,9 +4262,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     d.tiles.sort((a, b) => a.x - b.x);
     if (!d.uH) d.uH = med(d.tiles.map(t => t.h)) || 40;
     TileVision.regroupD(d); // 立てた手牌＋寝かせた鳴きの分け方は認識したときと同じ
-    lastDetect.it = TileVision.interpret(d.groups);
+    lastDetect.it = lastDetect.kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups);
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
-    applyRecognition(lastDetect.it); render();
+    applyAny(lastDetect.it); render();
     const ch = countHint(lastDetect.it); if (ch) camStatus(ch, true);
   }
   // 操作の結果と、枚数の案内（あれば）を続けて表示
@@ -4304,15 +4388,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     stopLive(); stopCapture(true);
     photo.hidden = false; video.hidden = true; stage.classList.add('show');
     // 読み取りが終わるまでの間も、撮影時の補助枠の表示を消し、写真の大きさに合わせた表示にする
-    lastDetect = null; lastGuide = true;
+    lastDetect = null; lastGuide = captureKind !== 'river';
     drawOverlay({ tiles: [], angle: 0, debug: { w0: photo.width, h0: photo.height, w: photo.width, h: photo.height } }, { hand: [], win: null, melds: [] }, photo.width, photo.height);
     camStatus('読み取り中…'); flash(); startScan();
     const img = new Image(); img.src = photo.toDataURL('image/jpeg', 0.92);
     img.decode().then(() => setTimeout(() => {
       lastImg = img; lastImg._guide = true;
-      const { d, it, after } = recognizeImage(img, true);
+      const { d, it, after } = recognizeImage(img, captureKind !== 'river');
       drawOverlay(d, it, photo.width, photo.height);
-      const ok = applyRecognition(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok);
+      const ok = applyAny(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok);
     }, 120));
   }
   // 撮影モードの間は、認識する範囲の目安だけを映像に重ねる
@@ -4510,7 +4594,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const sc = Math.min(1, 1280 / Math.max(lastImg.naturalWidth, lastImg.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(lastImg.naturalWidth * sc); c.height = Math.round(lastImg.naturalHeight * sc);
     c.getContext('2d').drawImage(lastImg, 0, 0, c.width, c.height);
-    const fr = { ts: Date.now(), img: c.toDataURL('image/jpeg', 0.85), auto: lastDetect.auto || [], fixed: quadsOf(d), standing: !!d.standing, mixed: !!d.mixed, cam: camInfo() };
+    const fr = { ts: Date.now(), img: c.toDataURL('image/jpeg', 0.85), auto: lastDetect.auto || [], fixed: quadsOf(d), standing: !!d.standing, mixed: !!d.mixed, cam: camInfo(), ...(lastDetect.kind === 'river' ? { river: 1 } : {}) };
     let list = []; try { list = (await DB.get('frames')) || []; } catch (e) {}
     list.push(fr); await DB.set('frames', list.slice(-40));
   }
@@ -4649,7 +4733,7 @@ self.onmessage = async ev => {
     endFix();
     const { d, it, after } = recognizeImage(lastImg, !!lastImg._guide);
     drawOverlay(d, it, photo.width, photo.height);
-    applyRecognition(it); render(); after(); showConfirm(true);
+    applyAny(it); render(); after(); showConfirm(true);
   }
 
   // ---------- 画面の演出 ----------
@@ -4662,6 +4746,7 @@ self.onmessage = async ev => {
   function afterRecognized(ok) {
     $('btnPhotoTxt').textContent = '撮り直す';
     if (!ok) return;
+    if (lastDetect && lastDetect.kind === 'river') { setTimeout(() => $('river').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 400); return; }
     $('manualFold').open = false;
     setTimeout(() => { const R = $('result'); R.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); R.classList.add('glow'); setTimeout(() => R.classList.remove('glow'), 1400); }, 450);
   }
@@ -4730,7 +4815,7 @@ self.onmessage = async ev => {
     render();
   });
   $('reset').onclick = () => {
-    Object.assign(S, { hand: [], win: null, melds: [], pend: [], mode: 'hand', dora: 0, kyotaku: 0, doraInd: [],
+    Object.assign(S, { hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, doraInd: [],
       riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false });
     endFix(); lastDetect = null; lastImg = null; S._liveKey = ''; history = []; showConfirm(false);
     stopCapture();
