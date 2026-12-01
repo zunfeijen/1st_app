@@ -270,11 +270,14 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .meldask.show{display:block}
 .meldask p{margin:0 0 8px;font-size:14px;font-weight:700;text-align:center}
 .meldask button{font-size:13px;padding:10px 4px}
+.doraind .ura{display:inline-flex;align-items:center;gap:3px}
+.doraind .ura small{font-size:10px;color:var(--muted)}
+.doraind .ura.off{opacity:.4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:51</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3381,7 +3384,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const NAMES = ['萬', '筒', '索'].flatMap(s => KANJI.map(k => k + s)).concat(['東', '南', '西', '北', '白', '發', '中']);
   const S = {
     tab: 'score',
-    hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', doraInd: [],
+    hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', doraInd: [], uraInd: [],
     bakaze: 27, kyoku: 1, honba: 0, oya: false, jikaze: 28, tsumo: false,
     kyotaku: 0, dora: 0,
     riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false
@@ -3422,7 +3425,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const tileHTML = (t, cls = 'xs') => `<span class="tile ${cls}" aria-label="${NAMES[t]}">${TileArt.svg(t)}</span>`;
   const meldTiles = m => m.type === 'chi' ? [m.tile, m.tile + 1, m.tile + 2] : (m.type === 'pon' ? [m.tile, m.tile, m.tile] : [m.tile, m.tile, m.tile, m.tile]);
   function usedCount(t) {
-    let c = S.hand.filter(x => x === t).length + (S.win === t ? 1 : 0) + S.doraInd.filter(x => x === t).length + (S.river || []).filter(x => x.t === t).length;
+    let c = S.hand.filter(x => x === t).length + (S.win === t ? 1 : 0) + S.doraInd.filter(x => x === t).length + (S.uraInd || []).filter(x => x === t).length + (S.river || []).filter(x => x.t === t).length;
     S.melds.forEach(m => meldTiles(m).forEach(x => { if (x === t) c++; }));
     return c;
   }
@@ -3585,11 +3588,17 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
 
     const di = $('doraInd'); di.innerHTML = '';
     di.classList.toggle('active', S.mode === 'dora');
-    if (!S.doraInd.length) di.innerHTML = '<span class="ph">タップして牌を選ぶ（任意）</span>';
+    if (!S.doraInd.length && !(S.uraInd || []).length) di.innerHTML = '<span class="ph">タップして牌を選ぶ（任意）</span>';
     S.doraInd.forEach((t, i) => {
       const el = tileEl(t, 'xs');
       el.onclick = e => { e.stopPropagation(); S.doraInd.splice(i, 1); render(); };
       di.appendChild(el);
+    });
+    (S.uraInd || []).forEach((t, i) => { // 写真の右側のドラ表示牌＝裏ドラ表示牌（立直していないときは薄く・数えない）
+      const on = (S.riichi || S.doubleRiichi) && menzen();
+      const w = document.createElement('span'); w.className = 'ura' + (on ? '' : ' off'); w.innerHTML = '<small>裏</small>';
+      const el = tileEl(t, 'xs'); el.onclick = e => { e.stopPropagation(); S.uraInd.splice(i, 1); render(); };
+      w.appendChild(el); w.title = on ? '裏ドラ表示牌' : '裏ドラ表示牌（立直していないので数えません）'; di.appendChild(w);
     });
     di.onclick = () => { S.mode = 'dora'; render(); };
   }
@@ -3609,7 +3618,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function renderSettings() {
     { // 畳んだ「場・本場・ドラ・立直」の要約
       const y = ['riichi', 'doubleRiichi', 'ippatsu', 'haitei', 'rinshan', 'chankan', 'tenchi'].filter(k => S[k]).map(k => document.querySelector(`#chips [data-k="${k}"]`).textContent);
-      $('sitSum').textContent = `${'東南西北'[S.bakaze - 27]}場${S.kyoku}局・${S.honba}本場` + (S.kyotaku ? `・供託${S.kyotaku}` : '') + `・ドラ${S.doraInd.length ? '表示' + S.doraInd.length + '枚' : ''}${S.dora ? '+' + S.dora : S.doraInd.length ? '' : '0'}` + (y.length ? '・' + y.join('・') : '');
+      $('sitSum').textContent = `${'東南西北'[S.bakaze - 27]}場${S.kyoku}局・${S.honba}本場` + (S.kyotaku ? `・供託${S.kyotaku}` : '') + `・ドラ${S.doraInd.length ? '表示' + S.doraInd.length + '枚' + ((S.uraInd || []).length ? '・裏表示' + S.uraInd.length + '枚' : '') : ''}${S.dora ? '+' + S.dora : S.doraInd.length ? '' : '0'}` + (y.length ? '・' + y.join('・') : '');
     }
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tab));
     document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
@@ -3639,17 +3648,19 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     });
   }
 
+  // 計算に使うドラ表示牌（裏ドラ表示牌は立直したときだけ）
+  const effInd = () => S.doraInd.concat((S.riichi || S.doubleRiichi) && menzen() ? (S.uraInd || []) : []);
   // ---------- 計算 ----------
   const fmt = n => n.toLocaleString('ja-JP');
   const settings = () => ({
     bakaze: S.bakaze, jikaze: S.jikaze, oya: S.oya, honba: S.honba, kyotaku: S.kyotaku,
     riichi: S.riichi, doubleRiichi: S.doubleRiichi, ippatsu: S.ippatsu, haitei: S.haitei,
     rinshan: S.rinshan, chankan: S.chankan, tenchi: S.tenchi,
-    dora: S.dora, doraInd: S.doraInd.length ? S.doraInd : null
+    dora: S.dora, doraInd: effInd().length ? effInd() : null
   });
   // ドラ表示牌があれば自動で数えた枚数＋追加分
   function totalDora(tiles) {
-    const auto = MJA.countDora(tiles, S.melds, S.doraInd.length ? S.doraInd : null);
+    const auto = MJA.countDora(tiles, S.melds, effInd().length ? effInd() : null);
     return (auto || 0) + S.dora;
   }
   // 点数の表示
@@ -3891,7 +3902,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     let win = it.win ? it.win.tile : null;
     const need = 13 - 3 * melds.length;
     S.melds = melds; S.pend = [];
-    if (it.dora && it.dora.length) S.doraInd = it.dora.map(t => t.tile);
+    // 写真のドラ表示牌：左がドラ、右（鳴いていないときだけ）は裏ドラ。裏ドラは立直したときだけ数える
+    if (it.dora && it.dora.length) { S.doraInd = [it.dora[0].tile]; S.uraInd = it.dora.slice(1, 2).map(t => t.tile); }
     // 枚数と牌の置き方からタブを選ぶ：14枚で全部寝かせている＝上がった手（点数計算）、立てた14枚＝打牌に迷っている（何切る）、13枚＝待ち確認
     tabNote = '';
     const total = hand.length + (win !== null ? 1 : 0), tiles = it.hand.concat(it.win ? [it.win] : []);
@@ -5064,7 +5076,7 @@ self.onmessage = async ev => {
     render();
   });
   $('reset').onclick = () => {
-    Object.assign(S, { hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, doraInd: [],
+    Object.assign(S, { hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, doraInd: [], uraInd: [],
       riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false });
     endFix(); lastDetect = null; lastImg = null; S._liveKey = ''; history = []; showConfirm(false);
     stopCapture();
