@@ -187,7 +187,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 22:16</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:08</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1590,7 +1590,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3, ALIGN = 0, ALIGN_MIN = 0.45, ALIGN_MAX = 0.1, BK = 0, NET = 0, NET_THR = 0.3, NET_TOP = 1, NET_GAP = 0.15, SIDEFIX = 0, HONOR_MIN = 0.6, MELDMARK = 1, SIDEW = 99, SIDENB = 1, SIDEGRP = 1, EDGE = 2, EDGE_R = 0.05;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3, ALIGN = 0, ALIGN_MIN = 0.45, ALIGN_MAX = 0.1, BK = 0, NET = 0, NET_THR = 0.3, NET_TOP = 1, NET_GAP = 0.15, SIDEFIX = 0, HONOR_MIN = 0.6, MELDMARK = 1, SIDEW = 99, SIDENB = 1, SIDEGRP = 1, EDGE = 2, EDGE_R = 0.05, DIG_W = 0.5, DIG_ROWS = 15, DIG_GAP = 0.12, WHITE_BG = 0.1;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
@@ -2047,8 +2047,18 @@ const TileVision = (() => {
   // 照合スコア（-1〜1）とAIの確率（0〜1）を合わせる。AIが「牌ではない」とみた枠は減点
   let AI = null;
   const W_NCC = 0.7;
+  // 萬子は上の数字の部分だけが違うので、萬子どうしで迷ったら上の部分だけで比べ直す
+  function digitScores(f, cands) {
+    const n = DIG_ROWS * TW * 3, a = f.subarray(0, n), out = new Map();
+    for (const t of TEMPLATES) {
+      if (!cands.has(t.tile)) continue;
+      const v = ncc(a, t.f.subarray(0, n));
+      if (!out.has(t.tile) || v > out.get(t.tile)) out.set(t.tile, v);
+    }
+    return out;
+  }
   function classifyBox(px, box, rot, fast) {
-    const q = classify(feature(px, box, rot, fast), fast);
+    const f0 = feature(px, box, rot, fast), q = classify(f0, fast);
     if (!AI || !AI.getModel()) return q;
     const pr = AI.probsOf(px, box, rot);
     const scored = [];
@@ -2057,8 +2067,17 @@ const TileVision = (() => {
       scored.push([t, W_NCC * n + (1 - W_NCC) * pr[t]]);
     }
     scored.sort((a, b) => b[1] - a[1]);
+    if (DIG_W && !fast && scored[0][0] < 9) {
+      const cands = new Set(scored.filter(([t, v]) => t < 9 && v >= scored[0][1] - DIG_GAP).map(([t]) => t));
+      if (cands.size > 1) {
+        const dg = digitScores(f0, cands), mx = Math.max(...dg.values());
+        scored.forEach(e => { if (cands.has(e[0])) e[1] += DIG_W * ((dg.get(e[0]) ?? mx) - mx); });
+        scored.sort((a, b) => b[1] - a[1]);
+      }
+    }
     const bg = pr[34];
-    return { tile: scored[0][0], score: scored[0][1] - 0.5 * bg, margin: scored[0][1] - scored[1][1], alt: scored[1][0],
+    // 白（無地）は「牌ではない背景」らしさも高く出るので、白と読めたときは減点を弱める（牌があるかは枠の検出で決まっている）
+    return { tile: scored[0][0], score: scored[0][1] - (scored[0][0] === 31 && NET ? WHITE_BG : 0.5) * bg, margin: scored[0][1] - scored[1][1], alt: scored[1][0],
       energy: q.energy, top: scored.slice(0, 8).map(a => a[0]), all: new Map(scored), bg, ai: pr[scored[0][0]] };
   }
 
@@ -2966,7 +2985,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _bk: v => { BK = v; }, _net: (v, th, tp) => { NET = v; if (th) NET_THR = th; if (tp != null) NET_TOP = tp; }, _netgap: v => { NET_GAP = v; }, _sidefix: v => { SIDEFIX = v; }, _honor: v => { HONOR_MIN = v; }, _meldmark: v => { MELDMARK = v; }, _sidew: v => { SIDEW = v; }, _sidenb: v => { SIDENB = v; }, _sidegrp: v => { SIDEGRP = v; }, _edge: (v, r) => { EDGE = v; if (r) EDGE_R = r; }, _align: (v, mn, mx) => { ALIGN = v; if (mn != null) ALIGN_MIN = mn; if (mx) ALIGN_MAX = mx; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), regroupD: d => { const uH = d.uH || 40; if (d.net || d.mixed) { const r = netGroups(d.tiles, uH); d.groups = r.groups; d.mixed = r.mixed; } else d.groups = group(d.tiles, uH); return d.groups; }, setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _bk: v => { BK = v; }, _net: (v, th, tp) => { NET = v; if (th) NET_THR = th; if (tp != null) NET_TOP = tp; }, _netgap: v => { NET_GAP = v; }, _sidefix: v => { SIDEFIX = v; }, _honor: v => { HONOR_MIN = v; }, _meldmark: v => { MELDMARK = v; }, _sidew: v => { SIDEW = v; }, _sidenb: v => { SIDENB = v; }, _sidegrp: v => { SIDEGRP = v; }, _edge: (v, r) => { EDGE = v; if (r) EDGE_R = r; }, _dig: (w, rows, gap) => { DIG_W = w; if (rows) DIG_ROWS = rows; if (gap) DIG_GAP = gap; }, _white: v => { WHITE_BG = v; }, _align: (v, mn, mx) => { ALIGN = v; if (mn != null) ALIGN_MIN = mn; if (mx) ALIGN_MAX = mx; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), regroupD: d => { const uH = d.uH || 40; if (d.net || d.mixed) { const r = netGroups(d.tiles, uH); d.groups = r.groups; d.mixed = r.mixed; } else d.groups = group(d.tiles, uH); return d.groups; }, setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
