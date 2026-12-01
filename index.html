@@ -270,7 +270,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:02</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:04</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -4475,8 +4475,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   let qWorker = null, qBusy = false, liveQuads = null;
   // 撮影ボタンの右の「リアルタイム表示」：オンのときだけ四角形を出す（オフなら計算もしない）
   const rtOn = () => $('rtQuads').checked;
-  $('rtQuads').checked = store.get('mj_rt', true);
-  $('rtQuads').onchange = e => { store.set('mj_rt', e.target.checked); if (e.target.checked) { liveQuads = null; quadLoop(); } redrawGuide(); };
+  // 最初はオフ。アプリを閉じるまでは切り替えた状態のまま（保存はしない）
+  $('rtQuads').checked = false;
+  $('rtQuads').onchange = e => { if (e.target.checked) { liveQuads = null; quadLoop(); } redrawGuide(); };
   function quadWorker() {
     if (qWorker || typeof Worker === 'undefined' || typeof QNET_SRC === 'undefined') return qWorker;
     try {
