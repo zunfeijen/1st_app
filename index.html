@@ -175,7 +175,7 @@ details[open]>summary.sumbtn{margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 17:34</span><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 17:35</span><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3624,11 +3624,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const stageTop = stage.getBoundingClientRect().top + window.scrollY;
     pop.style.top = (stageTop + above >= 4 ? above : by1 + 50) + 'px';
     del.classList.add('show');
-    // ✕ は枠の下辺のちょうど中央に重ねる
+    // ✕ は横を枠の下辺の中央に合わせる
     const bmX = ZM.tx + ZM.s * (ox + selBox.bmx * k), bmY = ZM.ty + ZM.s * (oy + selBox.bmy * k);
     const dw = del.offsetWidth || 32, dh = del.offsetHeight || 32;
     del.style.left = Math.max(0, Math.min(sw - dw, bmX - dw / 2)) + 'px';
-    del.style.top = Math.min(sh - dh, bmY - dh / 2) + 'px';
+    del.style.top = Math.min(sh - 34, by1 + 10) + 'px'; // 縦は枠の少し下（横は下辺の中央）
     // 修正ボタンは ✕ の下（一覧が枠の下に出たときはその下）
     bar.style.visibility = '';
     if (bar.classList.contains('show')) {
