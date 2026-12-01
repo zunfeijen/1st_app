@@ -274,7 +274,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:28</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3829,6 +3829,41 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const ts = it.hand.concat(it.win ? [it.win] : []).filter(t => !t.back), n = ts.length;
     return !it.melds.length && n >= 1 && n <= 11 && n % 3 !== 0 && ts.every(t => !t.flat) ? n : 0;
   }
+  // ドラ表示牌：手牌の左上に寝かせた縦向きの牌。手牌（鳴きを含む）が全部寝かせてあり、
+  // ドラ表示牌を除いて上がりの形になっているときだけ読む。鳴いていれば1枚（2枚あれば左を採用）、鳴いていなければ2枚まで（裏ドラ）
+  const DORA_COL = '#e63946';
+  function doraCands(d) {
+    const ts = d.tiles.filter(t => !t.back && t.tile >= 0);
+    if (ts.length < 5) return [];
+    const hs = ts.map(t => t.h).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 30;
+    const rows = [];
+    ts.slice().sort((a, b) => (b.y + b.h / 2) - (a.y + a.h / 2)).forEach(t => {
+      const cy = t.y + t.h / 2, r = rows.find(r => Math.abs(r.cy - cy) < hm * 0.55);
+      if (r) { r.items.push(t); r.cy = r.items.reduce((a, o) => a + o.y + o.h / 2, 0) / r.items.length; } else rows.push({ cy, items: [t] });
+    });
+    const main = rows.slice().sort((a, b) => b.items.length - a.items.length)[0];
+    const mx0 = Math.min(...main.items.map(t => t.x)), mx1 = Math.max(...main.items.map(t => t.x + t.w));
+    return rows.filter(r => r !== main && r.cy < main.cy - hm * 0.6).flatMap(r => r.items)
+      .filter(t => t.flat && !t.side && t.x + t.w / 2 < mx0 + (mx1 - mx0) * 0.5).sort((a, b) => a.x - b.x);
+  }
+  function interpretWithDora(d) {
+    d.dora = null;
+    const cand = doraCands(d);
+    if (cand.length) {
+      const all = d.tiles; d.tiles = all.filter(t => !cand.includes(t)); TileVision.regroupD(d);
+      const it = TileVision.interpret(d.groups);
+      const melds = it.melds.filter(m => m.valid !== false), hand = it.hand.concat(it.win ? [it.win] : []).filter(t => !t.back);
+      const flat = hand.concat(melds.flatMap(m => m.items)).every(t => t.flat);
+      let agari = false; try { agari = hand.length === 14 - 3 * melds.length && MJA.shanten(hand.map(t => t.tile), melds.length) === -1; } catch (e) {}
+      d.tiles = all;
+      if (flat && agari) {
+        d.dora = cand.slice(0, 2); it.dora = melds.length ? cand.slice(0, 1) : cand.slice(0, 2);
+        return it;
+      }
+      TileVision.regroupD(d);
+    }
+    return TileVision.interpret(d.groups);
+  }
   function applyAny(it) {
     if (lastDetect && lastDetect.kind === 'melds') {
       if (!handOnly) return false;
@@ -3856,6 +3891,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     let win = it.win ? it.win.tile : null;
     const need = 13 - 3 * melds.length;
     S.melds = melds; S.pend = [];
+    if (it.dora && it.dora.length) S.doraInd = it.dora.map(t => t.tile);
     // 枚数と牌の置き方からタブを選ぶ：14枚で全部寝かせている＝上がった手（点数計算）、立てた14枚＝打牌に迷っている（何切る）、13枚＝待ち確認
     tabNote = '';
     const total = hand.length + (win !== null ? 1 : 0), tiles = it.hand.concat(it.win ? [it.win] : []);
@@ -3909,11 +3945,16 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       g.strokeStyle = 'rgba(233,196,106,.9)'; g.setLineDash([12, 8]); g.lineWidth = Math.max(2, canvasW / 300);
       g.beginPath(); g.moveTo(0, canvasH * S.roi); g.lineTo(canvasW, canvasH * S.roi); g.stroke(); g.setLineDash([]);
     }
-    const roleOf = t => it.win === t ? 'win' : it.melds.some(m => m.items.includes(t)) ? 'meld' : 'hand';
+    const doraSet = new Set(it.dora || []), doraIgn = new Set((d.dora || []).filter(t => !doraSet.has(t)));
+    const roleOf = t => doraSet.has(t) ? 'dora' : doraIgn.has(t) ? 'ign' : it.win === t ? 'win' : it.melds.some(m => m.items.includes(t)) ? 'meld' : 'hand';
     g.lineWidth = Math.max(1, canvasW / 600) / ZM.s;
     const BOX_A = 0.6; // 枠と持ち手は半透明（下の牌の縁が見えて位置合わせしやすい）
     const iconW = med(d.tiles.map(t => t.w * sx)) || 30;
-    const ptsOf = new Map(); // 鳴き・上がり牌の表記に使う
+    const ptsOf = new Map(), doraIconTop = new Map(); // 鳴き・上がり牌・ドラ表示牌の表記に使う
+    // ドラ表示牌の上に出す絵・記号・文字の範囲。この下にある手牌の絵は、重ならないよう牌の下側に出す
+    const IW = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), IH = IW * 4 / 3, FS = Math.max(9, Math.min(canvasW / 40, iconW * 0.3));
+    const qpts = t => { const q = t.q; const sk = t.skew || 0; return q ? [map(q[0], q[1]), map(q[2], q[3]), map(q[4], q[5]), map(q[6], q[7])] : [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)]; };
+    const doraZones = (d.dora || []).map(t => { const p = qpts(t); return { x0: Math.min(...p.map(a => a[0])) - IW * 0.6, x1: Math.max(...p.map(a => a[0])) + IW * 0.6, y0: Math.min(...p.map(a => a[1])) - IH - FS * 3, y1: Math.max(...p.map(a => a[1])) }; });
     d.tiles.forEach((t, i) => {
       const sk = t.skew || 0; // 区切り線の傾き
       const q = t.q; // 遠近を直した四隅（台形）があればそれを描く
@@ -3921,7 +3962,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         : [map(t.x, t.y), map(t.x + t.w, t.y), map(t.x + t.w + sk, t.y + t.h), map(t.x + sk, t.y + t.h)];
       ptsOf.set(t, pts);
       const role = roleOf(t), low = !t.back && ((t.margin !== undefined && t.margin < 0.06) || t.meldDoubt);
-      const col = low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
+      const col = role === 'dora' ? DORA_COL : role === 'ign' ? '#8a8f94' : low ? '#ff5a4e' : role === 'win' ? '#e9c46a' : role === 'meld' ? '#4fc1ff' : '#3ee07a';
       // 枠を選んでいる間は、選んだ枠だけを描く（色は選ぶ前と同じ）
       if (fixIdx < 0 || i === fixIdx) {
         g.strokeStyle = col; g.globalAlpha = BOX_A;
@@ -3951,7 +3992,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, cx - w2 / 2, cy - h2 / 2, w2, h2, low));
         return;
       }
-      const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2, iy = Math.min(...pts.map(p => p[1])) - ih - Math.max(2, iw * 0.08); // 枠の一番高い角より少し上（枠と重ならない）
+      const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2;
+      let iy = Math.min(...pts.map(p => p[1])) - ih - Math.max(2, iw * 0.08); // 枠の一番高い角より少し上（枠と重ならない）
+      if (role !== 'dora' && role !== 'ign' && doraZones.some(z => ix < z.x1 && ix + iw > z.x0 && iy < z.y1 && iy + ih > z.y0))
+        iy = Math.max(...pts.map(p => p[1])) + Math.max(2, iw * 0.08); // ドラ表示牌の真下の牌：絵は牌の下側へ
+      if (role === 'dora') doraIconTop.set(t, iy);
       // 牌の絵は、暗くする領域より後で描く（暗くならないように）
       if (i !== fixIdx) icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low));
       else { // 選んだ牌の絵は半分の大きさ（写真の牌と見比べて迷わないように）。枠の一番高い角の少し上
@@ -3983,6 +4028,18 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const MN = { chi: 'チー', pon: 'ポン', minkan: 'カン', ankan: '暗カン', kakan: 'カン', kan: 'カン' };
       (it.melds || []).forEach(m => mark(m.items, m.doubt ? (MN[m.type] || '鳴き') + '？' : (MN[m.type] || '鳴き'), m.doubt ? '#ff5a4e' : '#4fc1ff'));
       if (it.win && ptsOf.has(it.win)) mark([it.win], '上がり牌', '#e9c46a');
+      // ドラ表示牌：牌の絵の上に、下向きの括弧と「ドラ表示牌」
+      if (it.dora && it.dora.length) {
+        const ps = it.dora.map(t => ptsOf.get(t)).filter(Boolean);
+        if (ps.length) {
+          const x0 = Math.min(...ps.map(p => Math.min(p[3][0], p[0][0]))) + fs * 0.1, x1 = Math.max(...ps.map(p => Math.max(p[2][0], p[1][0]))) - fs * 0.1;
+          const top = Math.min(...it.dora.map(t => doraIconTop.get(t) ?? Math.min(...ptsOf.get(t).map(p => p[1])))), y = top - fs * 0.35, tick = fs * 0.4;
+          g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = DORA_COL; g.lineWidth = Math.max(1, canvasW / 600) / ZM.s;
+          g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, y - tick); g.lineTo(x1, y - tick); g.lineTo(x1, y); g.stroke();
+          const tf = fs * 0.8; g.font = `bold ${tf}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+          g.fillStyle = DORA_COL; g.fillText('ドラ表示牌', (x0 + x1) / 2, y - tick - tf * 0.25); g.restore();
+        }
+      }
     }
     placeFixUI();
     // 撮影した画像の下部中央に、枚数がおかしいときの案内
@@ -4140,7 +4197,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       d.tiles = d.tiles.filter(t => t.flat); d.mixed = false; TileVision.regroupD(d);
       TileVision._meldmark(0);
     }
-    let it; try { it = kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
+    let it; try { it = kind === 'river' ? riverIt(d) : kind === 'hand' ? interpretWithDora(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
     // 寝かせた14枚を上がりの形に読み替える処理（agariFix）は使わない：寝かせた14枚の写真を枠の精度向上用のデータとして集めるため
     lastDetect = { d, it, auto: quadsOf(d), kind };
     const ms = Math.round(performance.now() - t0);
@@ -4387,7 +4444,13 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (!d.uH) d.uH = med(d.tiles.map(t => t.h)) || 40;
     TileVision.regroupD(d); // 立てた手牌＋寝かせた鳴きの分け方は認識したときと同じ
     if (lastDetect.kind === 'melds') TileVision._meldmark(0);
-    try { lastDetect.it = lastDetect.kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
+    try {
+      if (lastDetect.kind === 'hand' && d.dora && d.dora.every(t => d.tiles.includes(t))) { // ドラ表示牌は手牌の組み分けから外す
+        const all = d.tiles; d.tiles = all.filter(t => !d.dora.includes(t)); TileVision.regroupD(d);
+        lastDetect.it = TileVision.interpret(d.groups); d.tiles = all;
+        lastDetect.it.dora = lastDetect.it.melds.length ? d.dora.slice(0, 1) : d.dora.slice(0, 2);
+      } else lastDetect.it = lastDetect.kind === 'river' ? riverIt(d) : TileVision.interpret(d.groups);
+    } finally { TileVision._meldmark(1); }
     drawOverlay(d, lastDetect.it, photo.width, photo.height);
     applyAny(lastDetect.it); render();
     const ch = countHint(lastDetect.it); if (ch) camStatus(ch, true);
