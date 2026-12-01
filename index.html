@@ -270,7 +270,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/01 23:58</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:02</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3923,12 +3923,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         const y = Math.max(...ps.map(p => Math.max(p[2][1], p[3][1]))) + fs * 0.35, tick = fs * 0.4;
         g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
         const path = () => { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, y + tick); g.lineTo(x1, y + tick); g.lineTo(x1, y); };
-        g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = Math.max(3, fs * 0.28); path(); g.stroke();
-        g.strokeStyle = col; g.lineWidth = Math.max(1.5, fs * 0.13); path(); g.stroke();
-        g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
-        const ty = y + tick + fs * 0.2;
-        g.lineWidth = Math.max(2, fs * 0.25); g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, (x0 + x1) / 2, ty);
-        g.fillStyle = col; g.fillText(text, (x0 + x1) / 2, ty);
+        g.strokeStyle = col; g.lineWidth = Math.max(1, canvasW / 600) / ZM.s; path(); g.stroke(); // 太さは牌の枠と同じ・黒縁なし
+        const tf = fs * 0.8;
+        g.font = `bold ${tf}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+        g.fillStyle = col; g.fillText(text, (x0 + x1) / 2, y + tick + tf * 0.25);
         g.restore();
       };
       const MN = { chi: 'チー', pon: 'ポン', minkan: 'カン', ankan: '暗カン', kakan: 'カン', kan: 'カン' };
