@@ -278,7 +278,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 21:51</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 22:18</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -1724,7 +1724,7 @@ const TileVision = (() => {
       ).sort((a, b) => b.y1 - a.y1); // 下にあるものを優先
   }
   // 利用者の環境で覚えた牌1枚の 横÷縦（立てた牌・倒した牌）
-  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3, ALIGN = 0, ALIGN_MIN = 0.45, ALIGN_MAX = 0.1, BK = 0, NET = 0, NET_THR = 0.3, NET_TOP = 1, NET_GAP = 0.15, SIDEFIX = 0, HONOR_MIN = 0.6, MELDMARK = 1, SIDEW = 99, SIDENB = 1, SIDEGRP = 1, MERGE2 = 1, MERGE_NARROW = 0.78, EDGE = 2, EDGE_R = 0.05, DIG_W = 0.5, DIG_ROWS = 15, DIG_GAP = 0.12, WHITE_BG = 0.1;
+  let GEO = {}, DBG = null, PH = 1.8, PW = true, WP = true, RETRY = true, RUNF = true, SPLIT = true, CUB = true, TRIM = true, FCUB = true, BOXC = true, BQ = 0.1, TRIMC = true, SHAPE = true, SW = 0.15, MSEG = true, CHIL = true, PF = 0, PFT = 0.1, INSET = 0, VP = 2, VPMAX = 0.3, ALIGN = 0, ALIGN_MIN = 0.45, ALIGN_MAX = 0.1, BK = 0, NET = 0, NET_THR = 0.3, NET_TOP = 1, NET_GAP = 0.15, SIDEFIX = 0, HONOR_MIN = 0.6, MELDMARK = 1, SIDEW = 99, SIDENB = 1, SIDEGRP = 1, RIGHTMELD = 1, GAPFILL = 1, GF_LO = 0.95, GF_HI = 2.1, GF_L = 0.8, MERGE2 = 1, MERGE_NARROW = 0.78, EDGE = 2, EDGE_R = 0.05, DIG_W = 0.5, DIG_ROWS = 15, DIG_GAP = 0.12, WHITE_BG = 0.1;
   function setGeometry(g) { GEO = g || {}; }
   // 手牌らしさ：照合の良さ＋13〜14枚か＋帯の縦横比（同じ牌なら 13〜14枚の帯の 横÷縦 はほぼ一定）
   function handLikeness(r) {
@@ -2442,6 +2442,38 @@ const TileVision = (() => {
       for (const rot of side ? [1, 3] : [0, 2]) { const r = classifyBox(px, t, rot); r.rot = rot; if (!best || r.score > best.score) best = r; }
       return Object.assign(t, best);
     });
+    // 横向きの牌の見落としを拾う：寝かせた牌どうしの間に横向き1枚分のすき間があり、そこが牌の面のように明るければ横向きの牌として読む
+    if (GAPFILL && opts.noStack) {
+      const medv = a => { const v = a.slice().sort((x, y) => x - y); return v[v.length >> 1] || 0; };
+      const fw = t => (Math.hypot(t.q[2] - t.q[0], t.q[3] - t.q[1]) + Math.hypot(t.q[4] - t.q[6], t.q[5] - t.q[7])) / 2;
+      const fh = t => (Math.hypot(t.q[6] - t.q[0], t.q[7] - t.q[1]) + Math.hypot(t.q[4] - t.q[2], t.q[5] - t.q[3])) / 2;
+      const up = tiles.filter(t => t.flat && !t.side);
+      if (up.length >= 2) {
+        const Wm = medv(up.map(fw)), Hm = medv(up.map(fh));
+        const W = cv.width, D = px.data;
+        const lumQ = q => { let s = 0, n = 0; for (let j = 1; j < 8; j++) for (let i = 1; i < 8; i++) { const a = i / 8, b = j / 8;
+          const x = (1 - b) * ((1 - a) * q[0] + a * q[2]) + b * ((1 - a) * q[6] + a * q[4]), y = (1 - b) * ((1 - a) * q[1] + a * q[3]) + b * ((1 - a) * q[7] + a * q[5]);
+          const k = ((y | 0) * W + (x | 0)) * 4; if (k < 0 || k >= D.length) continue; s += 0.299 * D[k] + 0.587 * D[k + 1] + 0.114 * D[k + 2]; n++; } return n ? s / n : 0; };
+        const fl = tiles.filter(t => t.flat).sort((a, b) => a.x - b.x), add = [];
+        for (let i = 0; i < fl.length - 1; i++) {
+          const a = fl[i], b = fl[i + 1];
+          const g = Math.hypot(b.q[6] - a.q[4], b.q[7] - a.q[5]); // a の右下 → b の左下
+          if (g < Wm * GF_LO || g > Wm * GF_HI) continue;
+          if (Math.abs(a.q[5] - b.q[7]) > Hm * 0.35) continue; // 下の辺の高さがそろっている
+          const sh = Hm * 0.76, pad = g * 0.04;
+          const bl = [a.q[4] + (b.q[6] - a.q[4]) * 0.04, a.q[5] + (b.q[7] - a.q[5]) * 0.04], br = [b.q[6] - (b.q[6] - a.q[4]) * 0.04, b.q[7] - (b.q[7] - a.q[5]) * 0.04];
+          const q = [bl[0], bl[1] - sh, br[0], br[1] - sh, br[0], br[1], bl[0], bl[1]];
+          const L = lumQ(q), La = lumQ(a.q), Lb = lumQ(b.q);
+          if (L < Math.min(La, Lb) * GF_L) continue; // 牌の面ほど明るくない（マットのすき間）
+          const m = Object.assign(bb(q), { q, side: true, flat: true, standing: false, net: 0.3, H: bb(q).h, gapFill: true });
+          let best = null;
+          for (const rot of [1, 3]) { const r = classifyBox(px, m, rot); r.rot = rot; if (!best || r.score > best.score) best = r; }
+          if (pad >= 0) add.push(Object.assign(m, best));
+          if (DBG) (DBG.gapfill = DBG.gapfill || []).push([i, Math.round(g), Math.round(Wm), Math.round(L), Math.round(Math.min(La, Lb))]);
+        }
+        tiles.push(...add);
+      }
+    }
     // 横向きの牌は幅が広いので、縦向きの細い2枚に割れて見つかることがある。
     // 隣り合う細い寝かせ牌2枚を合わせた幅が横向きの牌の幅なら、1枚の横向きにまとめて読み直す
     if (MERGE2) {
@@ -2935,6 +2967,14 @@ const TileVision = (() => {
   }
   // 手牌の右に離して置いた塊は鳴き：3枚（ポン・チー）か4枚（カン）ずつに分ける。
   // 分け方は、それぞれがポン・チー・カンの形に一番よく当てはまるものを選ぶ（横向きの牌が見つからなくても分けられる）
+  // 形の合う（疑わしくない）鳴きにだけ分けられるとき、その分け方。読み直した牌は元に戻す
+  function cleanSplit(items) {
+    const keep = items.map(t => [t, t.tile, t.meldFixed, t.tile0, t.meldDoubt]);
+    const ms = splitMelds(items);
+    if (ms && ms.every(m => !m.doubt && m.valid !== false)) return ms;
+    keep.forEach(([t, tile, mf, t0, md]) => { t.tile = tile; t.meldFixed = mf; t.tile0 = t0; t.meldDoubt = md; });
+    return null;
+  }
   function splitMelds(items) {
     const p = meldPartition(items);
     if (!p) return null;
@@ -3022,6 +3062,7 @@ const TileVision = (() => {
       t.meldDoubt = false;
       if (t.meldFixed && !t.userLabel) { t.tile = t.tile0; t.meldFixed = false; }
     });
+    const orphans = []; // 鳴きの右に余った寝かせた牌
     const main0 = groups[0], mainRight = main0 ? Math.max(...main0.items.map(t => t.x + t.w)) : 0;
     for (const g of groups) {
       // 手牌の右に離して置いた3枚以上の塊は、全部鳴きとして分ける
@@ -3031,11 +3072,47 @@ const TileVision = (() => {
       if (g !== main0 && g.items.length >= 3 && Math.min(...g.items.map(t => t.x)) > mainRight && !g.items.some(t => t.forceWin) && !(MELDMARK && flatHand && !marked)) {
         const ms = splitMelds(g.items);
         if (ms) { melds.push(...ms); continue; }
+        // 割り切れない（横向きの牌の見落としなど）：左から組めるだけ鳴きにし、右に余った牌は後で印を付ける
+        if (RIGHTMELD && g.items.every(t => t.flat && !t.standing)) {
+          const ts = g.items.slice().sort((a, b) => a.x - b.x);
+          let done = false;
+          for (let k = ts.length - 1; k >= 3 && !done; k--) { const m2 = cleanSplit(ts.slice(0, k)); if (m2) { melds.push(...m2); orphans.push(...ts.slice(k)); done = true; } }
+          if (done) continue;
+        }
       }
-      const p = peelMelds(g.items);
+      // 立てた手牌に寝かせた鳴きをくっつけて置いたとき：最後の立てた牌より右の寝かせた牌（3枚以上）は鳴き
+      let items = g.items;
+      if (RIGHTMELD && items.some(t => t.standing) ) {
+        const xs = items.filter(t => t.standing).map(t => t.x), lastSt = Math.max(...xs);
+        const tail = items.filter(t => !t.standing && t.flat && t.x > lastSt);
+        if (tail.length >= 3 && !tail.some(t => t.forceWin)) {
+          tail.sort((a, b) => a.x - b.x);
+          // 左から組めるだけ鳴きにし、右に余った牌（横向きの見落としなど）は後でまとめて印を付ける
+          for (let k = tail.length; k >= 3; k--) {
+            const ms = k === tail.length ? splitMelds(tail) : cleanSplit(tail.slice(0, k));
+            if (ms) { melds.push(...ms); orphans.push(...tail.slice(k)); items = items.filter(t => !tail.includes(t)); break; }
+          }
+        }
+      }
+      const p = peelMelds(items);
       p.melds.forEach(resolveMeld);
       melds.push(...p.melds);
       if (p.rest.length) rest.push({ items: p.rest, x: p.rest[0].x });
+    }
+    // 鳴きの右に手牌が来ることはない：見つかった鳴きより右にある寝かせた牌は、横向きの牌がなくても鳴き。
+    // 組にならない1〜2枚（横向きの牌の見落としなど）は手牌に混ぜず、形の合わない鳴きとして印を付ける
+    if (RIGHTMELD && melds.length) {
+      const mx = Math.min(...melds.flatMap(m => m.items).map(t => t.x));
+      const moved = orphans.slice();
+      rest.forEach(g => { const r = g.items.filter(t => t.flat && !t.standing && t.x > mx && !t.forceWin); if (r.length) { moved.push(...r); g.items = g.items.filter(t => !r.includes(t)); } });
+      for (let i = rest.length - 1; i >= 0; i--) if (!rest[i].items.length) rest.splice(i, 1);
+      if (moved.length) {
+        moved.sort((a, b) => a.x - b.x);
+        const ms = moved.length >= 3 && !orphans.length ? splitMelds(moved) : null;
+        if (ms) melds.push(...ms);
+        else { moved.forEach(t => { t.meldDoubt = true; }); melds.push({ type: 'unknown', tile: moved[0].tile, items: moved, valid: false, doubt: true, short: true }); }
+        melds.sort((a, b) => a.items[0].x - b.items[0].x);
+      }
     }
     // 利用者が「上がり牌にする」と指定した牌があれば最優先
     const forced = rest.flatMap(g => g.items).find(t => t.forceWin);
@@ -3158,7 +3235,7 @@ const TileVision = (() => {
     return { error: `萬子・筒子・索子を9枚ずつ、字牌を7枚の4つのまとまりとして読み取れませんでした（見つかった並び：${tried.filter(Boolean).join(' / ') || 'なし'}）。まとまりどうしの間を牌1枚分以上あけ、全部が写るように撮影してください` };
   }
 
-  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _bk: v => { BK = v; }, _net: (v, th, tp) => { NET = v; if (th) NET_THR = th; if (tp != null) NET_TOP = tp; }, _netgap: v => { NET_GAP = v; }, _sidefix: v => { SIDEFIX = v; }, _honor: v => { HONOR_MIN = v; }, _meldmark: v => { MELDMARK = v; }, _sidew: v => { SIDEW = v; }, _sidenb: v => { SIDENB = v; }, _sidegrp: v => { SIDEGRP = v; }, _merge2: (v, nw) => { MERGE2 = v; if (nw) MERGE_NARROW = nw; }, _edge: (v, r) => { EDGE = v; if (r) EDGE_R = r; }, _dig: (w, rows, gap) => { DIG_W = w; if (rows) DIG_ROWS = rows; if (gap) DIG_GAP = gap; }, _white: v => { WHITE_BG = v; }, _align: (v, mn, mx) => { ALIGN = v; if (mn != null) ALIGN_MIN = mn; if (mx) ALIGN_MAX = mx; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), regroupD: d => { const uH = d.uH || 40; if (d.net || d.mixed) { const r = netGroups(d.tiles, uH); d.groups = r.groups; d.mixed = r.mixed; } else d.groups = group(d.tiles, uH); return d.groups; }, setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
+  return { _dbg: d => { DBG = d; }, _ph: v => { PH = v; }, _pw: v => { PW = v; }, _wp: v => { WP = v; }, _retry: v => { RETRY = v; }, _runf: v => { RUNF = v; }, _split: v => { SPLIT = v; }, _cub: v => { CUB = v; }, _trim: v => { TRIM = v; }, _fcub: v => { FCUB = v; }, _boxc: v => { BOXC = v; }, _bq: v => { BQ = v; }, _trimc: v => { TRIMC = v; }, _shape: v => { SHAPE = v; }, _sw: v => { SW = v; }, _mseg: v => { MSEG = v; }, _chil: v => { CHIL = v; }, _pf: (v, t) => { PF = v; if (t) PFT = t; }, _inset: v => { INSET = v; }, _vp: (v, m) => { VP = v; if (m) VPMAX = m; }, _bk: v => { BK = v; }, _net: (v, th, tp) => { NET = v; if (th) NET_THR = th; if (tp != null) NET_TOP = tp; }, _netgap: v => { NET_GAP = v; }, _sidefix: v => { SIDEFIX = v; }, _honor: v => { HONOR_MIN = v; }, _meldmark: v => { MELDMARK = v; }, _sidew: v => { SIDEW = v; }, _sidenb: v => { SIDENB = v; }, _sidegrp: v => { SIDEGRP = v; }, _rightmeld: v => { RIGHTMELD = v; }, _gapfill: (v, lo, hi, l) => { GAPFILL = v; if (lo) GF_LO = lo; if (hi) GF_HI = hi; if (l) GF_L = l; }, _merge2: (v, nw) => { MERGE2 = v; if (nw) MERGE_NARROW = nw; }, _edge: (v, r) => { EDGE = v; if (r) EDGE_R = r; }, _dig: (w, rows, gap) => { DIG_W = w; if (rows) DIG_ROWS = rows; if (gap) DIG_GAP = gap; }, _white: v => { WHITE_BG = v; }, _align: (v, mn, mx) => { ALIGN = v; if (mn != null) ALIGN_MIN = mn; if (mx) ALIGN_MAX = mx; }, _flat: (src, o = {}) => detectFlat(toCanvas(src, o.maxSide || 1000), o), _cands: (src, o = {}) => { const cv = toCanvas(src, o.maxSide || 1000); return stripCandidates(cv, o, 0.12).slice(0, 6).map(s => { const r = processStrip(cv, s, o); return { s: { x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, ang: s.angle }, r: r && { n: r.tiles.length, v: handLikeness(r), cub: +r.cub.toFixed(3), st: r.debug.st, sb: r.debug.sb, fb: r.debug.fb, Wt: r.debug.Wt } }; }); }, toOrig, toWork, regroup: (tiles, uH) => group(tiles, uH), regroupD: d => { const uH = d.uH || 40; if (d.net || d.mixed) { const r = netGroups(d.tiles, uH); d.groups = r.groups; d.mixed = r.mixed; } else d.groups = group(d.tiles, uH); return d.groups; }, setAI: a => { AI = a; }, setGeometry, classifyBox, detect, interpret, setTemplates, featureB64, learnFromSheet, standingRows, learnRow, sampleOf, feature, classify, masks, components, toCanvas, TW, TH,
     hasTemplates: () => !!TEMPLATES };
 })();
 
@@ -4300,7 +4377,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮影してください。写真の牌の上をタップすると、手で追加することもできます。', true);
     else {
       const ch = countHint(it);
-      camStatus(`${n}枚を認識（${ms}ms）。${it.agariFixed ? `寝かせた14枚なので、上がりの形になるように ${it.agariFixed.join('、')} と読み替えました（赤枠・確認してください）。` : ''}${low ? `赤枠の${low}枚は自信が低いので確認してください。` : ''}` + (ch || '写真の牌をタップすると修正できます。'), !!ch);
+      const shortM = it.melds.some(m => m.short);
+      camStatus(`${n}枚を認識（${ms}ms）。${shortM ? '鳴きの右に組にならない牌があります（横向きの牌が見つかっていないかもしれません）。「＋新規作成」で足りない牌の枠を足してください。' : ''}${it.agariFixed ? `寝かせた14枚なので、上がりの形になるように ${it.agariFixed.join('、')} と読み替えました（赤枠・確認してください）。` : ''}${low ? `赤枠の${low}枚は自信が低いので確認してください。` : ''}` + (ch || '写真の牌をタップすると修正できます。'), !!ch);
     }
     return { d, it, after: () => { if (S.winHint) camStatus('⚠️ ' + WIN_HINT, true); } };
   }
