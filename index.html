@@ -273,11 +273,12 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .doraind .ura{display:inline-flex;align-items:center;gap:3px}
 .doraind .ura small{font-size:10px;color:var(--muted)}
 .doraind .ura.off{opacity:.4}
+.palette .tile.aka{box-shadow:0 0 0 2px rgba(192,38,45,.55)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 17:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 21:31</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -361,6 +362,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
     <button data-k="rinshan">嶺上開花</button><button data-k="chankan">槍槓</button>
     <button data-k="tenchi">天和/地和</button>
   </div>
+  <div class="label" style="margin-top:12px"><span>ルール</span></div>
+  <div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div>
 
   </details>
 </div>
@@ -544,8 +547,10 @@ const TileArt = (() => {
     return wrap(txt(30, 41, 42, C.red, '中'));
   }
 
+  // 赤5（34 赤5萬・35 赤5筒・36 赤5索）：普通の5の絵の色を全部赤にする
+  const red = t => [C.navy, C.green, C.pgreen, C.black].reduce((s, c) => s.split(c).join(C.red), art([4, 13, 22][t - 34]));
   const cache = [];
-  return { svg: t => (cache[t] ??= art(t)) };
+  return { svg: t => (cache[t] ??= t >= 34 ? red(t) : art(t)) };
 })();
 
 // ===== 麻雀 点数計算エンジン =====
@@ -639,7 +644,7 @@ const MJ = (() => {
   }
 
   // o: {hand:[tiles 手牌(上がり牌除く)], win:tile, melds:[{type,tile}], tsumo, oya, bakaze, jikaze,
-  //     honba, kyotaku, dora, ura, riichi, doubleRiichi, ippatsu, haitei, rinshan, chankan, tenchi}
+  //     honba, kyotaku, dora, aka(赤ドラの枚数), ura, riichi, doubleRiichi, ippatsu, haitei, rinshan, chankan, tenchi}
   function calc(o) {
     const melds = o.melds || [];
     const closed = o.hand.concat([o.win]);
@@ -728,6 +733,7 @@ const MJ = (() => {
         else {
           const extra = [];
           if (o.dora) extra.push(['ドラ', o.dora]);
+          if (o.aka) extra.push(['赤ドラ', o.aka]);
           if (o.ura && (o.riichi || o.doubleRiichi)) extra.push(['裏ドラ', o.ura]);
           c.yaku = c.yaku.concat(extra);
           c.han = c.yaku.reduce((a, y) => a + y[1], 0);
@@ -3394,10 +3400,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
 <script>
 {
   const KANJI = ['一','二','三','四','五','六','七','八','九'];
-  const NAMES = ['萬', '筒', '索'].flatMap(s => KANJI.map(k => k + s)).concat(['東', '南', '西', '北', '白', '發', '中']);
+  const NAMES = ['萬', '筒', '索'].flatMap(s => KANJI.map(k => k + s)).concat(['東', '南', '西', '北', '白', '發', '中', '赤5萬', '赤5筒', '赤5索']);
+  // 赤5：手牌・上がり牌では 34 赤5萬・35 赤5筒・36 赤5索 として持ち、計算に渡すときは普通の5に戻す（赤ドラは別に数える）
+  const AKA = [34, 35, 36], FIVE = [4, 13, 22];
+  const B = t => t >= 34 ? FIVE[t - 34] : t, bh = a => a.map(B), isAka = t => t >= 34;
+  const bySort = (a, b) => B(a) - B(b) || a - b;
   const S = {
     tab: 'score',
-    hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', doraInd: [], uraInd: [],
+    hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', doraInd: [], uraInd: [], akaRule: false,
     bakaze: 27, kyoku: 1, honba: 0, oya: false, jikaze: 28, tsumo: false,
     kyotaku: 0, dora: 0,
     riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false
@@ -3407,6 +3417,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
+  S.akaRule = !!store.get('mj_aka', false); // 赤ドラあり／なし
 
   // ---------- 見本（テンプレート） ----------
   // 見本：内蔵（真上から）＋内蔵（立てた牌・置いた牌）＋この端末で登録・修正したもの
@@ -3436,10 +3447,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     return b;
   }
   const tileHTML = (t, cls = 'xs') => `<span class="tile ${cls}" aria-label="${NAMES[t]}">${TileArt.svg(t)}</span>`;
-  const meldTiles = m => m.type === 'chi' ? [m.tile, m.tile + 1, m.tile + 2] : (m.type === 'pon' ? [m.tile, m.tile, m.tile] : [m.tile, m.tile, m.tile, m.tile]);
+  const meldTiles0 = m => m.type === 'chi' ? [m.tile, m.tile + 1, m.tile + 2] : (m.type === 'pon' ? [m.tile, m.tile, m.tile] : [m.tile, m.tile, m.tile, m.tile]);
+  const meldTiles = m => { const a = meldTiles0(m); if (m.aka) { const i = a.findIndex(x => FIVE.includes(x)); if (i >= 0) a[i] = AKA[FIVE.indexOf(a[i])]; } return a; };
   function usedCount(t) {
-    let c = S.hand.filter(x => x === t).length + (S.win === t ? 1 : 0) + S.doraInd.filter(x => x === t).length + (S.uraInd || []).filter(x => x === t).length + (S.river || []).filter(x => x.t === t).length;
-    S.melds.forEach(m => meldTiles(m).forEach(x => { if (x === t) c++; }));
+    const bt = B(t), eq = x => B(x) === bt;
+    let c = S.hand.filter(eq).length + (S.win !== null && eq(S.win) ? 1 : 0) + S.doraInd.filter(eq).length + (S.uraInd || []).filter(eq).length + (S.river || []).filter(x => eq(x.t)).length + (S.pend || []).filter(eq).length;
+    S.melds.forEach(m => meldTiles(m).forEach(x => { if (eq(x)) c++; }));
     return c;
   }
   const needHand = () => 13 - 3 * S.melds.length - ((S.pend || []).length);
@@ -3447,9 +3460,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const menzen = () => S.melds.every(m => m.type === 'ankan');
   const useWinSlot = () => S.tab !== 'wait';
 
+  // 赤5は各1枚まで（手牌・上がり牌・鳴き・作りかけの鳴きの中で）
+  const akaUsed = t => S.hand.filter(x => x === t).length + (S.win === t ? 1 : 0) + (S.pend || []).filter(x => x === t).length + S.melds.filter(m => m.aka && meldTiles(m).includes(t)).length;
   function canTap(t) {
     const m = S.mode;
     if (m === 'fix') return true;
+    if (isAka(t) && (!S.akaRule || !['hand', 'win'].includes(m) || akaUsed(t) >= 1)) return false;
     if (m === 'dora') return S.doraInd.length < 5 && usedCount(t) < 4;
     if (m === 'river') return S.river.length < 30 && usedCount(t) < 4;
     if (m === 'hand') return S.hand.length < needHand() && usedCount(t) < 4;
@@ -3467,7 +3483,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (m === 'dora') { S.doraInd.push(t); if (S.doraInd.length >= 1) S.mode = 'hand'; }
     else if (m === 'river') { S.river.push({ t, side: false }); }
     else if (m === 'hand') {
-      S.hand.push(t); S.hand.sort((a, b) => a - b);
+      S.hand.push(t); S.hand.sort(bySort);
       if (S.hand.length === needHand() && S.win === null && useWinSlot()) S.mode = 'win';
     } else if (m === 'win') {
       S.win = t;
@@ -3487,6 +3503,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       el.onclick = () => tap(t);
       p.appendChild(el);
     }
+    if (S.akaRule || S.mode === 'fix') AKA.forEach(t => { // 赤ドラありのとき：赤5萬・赤5筒・赤5索
+      const el = tileEl(t, 'aka');
+      if (!canTap(t)) el.classList.add('dis');
+      el.onclick = () => tap(t);
+      p.appendChild(el);
+    });
   }
 
   // 手牌の牌をドラッグして「鳴き牌」ゾーンへ移す（動かさずに離したら今まで通りタップの操作）
@@ -3511,14 +3533,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 鳴き牌ゾーンに1枚入れる：ポンの塊と同じ牌ならカン（明槓。塊をタップで暗槓に切り替え）、そうでなければ作りかけの塊へ。3枚でポン・チーの形になれば塊にする
   function toPend(t) {
     S.pend = S.pend || [];
-    const pon = S.pend.length === 0 && S.melds.find(m => m.type === 'pon' && m.tile === t);
-    if (pon) { pon.type = 'minkan'; render(); return; }
-    if (S.pend.length >= 3) { S.hand.push(t); S.hand.sort((a, b) => a - b); camStatus('作りかけの鳴きが3枚あります。ポン・チーの形にしてください（牌をタップで手牌に戻せます）', true); render(); return; }
+    const pon = S.pend.length === 0 && S.melds.find(m => m.type === 'pon' && m.tile === B(t));
+    if (pon) { pon.type = 'minkan'; if (isAka(t)) pon.aka = 1; render(); return; }
+    if (S.pend.length >= 3) { S.hand.push(t); S.hand.sort(bySort); camStatus('作りかけの鳴きが3枚あります。ポン・チーの形にしてください（牌をタップで手牌に戻せます）', true); render(); return; }
     S.pend.push(t);
     if (S.pend.length === 3) {
-      const ts = S.pend.slice().sort((a, b) => a - b);
-      if (ts[0] === ts[1] && ts[1] === ts[2]) { S.melds.push({ type: 'pon', tile: ts[0] }); S.pend = []; }
-      else if (ts[0] < 27 && ts[1] === ts[0] + 1 && ts[2] === ts[0] + 2 && Math.floor(ts[0] / 9) === Math.floor(ts[2] / 9)) { S.melds.push({ type: 'chi', tile: ts[0] }); S.pend = []; }
+      const ts = bh(S.pend).sort((a, b) => a - b), ak = S.pend.some(isAka) ? { aka: 1 } : {};
+      if (ts[0] === ts[1] && ts[1] === ts[2]) { S.melds.push({ type: 'pon', tile: ts[0], ...ak }); S.pend = []; }
+      else if (ts[0] < 27 && ts[1] === ts[0] + 1 && ts[2] === ts[0] + 2 && Math.floor(ts[0] / 9) === Math.floor(ts[2] / 9)) { S.melds.push({ type: 'chi', tile: ts[0], ...ak }); S.pend = []; }
       else camStatus('この3枚はポン（同じ牌3枚）・チー（同じ種類の連続3枚）の形になりません。牌をタップすると手牌に戻せます', true);
     }
     render();
@@ -3541,7 +3563,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     $('winCap').textContent = '上がり牌';
     // 全部の枠が埋まって上がりの形になったときだけ、右端の牌を「上がり牌」として示す
     let agari = false;
-    if (useWinSlot() && S.win !== null && S.hand.length === needHand()) { try { agari = MJA.shanten(S.hand.concat([S.win]), S.melds.length) === -1; } catch (e) {} }
+    if (useWinSlot() && S.win !== null && S.hand.length === needHand()) { try { agari = MJA.shanten(bh(S.hand.concat([S.win])), S.melds.length) === -1; } catch (e) {} }
     $('winslot').classList.toggle('agari', agari);
     $('modeWin').textContent = S.tab === 'discard' ? 'ツモ牌' : '上がり牌';
     $('modeWin').style.display = useWinSlot() ? '' : 'none';
@@ -3566,7 +3588,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       // 塊をタップ：カンは明槓⇔暗槓の切り替え。✕で塊の牌を手牌に戻す
       d.onclick = () => { if (m.type === 'minkan' || m.type === 'ankan') { m.type = m.type === 'minkan' ? 'ankan' : 'minkan'; render(); } };
       const x = document.createElement('button'); x.className = 'mx'; x.textContent = '✕'; x.title = '手牌に戻す';
-      x.onclick = ev => { ev.stopPropagation(); S.melds.splice(i, 1); meldTiles(m).forEach(t => { if (S.hand.length < needHand()) S.hand.push(t); }); S.hand.sort((a, b) => a - b); render(); };
+      x.onclick = ev => { ev.stopPropagation(); S.melds.splice(i, 1); meldTiles(m).forEach(t => { if (S.hand.length < needHand()) S.hand.push(t); }); S.hand.sort(bySort); render(); };
       d.appendChild(x);
       d.dataset.mi = i;
       if (popNext) { d.classList.add('pop'); d.style.setProperty('--i', S.hand.length + 4 + i * 2); }
@@ -3574,7 +3596,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     });
     // 作りかけの塊：入れた牌＋残りの点線枠（3枚で、ポン・チーの形なら塊になる）
     const pd = $('pend'); pd.innerHTML = '';
-    (S.pend || []).forEach((t, k) => { const el = tileEl(t, 'sm'); el.title = 'タップで手牌に戻す'; el.onclick = () => { S.pend.splice(k, 1); S.hand.push(t); S.hand.sort((a, b) => a - b); render(); }; pd.appendChild(el); });
+    (S.pend || []).forEach((t, k) => { const el = tileEl(t, 'sm'); el.title = 'タップで手牌に戻す'; el.onclick = () => { S.pend.splice(k, 1); S.hand.push(t); S.hand.sort(bySort); render(); }; pd.appendChild(el); });
     if ((S.pend || []).length) for (let k = S.pend.length; k < 3; k++) { const e = document.createElement('div'); e.className = 'slot'; pd.appendChild(e); }
     pd.classList.toggle('bad', (S.pend || []).length >= 3);
     $('zph').style.display = S.melds.length || (S.pend || []).length ? 'none' : '';
@@ -3631,7 +3653,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function renderSettings() {
     { // 畳んだ「場・本場・ドラ・立直」の要約
       const y = ['riichi', 'doubleRiichi', 'ippatsu', 'haitei', 'rinshan', 'chankan', 'tenchi'].filter(k => S[k]).map(k => document.querySelector(`#chips [data-k="${k}"]`).textContent);
-      $('sitSum').textContent = `${'東南西北'[S.bakaze - 27]}場${S.kyoku}局・${S.honba}本場` + (S.kyotaku ? `・供託${S.kyotaku}` : '') + `・ドラ${S.doraInd.length ? '表示' + S.doraInd.length + '枚' + ((S.uraInd || []).length ? '・裏表示' + S.uraInd.length + '枚' : '') : ''}${S.dora ? '+' + S.dora : S.doraInd.length ? '' : '0'}` + (y.length ? '・' + y.join('・') : '');
+      $('sitSum').textContent = `${'東南西北'[S.bakaze - 27]}場${S.kyoku}局・${S.honba}本場` + (S.kyotaku ? `・供託${S.kyotaku}` : '') + `・ドラ${S.doraInd.length ? '表示' + S.doraInd.length + '枚' + ((S.uraInd || []).length ? '・裏表示' + S.uraInd.length + '枚' : '') : ''}${S.dora ? '+' + S.dora : S.doraInd.length ? '' : '0'}` + (y.length ? '・' + y.join('・') : '') + (S.akaRule ? '・赤あり' : '');
     }
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tab));
     document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
@@ -3654,6 +3676,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     };
     Object.keys(ok).forEach(k => { if (!ok[k]) S[k] = false; });
     if (!S.riichi && !S.doubleRiichi) S.ippatsu = false;
+    $('akaBtn').classList.toggle('on', !!S.akaRule);
     document.querySelectorAll('#chips button').forEach(b => {
       b.classList.toggle('on', S[b.dataset.k]); b.disabled = !ok[b.dataset.k];
       if (b.dataset.k === 'tenchi') b.textContent = S.oya ? '天和' : '地和';
@@ -3672,7 +3695,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     dora: S.dora, doraInd: effInd().length ? effInd() : null
   });
   // ドラ表示牌があれば自動で数えた枚数＋追加分
+  // 赤ドラの枚数（赤ドラありのときだけ）
+  const akaCount = () => S.akaRule ? S.hand.filter(isAka).length + (S.win !== null && isAka(S.win) ? 1 : 0) + S.melds.filter(m => m.aka).length : 0;
   function totalDora(tiles) {
+    tiles = bh(tiles);
     const auto = MJA.countDora(tiles, S.melds, effInd().length ? effInd() : null);
     return (auto || 0) + S.dora;
   }
@@ -3706,7 +3732,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function furiWaits() {
     const riv = riverTiles();
     if (!riv.length || S.hand.length !== needHand()) return [];
-    try { if (MJA.shanten(S.hand, S.melds.length) !== 0) return []; return MJA.waits(S.hand, S.melds, settings(), riv).map(w => w.tile).filter(t => riv.includes(t)); } catch (e) { return []; }
+    try { if (MJA.shanten(bh(S.hand), S.melds.length) !== 0) return []; return MJA.waits(bh(S.hand), S.melds, settings(), riv).map(w => w.tile).filter(t => riv.includes(t)); } catch (e) { return []; }
   }
   const furiWarnHTML = tiles => `<div class="furiwarn">⚠️ <b>フリテン</b>：待ち牌の${[...new Set(tiles)].map(t => NAMES[t]).join('・')}を自分で捨てているので、ロンでは上がれません（ツモなら上がれます）</div>`;
   // 待ちの表
@@ -3729,22 +3755,22 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const need = needHand();
     if (S.tab === 'score') {
       if (S.hand.length === need && S.win === null) {
-        const w = MJA.waits(S.hand, S.melds, st, riverTiles());
+        const w = MJA.waits(bh(S.hand), S.melds, st, riverTiles());
         R.innerHTML = w && w.length ? waitsHTML(w, { title: '（上がり牌を選ぶと詳しい点数）' }) : `<div class="muted">上がり牌を入力すると点数を表示します</div>`;
         bindWaitRows(); return;
       }
       if (S.hand.length < need || S.win === null) { R.innerHTML = `<div class="muted">手牌と上がり牌を入力すると点数を表示します</div>`; return; }
-      const r = MJ.calc({ ...S, hand: S.hand, win: S.win, melds: S.melds, dora: totalDora(S.hand.concat([S.win])) });
+      const r = MJ.calc({ ...S, hand: bh(S.hand), win: B(S.win), melds: S.melds, dora: totalDora(S.hand.concat([S.win])), aka: akaCount() });
       const fw = S.tsumo ? [] : furiWaits();
       R.innerHTML = (fw.length ? furiWarnHTML(fw) : '') + (r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, S.tsumo));
       return;
     }
     if (S.tab === 'wait') {
       if (S.hand.length < need) { R.innerHTML = `<div class="muted">手牌を${need}枚入力すると、待ちと点数を表示します（あと${need - S.hand.length}枚）</div>`; return; }
-      const sh = MJA.shanten(S.hand, S.melds.length);
+      const sh = MJA.shanten(bh(S.hand), S.melds.length);
       if (sh > 0) { R.innerHTML = `<div class="muted">まだテンパイしていません（${sh}向聴）。<br>14枚目を入れて「何切る」で打牌の候補を確認できます。</div>`; return; }
       if (sh < 0) { R.innerHTML = `<div class="muted">この手はすでに上がっています。「点数計算」で上がり牌を選んでください。</div>`; return; }
-      R.innerHTML = waitsHTML(MJA.waits(S.hand, S.melds, st, riverTiles()));
+      R.innerHTML = waitsHTML(MJA.waits(bh(S.hand), S.melds, st, riverTiles()));
       bindWaitRows(); return;
     }
     // 何切る
@@ -3752,13 +3778,13 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       R.innerHTML = `<div class="muted">手牌${need}枚とツモ牌を入力すると、何を切るとよいか提案します</div>`; return;
     }
     const h14 = S.hand.concat([S.win]);
-    const sh = MJA.shanten(h14, S.melds.length);
+    const sh = MJA.shanten(bh(h14), S.melds.length);
     if (sh === -1) {
-      const r = MJ.calc({ ...S, tsumo: true, hand: S.hand, win: S.win, melds: S.melds, dora: totalDora(h14) });
+      const r = MJ.calc({ ...S, tsumo: true, hand: bh(S.hand), win: B(S.win), melds: S.melds, dora: totalDora(h14), aka: akaCount() });
       R.innerHTML = `<h3>🎉 ツモ和了！</h3>` + (r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, true));
       return;
     }
-    const sg = MJA.suggest(h14, S.melds, st, riverTiles(), riverTiles());
+    const sg = MJA.suggest(bh(h14), S.melds, st, riverTiles(), riverTiles());
     R.innerHTML = suggestHTML(sg);
   }
 
@@ -3888,6 +3914,41 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     }
     return TileVision.interpret(d.groups);
   }
+  // 赤5：5と読めた牌の面の模様のうち赤い部分の割合。普通の5は2〜5割（5萬の「萬」、5筒・5索の中央が赤）、赤5はほぼ全部が赤
+  function akaScore(px, t) {
+    const q = t.q || [t.x, t.y, t.x + t.w, t.y, t.x + t.w, t.y + t.h, t.x, t.y + t.h], W = px.width, D = px.data;
+    const P = [];
+    for (let j = 0; j < 40; j++) for (let i = 0; i < 30; i++) {
+      const a = 0.14 + 0.72 * (i + 0.5) / 30, b = 0.1 + 0.8 * (j + 0.5) / 40;
+      const x = (1 - b) * ((1 - a) * q[0] + a * q[2]) + b * ((1 - a) * q[6] + a * q[4]), y = (1 - b) * ((1 - a) * q[1] + a * q[3]) + b * ((1 - a) * q[7] + a * q[5]);
+      const k = ((y | 0) * W + (x | 0)) * 4; if (k < 0 || k >= D.length) continue;
+      P.push([D[k], D[k + 1], D[k + 2]]);
+    }
+    if (P.length < 100) return 0;
+    // 牌の白い面の色で割って、照明の色かぶりを打ち消す
+    const lum = p => 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
+    const L = P.map(lum).sort((a, b) => a - b), th = L[Math.floor(L.length * 0.85)];
+    const wp = P.filter(p => lum(p) >= th), wc = [0, 1, 2].map(c => Math.max(1, wp.reduce((s, p) => s + p[c], 0) / wp.length));
+    let ink = 0, red = 0;
+    for (const p of P) {
+      const r = p[0] / wc[0], g = p[1] / wc[1], b = p[2] / wc[2], l = 0.299 * r + 0.587 * g + 0.114 * b, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (l > 0.82 && mx - mn < 0.16) continue; // 牌の白い面
+      ink++;
+      if (r - Math.max(g, b) > 0.1 && r > g * 1.25 && r > b * 1.2) red++;
+    }
+    return ink >= 20 ? red / ink : 0;
+  }
+  // 赤5と判定する割合：5萬は普通でも「萬」が赤なので高め、5筒・5索は中央だけが赤なので低め
+  var AKA_THR = { 4: 0.72, 13: 0.45, 22: 0.45 };
+  function markAka(d) {
+    const cv = d.debug && d.debug.cv; if (!cv) return;
+    const px = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cv.width, cv.height);
+    FIVE.forEach(f => { // 各色1枚：一番赤い1枚だけ
+      let best = null, bv = AKA_THR[f];
+      d.tiles.forEach(t => { if (t.tile === f && !t.back && !t.userLabel) { t.aka = false; const v = akaScore(px, t); t.akaV = v; if (v > bv) { bv = v; best = t; } } });
+      if (best) best.aka = true;
+    });
+  }
   function applyAny(it) {
     if (lastDetect && lastDetect.kind === 'melds') {
       if (!handOnly) return false;
@@ -3911,8 +3972,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function applyRecognition(it) {
     // 枚数が多すぎる・少なすぎるときは、手牌に反映しない（直してから反映する）
     if (!countState(it).ok) { S.winHint = false; S.hand = []; S.win = null; S.melds = []; S.pend = []; S.mode = 'hand'; return false; }
-    const hand = it.hand.map(t => t.tile), melds = it.melds.filter(m => m.valid !== false).map(m => ({ type: m.type, tile: m.tile }));
-    let win = it.win ? it.win.tile : null;
+    const tid = t => S.akaRule && t.aka && FIVE.includes(t.tile) ? AKA[FIVE.indexOf(t.tile)] : t.tile;
+    const hand = it.hand.map(tid), melds = it.melds.filter(m => m.valid !== false).map(m => ({ type: m.type, tile: m.tile, ...(S.akaRule && m.items && m.items.some(t => t.aka) ? { aka: 1 } : {}) }));
+    let win = it.win ? tid(it.win) : null;
     const need = 13 - 3 * melds.length;
     S.melds = melds; S.pend = [];
     // 写真のドラ表示牌：左がドラ、右（鳴いていないときだけ）は裏ドラ。裏ドラは立直したときだけ数える
@@ -3922,7 +3984,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const total = hand.length + (win !== null ? 1 : 0), tiles = it.hand.concat(it.win ? [it.win] : []);
     let want = null;
     if (total === need + 1) {
-      let agari = false; try { agari = MJA.shanten(hand.concat(win !== null ? [win] : []), melds.length) === -1; } catch (e) {}
+      let agari = false; try { agari = MJA.shanten(bh(hand.concat(win !== null ? [win] : [])), melds.length) === -1; } catch (e) {}
       want = tiles.every(t => t.flat) || agari ? 'score' : 'discard';
       if (want === 'score') var flatNote = agari ? '14枚で上がりの形なので' : '14枚すべて寝かせてある（上がった手）ので';
     } else if (total === need) want = 'wait';
@@ -3936,11 +3998,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (win === null && all.length === need + 1) win = all.pop(); // 離して置かれていなければ最後の牌
       S.hand = all.slice(0, need); S.win = win;
     }
-    S.hand.sort((a, b) => a - b);
+    S.hand.sort(bySort);
     S.mode = S.hand.length < need ? 'hand' : (useWinSlot() && S.win === null ? 'win' : 'hand');
     // 上がりの形なのに上がり牌が離れていないときは案内（14枚でも上がっていなければ打牌を考え中なので出さない）
     S.winHint = false;
-    if (S.tab !== 'wait' && !it.win && S.win !== null && S.hand.length === need && MJA.shanten(S.hand.concat([S.win]), melds.length) === -1) S.winHint = true;
+    if (S.tab !== 'wait' && !it.win && S.win !== null && S.hand.length === need && MJA.shanten(bh(S.hand.concat([S.win])), melds.length) === -1) S.winHint = true;
     return true;
   }
   // 鳴きの塊がポン・チー・カンの形にならないときの案内
@@ -4014,7 +4076,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
         const qw = Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])), qh = Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1]));
         const h2 = Math.min(qh * 0.95, qw * 0.8 * 4 / 3, iconW * 0.9 * 4 / 3), w2 = h2 * 3 / 4;
-        icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, cx - w2 / 2, cy - h2 / 2, w2, h2, low));
+        icons.push(() => drawTileIcon(g, t.back ? -1 : t.aka ? AKA[FIVE.indexOf(t.tile)] : t.tile, cx - w2 / 2, cy - h2 / 2, w2, h2, low));
         return;
       }
       const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2;
@@ -4023,10 +4085,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         iy = Math.max(...pts.map(p => p[1])) + Math.max(2, iw * 0.08); // ドラ表示牌の真下の牌：絵は牌の下側へ
       if (role === 'dora') doraIconTop.set(t, iy);
       // 牌の絵は、暗くする領域より後で描く（暗くならないように）
-      if (i !== fixIdx) icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, ix, iy, iw, ih, low));
+      if (i !== fixIdx) icons.push(() => drawTileIcon(g, t.back ? -1 : t.aka ? AKA[FIVE.indexOf(t.tile)] : t.tile, ix, iy, iw, ih, low));
       else { // 選んだ牌の絵は半分の大きさ（写真の牌と見比べて迷わないように）。枠の一番高い角の少し上
         const w2 = iw / 2, h2 = ih / 2;
-        icons.push(() => drawTileIcon(g, t.back ? -1 : t.tile, ix + iw / 4, iy + ih - h2, w2, h2, low));
+        icons.push(() => drawTileIcon(g, t.back ? -1 : t.aka ? AKA[FIVE.indexOf(t.tile)] : t.tile, ix + iw / 4, iy + ih - h2, w2, h2, low));
       }
     });
     if (live || capturing) drawShootGuide(g, canvasW, canvasH);
@@ -4218,6 +4280,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const t0 = performance.now();
     const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi, noStack: captureKind !== 'river' });
     const kind = captureKind;
+    if (S.akaRule && kind !== 'river') markAka(d);
     if (kind === 'melds') { // 鳴き牌だけの写真：立てた牌は除き、寝かせた牌のまとまりは全部鳴きとして読む
       d.tiles = d.tiles.filter(t => t.flat); d.mixed = false; TileVision.regroupD(d);
       TileVision._meldmark(0);
@@ -4514,7 +4577,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const TileVisionGroup = d => d.groups.map(g => ({ ...g, items: g.items.filter(t => d.tiles.includes(t)) })).filter(g => g.items.length);
   function fixApply(tile) {
     const t = lastDetect.d.tiles[fixIdx]; if (!t) return;
-    t.tile = tile; t.back = false; t.margin = 1; t.userLabel = true;
+    t.tile = B(tile); t.aka = isAka(tile); t.back = false; t.margin = 1; t.userLabel = true;
     // 同じ鳴きの塊の他の牌は、今見えている牌種のまま固定する（手で直した牌に合わせて変えない）
     const mm = lastDetect.it && lastDetect.it.melds.find(m => m.items.includes(t));
     if (mm) mm.items.forEach(o => { if (o !== t) { o.meldFixed = false; delete o.tile0; } });
@@ -5090,6 +5153,12 @@ self.onmessage = async ev => {
     minus.onclick = () => { S[k] = Math.max(0, S[k] - 1); render(); };
     plus.onclick = () => { S[k] = Math.min(k === 'kyotaku' ? 20 : 30, S[k] + 1); render(); };
   });
+  // 赤ドラあり／なし（保存する）。なしにしたら手牌の赤5は普通の5に戻す
+  $('akaBtn').onclick = () => {
+    S.akaRule = !S.akaRule; store.set('mj_aka', S.akaRule);
+    if (!S.akaRule) { S.hand = S.hand.map(B).sort(bySort); if (S.win !== null) S.win = B(S.win); S.pend = (S.pend || []).map(B); S.melds.forEach(m => { delete m.aka; }); }
+    render();
+  };
   document.querySelectorAll('#chips button').forEach(b => b.onclick = () => {
     const k = b.dataset.k; S[k] = !S[k];
     if (k === 'riichi' && S.riichi) S.doubleRiichi = false;
