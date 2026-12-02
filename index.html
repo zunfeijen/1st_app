@@ -277,7 +277,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 00:51</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 16:36</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -2409,6 +2409,18 @@ const TileVision = (() => {
       keep.push(d);
     }
     if (opts.roiTop) for (let i = keep.length - 1; i >= 0; i--) { const b = bb(keep[i].q); if (b.y + b.h / 2 < opts.roiTop * cv.height) keep.splice(i, 1); }
+    // 手牌・鳴きの写真では牌が縦に重なることはない。上下にくっついて重なる枠が2つあれば1つだけ残す
+    // （寝かせた牌の下の側面を別の牌と見間違えることがある：寝かせた牌どうしなら上の枠＝牌の面を残す。立てた牌が入るなら自信の高いほう）
+    if (opts.noStack) for (let i = 0; i < keep.length; i++) for (let j = i + 1; j < keep.length; j++) {
+      const a = bb(keep[i].q), b = bb(keep[j].q);
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      if (ox < Math.min(a.w, b.w) * 0.5) continue;
+      const [up, lo] = a.y + a.h / 2 <= b.y + b.h / 2 ? [a, b] : [b, a];
+      if (lo.y - (up.y + up.h) > Math.min(a.h, b.h) * 0.12) continue; // 離れていれば別の段（ドラ表示牌など）
+      const bothFlat = keep[i].type > 0 && keep[j].type > 0;
+      const drop = bothFlat ? (lo === b ? j : i) : j; // keep は自信の高い順
+      keep.splice(drop, 1); if (drop === i) { i--; break; } j--;
+    }
     if (EDGE) { // 輝度（3×3でぼかす）を作って上下の辺を合わせ直す
       const W = cv.width, H = cv.height, g0 = new Float32Array(W * H), g = new Float32Array(W * H);
       for (let i = 0; i < W * H; i++) { const p = i * 4; g0[i] = 0.114 * px.data[p + 2] + 0.587 * px.data[p + 1] + 0.299 * px.data[p]; }
@@ -4203,7 +4215,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (guide) img = guideMasked(img);
     if (!TileVision.hasTemplates()) loadTemplates();
     const t0 = performance.now();
-    const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi });
+    const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi, noStack: captureKind !== 'river' });
     const kind = captureKind;
     if (kind === 'melds') { // 鳴き牌だけの写真：立てた牌は除き、寝かせた牌のまとまりは全部鳴きとして読む
       d.tiles = d.tiles.filter(t => t.flat); d.mixed = false; TileVision.regroupD(d);
@@ -4658,6 +4670,14 @@ self.onmessage = e => { const m = e.data;
       if (keep.some(o => { const c = bb(o.q); return Math.abs(cx - (c.x + c.w / 2)) < Math.min(b.w, c.w) * 0.5 && Math.abs(cy - (c.y + c.h / 2)) < Math.min(b.h, c.h) * 0.5; })) continue;
       if (captureKind === 'hand') { const fy = cy / liveQuads.ch; if (fy < GUIDE.y0 - GUIDE.pad || fy > GUIDE.y1 + GUIDE.pad) continue; } // 手牌は読み取る帯の中だけ
       keep.push(d);
+    }
+    if (captureKind !== 'river') for (let i = 0; i < keep.length; i++) for (let j = i + 1; j < keep.length; j++) { // 縦に重なる枠は1つだけ（読み取りと同じ）
+      const a = bb(keep[i].q), b = bb(keep[j].q), ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      if (ox < Math.min(a.w, b.w) * 0.5) continue;
+      const [up, lo] = a.y + a.h / 2 <= b.y + b.h / 2 ? [a, b] : [b, a];
+      if (lo.y - (up.y + up.h) > Math.min(a.h, b.h) * 0.12) continue;
+      const drop = keep[i].type > 0 && keep[j].type > 0 ? (lo === b ? j : i) : j;
+      keep.splice(drop, 1); if (drop === i) { i--; break; } j--;
     }
     const standing = keep.filter(d => d.type === 0).length >= 3;
     g.save(); g.lineWidth = Math.max(1.5, W / 450); g.globalAlpha = 0.85; g.lineJoin = 'round';
