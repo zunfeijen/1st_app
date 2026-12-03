@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/03 16:02</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/03 23:51</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3915,6 +3915,23 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const lo = 13 - 3 * m, hi = 14 - 3 * m;
     return { m, n, lo, hi, ok: n >= lo && n <= hi };
   }
+  function riverZoom(img, d) {
+    if (d.tiles.length < 3) return null;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sx = iw / d.debug.w0, sy = ih / d.debug.h0;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    d.tiles.forEach(t => { const q = t.q || [t.x, t.y, t.x + t.w, t.y, t.x + t.w, t.y + t.h, t.x, t.y + t.h];
+      for (let i = 0; i < 4; i++) { const [x, y] = TileVision.toOrig(d, q[i * 2], q[i * 2 + 1]); x0 = Math.min(x0, x * sx); x1 = Math.max(x1, x * sx); y0 = Math.min(y0, y * sy); y1 = Math.max(y1, y * sy); } });
+    const hs = d.tiles.map(t => t.h * sy).sort((a, b) => a - b), mg = (hs[hs.length >> 1] || 30) * 0.9; // 周りに牌1枚分弱の余白
+    x0 -= mg; x1 += mg; y0 -= mg; y1 += mg;
+    let w = x1 - x0, h = y1 - y0;
+    if (w / h < 16 / 9) { const nw = h * 16 / 9; x0 -= (nw - w) / 2; w = nw; } else { const nh = w * 9 / 16; y0 -= (nh - h) / 2; h = nh; }
+    if (w > iw / 1.25) return null; // ほとんど拡大にならない
+    const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
+    const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1600, 900); g.drawImage(img, x0, y0, w, h, 0, 0, 1600, 900);
+    cv.naturalWidth = 1600; cv.naturalHeight = 900;
+    const d2 = TileVision.detect(cv, { maxSide: 1000, roiTop: 0, noStack: false });
+    return d2.tiles.length >= d.tiles.length ? { d: d2, cv } : null;
+  }
   // 河（捨て牌）の写真：見つかった牌を、手前の列から順に・各列は左から並べる
   var captureKind = 'hand';
   function riverIt(d) {
@@ -4358,8 +4375,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (guide) img = guideMasked(img);
     if (!TileVision.hasTemplates()) loadTemplates();
     const t0 = performance.now();
-    const d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi, noStack: captureKind !== 'river' });
+    let d = TileVision.detect(img, { maxSide: 1000, roiTop: S.roi, noStack: captureKind !== 'river' });
     const kind = captureKind;
+    if (kind === 'river') { // 河は遠くから小さく写りやすい：牌が見つかった範囲を切り出して拡大し、もう一度読む（拡大した写真を表示する）
+      const z = riverZoom(img, d);
+      if (z) { d = z.d; lastImg = z.cv; photo.width = z.cv.width; photo.height = z.cv.height; photo.getContext('2d').drawImage(z.cv, 0, 0); }
+    }
     if (S.akaRule && kind !== 'river') markAka(d);
     if (kind === 'melds') { // 鳴き牌だけの写真：立てた牌は除き、寝かせた牌のまとまりは全部鳴きとして読む
       d.tiles = d.tiles.filter(t => t.flat); d.mixed = false; TileVision.regroupD(d);
