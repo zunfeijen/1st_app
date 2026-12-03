@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/03 15:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/03 16:02</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -4276,11 +4276,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   function resetZoom() { if (ZM.s !== 1 || ZM.key !== null) { ZM.key = null; setZoom(1, 0, 0); if (lastDetect) drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); } }
   function zoomTo(bx0, by0, bx1, by1) {
-    const sw = stage.clientWidth, sh = stage.clientHeight, bw = Math.max(4, bx1 - bx0), bh = Math.max(4, by1 - by0);
+    // 写真の表示領域（河の左右表示のときは左半分）の中央に、選んだ枠が来るようにする
+    const split = stage.classList.contains('split'), clip = $('zoomWrap').parentElement;
+    const sw = split ? clip.clientWidth : stage.clientWidth, sh = split ? clip.clientHeight : stage.clientHeight, bw = Math.max(4, bx1 - bx0), bh = Math.max(4, by1 - by0);
     // 枠の周り（左右に約1枚分ずつ）が見える倍率。最大3倍
     const s = Math.max(1, Math.min(3, sw / (bw * 3.2), sh / (bh * 2.2)));
     const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
-    const tx = Math.min(0, Math.max(sw - sw * s, sw / 2 - cx * s)), ty = Math.min(0, Math.max(sh - sh * s, sh / 2 - cy * s));
+    // 左右表示のときは写真の端の牌でも中央へ（写真の外は黒く見える）。それ以外は写真の外を出さない
+    const tx = split ? sw / 2 - cx * s : Math.min(0, Math.max(sw - sw * s, sw / 2 - cx * s)), ty = split ? sh / 2 - cy * s : Math.min(0, Math.max(sh - sh * s, sh / 2 - cy * s));
     setZoom(s, tx, ty);
   }
   function placeFixUI() {
