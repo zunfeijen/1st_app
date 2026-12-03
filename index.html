@@ -274,11 +274,15 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .doraind .ura small{font-size:10px;color:var(--muted)}
 .doraind .ura.off{opacity:.4}
 .palette .tile.aka{box-shadow:0 0 0 2px rgba(192,38,45,.55)}
+/* 河の写真：左半分に写真、右半分に読み取った牌の絵を同じ配置で */
+.stage .mirror{display:none}
+.stage.split .zoomclip{width:50%}
+.stage.split .mirror{display:block;position:absolute;top:0;right:0;width:50%;height:auto;border-radius:10px;background:#123a2c;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/02 23:34</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/03 15:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -300,6 +304,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
     <canvas class="photo" id="photo"></canvas>
     <canvas class="overlay" id="overlay"></canvas>
     </div></div>
+    <canvas class="mirror" id="mirror"></canvas>
     <div class="tilepop" id="tilePop"></div>
     <button class="boxdel" id="boxDel" type="button" title="この牌を削除">✕</button>
     <div class="stagemsg" id="stageMsg"></div>
@@ -3914,9 +3919,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   var captureKind = 'hand';
   function riverIt(d) {
     // 河に立てた牌はない：立てた牌がまとまって写っていたら手前の手牌が入ったものとして除く（少しなら寝かせた牌の見間違いとして残す）
-    const all = d.tiles.filter(t => !t.back && t.tile >= 0), st = all.filter(t => !t.flat);
-    const ts = st.length >= 4 ? all.filter(t => t.flat) : all;
-    d._riverDropped = st.length >= 4 ? st.length : 0;
+    // 河に立てた牌はないので、見つかった牌は全部河の牌（真上から撮ると寝かせた牌も「立てた牌」に見えることがある）
+    const ts = d.tiles.filter(t => !t.back && t.tile >= 0);
+    d._riverDropped = 0;
     const hs = ts.map(t => t.h).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 30;
     const rows = [];
     ts.slice().sort((a, b) => (b.y + b.h / 2) - (a.y + a.h / 2)).forEach(t => {
@@ -4114,6 +4119,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     g.lineWidth = Math.max(1, canvasW / 600) / ZM.s;
     const BOX_A = 0.6; // 枠と持ち手は半透明（下の牌の縁が見えて位置合わせしやすい）
     const iconW = med(d.tiles.map(t => t.w * sx)) || 30;
+    const mirrorItems = []; // 河の写真の右半分に描く牌
     const ptsOf = new Map(), doraIconTop = new Map(); // 鳴き・上がり牌・ドラ表示牌の表記に使う
     // ドラ表示牌の上に出す絵・記号・文字の範囲。この下にある手牌の絵は、重ならないよう牌の下側に出す
     const IW = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), IH = IW * 4 / 3, FS = Math.max(9, Math.min(canvasW / 40, iconW * 0.3));
@@ -4148,14 +4154,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       }
       // 枠の上に、一覧と同じ牌の絵を出す（自信が低い牌は赤い縁）
       const iw = Math.max(14, Math.min(canvasW / 18, iconW * 0.72)), ih = iw * 4 / 3; // 大きさはそろえる
-      if (it.river) { // 河：列が詰まっているので、牌の絵は牌の上に重ねる（手牌として除いた牌は描かない）
-        if (!it.hand.includes(t)) return;
-        const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
-        const qw = Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])), qh = Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1]));
-        const h2 = Math.min(qh * 0.95, qw * 0.8 * 4 / 3, iconW * 0.9 * 4 / 3), w2 = h2 * 3 / 4;
-        icons.push(() => drawTileIcon(g, t.back ? -1 : t.aka ? AKA[FIVE.indexOf(t.tile)] : t.tile, cx - w2 / 2, cy - h2 / 2, w2, h2, low));
-        return;
-      }
+      if (it.river) { mirrorItems.push({ t, pts, low, sel: i === fixIdx }); return; } // 河：牌の絵は右半分に同じ配置で描く
       const ix = (pts[0][0] + pts[1][0]) / 2 - iw / 2;
       let iy = Math.min(...pts.map(p => p[1])) - ih - Math.max(2, iw * 0.08); // 枠の一番高い角より少し上（枠と重ならない）
       if (role !== 'dora' && role !== 'ign' && doraZones.some(z => ix < z.x1 && ix + iw > z.x0 && iy < z.y1 && iy + ih > z.y0))
@@ -4174,6 +4173,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, canvasW, y0); g.fillRect(0, y1, canvasW, canvasH - y1);
     }
     icons.forEach(f => f());
+    drawMirror(it.river && !live && !capturing && !photo.hidden ? mirrorItems : null, overlay.width, overlay.height);
     // 鳴きの塊と上がり牌の下に、括弧と「チー・ポン・カン・上がり牌」を枠と同じ色で表記（暗くする領域より後に描く）
     if (fixIdx < 0) {
       const fs = Math.max(9, Math.min(canvasW / 40, iconW * 0.3));
@@ -5157,6 +5157,35 @@ self.onmessage = async ev => {
     drawOverlay(d, it, photo.width, photo.height);
     applyAny(it); render(); after(); showConfirm(true);
   }
+
+  // ---------- 河の写真：右半分に読み取った牌の絵 ----------
+  const mirror = $('mirror');
+  function drawMirror(items, W, H) {
+    stage.classList.toggle('split', !!items);
+    if (!items) return;
+    mirror.width = W; mirror.height = H;
+    const g = mirror.getContext('2d');
+    g.fillStyle = '#123a2c'; g.fillRect(0, 0, W, H);
+    for (const { t, pts, low, sel } of items) {
+      const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      let qw = Math.max(...xs) - Math.min(...xs), qh = Math.max(...ys) - Math.min(...ys);
+      if (t.side) [qw, qh] = [qh, qw]; // 横向きは縦向きの絵を90°回して描く
+      const h2 = Math.min(qh * 0.96, qw * 0.96 * 4 / 3), w2 = h2 * 3 / 4;
+      g.save(); g.translate(cx, cy); if (t.side) g.rotate(-Math.PI / 2);
+      drawTileIcon(g, t.back ? -1 : t.aka ? AKA[FIVE.indexOf(t.tile)] : t.tile, -w2 / 2, -h2 / 2, w2, h2, low);
+      if (sel) { g.strokeStyle = '#ffd400'; g.lineWidth = Math.max(2, W / 300); g.strokeRect(-w2 / 2 - 2, -h2 / 2 - 2, w2 + 4, h2 + 4); }
+      g.restore();
+    }
+  }
+  // 右半分の牌の絵をタップ：写真の同じ位置の牌を選ぶ（写真の牌をタップしたのと同じ）
+  mirror.addEventListener('click', e => {
+    if (!lastDetect || live || capturing) return;
+    const rect = mirror.getBoundingClientRect(), d = lastDetect.d;
+    const px = (e.clientX - rect.left) / rect.width * photo.width, py = (e.clientY - rect.top) / rect.height * photo.height;
+    const [x, y] = TileVision.toWork(d, px / (photo.width / d.debug.w0), py / (photo.height / d.debug.h0));
+    selectAt(x, y);
+  });
 
   // ---------- 画面の演出 ----------
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
