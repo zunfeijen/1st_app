@@ -389,10 +389,48 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .tbl .thand .mg .slot{width:calc(var(--hw) * .8);height:calc(var(--hw) * .8 * 46 / 34);font-size:calc(var(--hw) * .26)}
 .tbl .thand .mg .tile.side{transform:rotate(90deg);margin:0 calc(var(--hw) * .8 * .2);transform-origin:50% 50%}
 .tbl .tile.back{background:linear-gradient(160deg,#e2b65a,#d4a246 50%,#b8822a);border-color:#a8741f}
+
+/* 横向きの鳴き牌：寝かせた牌の上面（長い辺）だけが上に見える */
+.tbl .thand .mg .tile.side{box-shadow:calc(var(--hw) * -.15) 0 0 #e6e0cf,calc(var(--hw) * -.23) 0 0 #d4a246,4px 0 8px rgba(0,0,0,.35)}
+/* 枚数が多すぎるときの案内（手牌の上の中央） */
+.tbl .terr{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);z-index:6;padding:6px 12px;border-radius:10px;background:#c0262d;color:#fff;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.tbl .terr[hidden]{display:none}
+/* ===== 上がりの最終確認（ロン・ツモの後） ===== */
+.fin{position:fixed;inset:0;z-index:300;background:#08121c;display:flex;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch}
+.fin[hidden]{display:none}
+.fin .fp{width:min(560px,100%);padding:16px 14px 28px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.fin h2{margin:0;font-size:20px;text-align:center;letter-spacing:.08em}
+.fin .sec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fin .lbl{font-size:12px;color:#b9c8d6;font-weight:700}
+.fin .tiles{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px}
+.fin .tiles .tile{width:30px;height:40px;padding:2px}
+.fin .tiles .tile.side{transform:rotate(90deg);margin:0 6px}
+.fin .tiles .grp{display:flex;align-items:flex-end;margin-left:8px;gap:2px}
+.fin .tiles .win{margin-left:10px;outline:3px solid #ffd166;outline-offset:1px}
+.fin .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fin .row > span{font-weight:700}
+.fin .seg{display:flex;gap:6px}
+.fin .seg button{min-width:52px;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;font-weight:700}
+.fin .seg button.on{background:#ffd166;color:#1d1d1d;border-color:#ffd166}
+.fin .seg button:disabled{opacity:.3}
+.fin .num{display:flex;align-items:center;gap:10px;font-weight:800}
+.fin .num button{width:38px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;font-size:18px}
+.fin .nav{display:flex;gap:10px;margin-top:4px}
+.fin .nav button{flex:1;padding:14px;border-radius:14px;border:0;font-size:17px;font-weight:800;color:#fff;background:rgba(255,255,255,.12)}
+.fin .nav .go{background:linear-gradient(135deg,#d2483c,#a3261f)}
+.fin .yk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fin .yk li{display:flex;justify-content:space-between;font-size:17px;font-weight:700;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+.fin .tot{text-align:center}
+.fin .tot .hf{font-size:20px;font-weight:800;color:#ffd166}
+.fin .tot .pt{font-size:44px;font-weight:900;letter-spacing:.02em}
+.fin .tot .pt small{font-size:18px;margin-left:4px}
+.fin .tot .sub{font-size:14px;color:#cfd8e2}
+.fin .err{color:#ffb3ad;font-weight:700;text-align:center}
+.fin svg.flow{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/05 00:16</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/05 00:45</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -406,9 +444,10 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
     </div>
   </div>
   <button class="tbtn treset" id="tReset" type="button">リセット</button>
-  <div class="thand" id="thand"><div class="thandtop"><div class="tmsg" id="tmsg"></div><div class="tagari" id="tAgari"></div><button class="tbtn thandbtn" id="tHandBtn" type="button"><span class="i">📷</span>手牌撮影</button></div><div id="throw" style="display:flex;align-items:flex-end"></div></div>
+  <div class="thand" id="thand"><div class="terr" id="tErr" hidden></div><div class="thandtop"><div class="tmsg" id="tmsg"></div><div class="tagari" id="tAgari"></div><button class="tbtn thandbtn" id="tHandBtn" type="button"><span class="i">📷</span>手牌撮影</button></div><div id="throw" style="display:flex;align-items:flex-end"></div></div>
   <div class="tpick" id="tpick" hidden></div>
 </section>
+<div class="fin" id="fin" hidden><div class="fp" id="finBody"></div></div>
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
 </div>
@@ -4115,6 +4154,22 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (S.pend && S.pend.length) { const p = S.pend; S.pend = []; p.forEach(t => joinGroup(t)); }
     S.melds = S.groups.map(grpMeld).filter(Boolean); S._mgSig = JSON.stringify(S.melds);
   }
+  // 塊に2枚あって、残り1枚が1種類に決まるとき（同じ牌2枚・間が1つ空いた2枚・1-2や8-9）は、その牌を入れる。手牌にあれば手牌から移す
+  function autoFill(g) {
+    if (g.tiles.length !== 2) return;
+    const [a, b] = g.tiles.map(B).sort((x, y) => x - y);
+    let c = null;
+    if (a === b) c = a;
+    else if (b < 27 && Math.floor(a / 9) === Math.floor(b / 9)) {
+      if (b - a === 2) c = a + 1;
+      else if (b - a === 1) { if (a % 9 === 0) c = a + 2; else if (b % 9 === 8) c = a - 1; }
+    }
+    if (c === null) return;
+    const k = S.hand.findIndex(x => B(x) === c);
+    if (k >= 0) g.tiles.push(S.hand.splice(k, 1)[0]);
+    else if (S.win !== null && B(S.win) === c) { g.tiles.push(S.win); S.win = null; }
+    else if (usedCount(c) < 4) g.tiles.push(c);
+  }
   function joinGroup(t) { // 鳴きの所へ牌を足す：なり得る塊があればそこへ、なければ新しい塊
     let g = [...S.groups].reverse().find(g => canJoin(g.tiles, t));
     if (!g) { g = { tiles: [], side: -1, ankan: false }; S.groups.push(g); }
@@ -4127,6 +4182,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         else break;
       }
     }
+    autoFill(g);
     return g;
   }
   const handN = () => S.hand.length + (S.win !== null ? 1 : 0), handNeed = () => 13 - 3 * (S.groups || []).length;
@@ -4230,6 +4286,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (S.win !== null && S.hand.length === need && S.groups.every(grpMeld)) { try { agari = MJA.shanten(bh(S.hand.concat([S.win])), S.melds.length) === -1; } catch (e) {} }
     $('tAgari').innerHTML = agari ? '<button type="button" class="ron" data-t="0">ロン</button><button type="button" class="tsumo" data-t="1">ツモ</button>' : '';
     $('tAgari').querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); agariGo(b.dataset.t === '1'); });
+    // 手牌＋ツモ＋鳴きの枚数が多すぎないか（14枚＋カンの数まで）
+    const kans = S.groups.filter(g => g.tiles.length === 4).length, tot = n + S.groups.reduce((a, g) => a + g.tiles.length, 0), lim = 14 + kans;
+    $('tErr').hidden = tot <= lim; if (tot > lim) $('tErr').textContent = `牌が${tot - lim}枚多すぎます（手牌と鳴きで${lim}枚まで）`;
     $('tmsg').textContent = n < need + 1 ? `「＋」で牌を入れます（${n}/${need + 1}枚）` : '長押しで操作の案内・2回タップで切る';
     tableLayout(); // 中身が決まってから大きさを合わせる（左上の表示の高さで卓の位置が変わらないように）
   }
@@ -4237,7 +4296,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function grpDel(gi, ti) { const g = S.groups[gi]; g.tiles.splice(ti, 1); if (g.side >= g.tiles.length || g.side === ti) g.side = -1; else if (g.side > ti) g.side--; g.ankan = false; if (!g.tiles.length) S.groups.splice(gi, 1); }
   function grpBack(gi, ti) { // 左へ：手牌の空きが3枠以上なら塊ごと、なければ選んだ牌だけ手牌へ
     const g = S.groups[gi], free = handNeed() - S.hand.length;
-    const put = t => { if (S.hand.length < handNeed()) S.hand.push(t); else if (S.win === null) S.win = t; else S.hand.push(t); };
+    const put = t => S.hand.push(t); // ツモの枠ではなく手牌の枠へ
     if (free >= 3) { S.groups.splice(gi, 1); g.tiles.forEach(put); }
     else { const t = g.tiles[ti]; grpDel(gi, ti); put(t); }
     S.hand.sort(bySort);
@@ -4269,9 +4328,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     return () => gr.querySelectorAll('.tile').forEach((el, j) => el.classList.toggle('dis', !ok(j < 34 ? j : AKA[j - 34])));
   }
   const naku = (k, i) => () => { closeMenu(); const t = k === 'win' ? S.win : S.hand.splice(i, 1)[0]; if (k === 'win') S.win = null; joinGroup(t); render(); }; // 右へ：鳴きの塊へ
-  function agariGo(tsumo) { // ロン・ツモ：条件の確認へ
-    S.tsumo = tsumo; S.tab = 'score'; store.set('mj_tab', S.tab); render();
-    openSheet(true);
+  function agariGo(tsumo) { // ロン・ツモ：最終確認へ
+    S.tsumo = tsumo; S.tab = 'score'; store.set('mj_tab', S.tab); if (!tsumo) S.haitei = S.haitei; if (tsumo) S.chankan = false; render();
+    finStep = 1; renderFin(); $('fin').hidden = false; document.body.style.overflow = 'hidden';
   }
   function cut(k, i) { // 打牌：手牌（またはツモ牌）を河へ。ツモ牌は手牌に入り、ツモの枠は空く
     let t;
@@ -4305,7 +4364,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const refresh = tileGrid(pan, t => {
       if (k === 'dora') { S.doraInd.push(t); $('tpick').hidden = true; render(); return; }
       if (k === 'river') { S.river.push({ t, side: false }); tblNew = S.river.length - 1; }
-      else if (k === 'grp') { g.tiles.push(t); render(); if (g.tiles.length >= 3) { $('tpick').hidden = true; return; } }
+      else if (k === 'grp') { g.tiles.push(t); autoFill(g); render(); if (g.tiles.length >= 3) { $('tpick').hidden = true; return; } }
       else if (S.hand.length < handNeed()) { S.hand.push(t); S.hand.sort(bySort); } else S.win = t;
       render();
       if (k === 'hand' && handN() >= handNeed() + 1) { $('tpick').hidden = true; return; }
@@ -4318,6 +4377,98 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       <div class="hbrow"><button type="button" class="tbtn" data-h="-1">－</button><span id="tHb">${S.honba}本場</span><button type="button" class="tbtn" data-h="1">＋</button></div>`, at);
     pan.querySelectorAll('[data-v]').forEach(b => b.onclick = e => { e.stopPropagation(); S.bakaze = +b.dataset.v; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); $('tpick').hidden = true; render(); });
     pan.querySelectorAll('[data-h]').forEach(b => b.onclick = e => { e.stopPropagation(); S.honba = Math.max(0, S.honba + +b.dataset.h); $('tHb').textContent = `${S.honba}本場`; render(); });
+  }
+
+  // ===== 上がりの最終確認（1：条件 → 2：役と点数 → 3：点棒の動き） =====
+  let finStep = 1;
+  S.fromSeat = 2; // ロンのとき、放銃した人（1=下家・2=対面・3=上家）
+  const SEATN = ['自分', '下家', '対面', '上家'];
+  function finCalc() {
+    try { return MJ.calc({ ...S, hand: bh(S.hand), win: B(S.win), melds: S.melds, dora: totalDora(S.hand.concat([S.win])), aka: akaCount() }); } catch (e) { return { error: '計算できませんでした' }; }
+  }
+  function finTiles() {
+    const w = document.createElement('div'); w.className = 'tiles';
+    S.hand.forEach(t => w.appendChild(tileEl(t)));
+    S.groups.forEach(g => { const gr = document.createElement('span'); gr.className = 'grp';
+      g.tiles.forEach((t, i) => { if (g.ankan && (i === 0 || i === 3)) gr.appendChild(backEl()); else gr.appendChild(tileEl(t, g.side === i ? 'side' : '')); }); w.appendChild(gr); });
+    return w;
+  }
+  const seg = (items, cur, attr) => `<div class="seg">${items.map(([v, l, dis]) => `<button type="button" data-${attr}="${v}" class="${v === cur ? 'on' : ''}"${dis ? ' disabled' : ''}>${l}</button>`).join('')}</div>`;
+  function renderFin() {
+    const F = $('finBody');
+    if (finStep === 1) {
+      const mz = menzen(), rch = S.riichi || S.doubleRiichi;
+      F.innerHTML = `<h2>上がりの確認</h2>
+        <div class="sec"><div class="lbl">手牌・鳴き</div><div id="finT"></div><div class="lbl">上がり牌</div><div class="tiles" id="finW"></div></div>
+        <div class="sec">
+          <div class="row"><span>場</span>${seg([27, 28, 29, 30].map(v => [v, '東南西北'[v - 27] + '場']), S.bakaze, 'ba')}</div>
+          <div class="row"><span>自分の風</span>${seg([27, 28, 29, 30].map(v => [v, '東南西北'[v - 27]]), S.jikaze, 'ji')}</div>
+          <div class="row"><span>本場</span><div class="num"><button type="button" data-hb="-1">－</button><span>${S.honba}本場</span><button type="button" data-hb="1">＋</button></div></div>
+        </div>
+        <div class="sec">
+          <div class="row"><span>ツモ／ロン</span>${seg([[1, 'ツモ'], [0, 'ロン']], S.tsumo ? 1 : 0, 'ts')}</div>
+          ${S.tsumo ? '' : `<div class="row"><span>放銃した人</span>${seg([1, 2, 3].map(v => [v, SEATN[v]]), S.fromSeat, 'fr')}</div>`}
+          <div class="row"><span>リーチ</span>${seg([[0, '無'], [1, '有', !mz]], rch ? 1 : 0, 'ri')}</div>
+          <div class="row"><span>一発</span>${seg([[0, '無'], [1, '有', !rch]], S.ippatsu ? 1 : 0, 'ip')}</div>
+          <div class="row"><span>ドラ</span><div class="num"><button type="button" data-dr="-1">－</button><span>${totalDora(S.hand.concat([S.win]))}</span><button type="button" data-dr="1">＋</button></div></div>
+          <div class="row"><span>${S.tsumo ? '海底摸月' : '河底撈魚'}</span>${seg([[0, '無'], [1, '有']], S.haitei ? 1 : 0, 'ha')}</div>
+          <div class="row"><span>嶺上開花</span>${seg([[0, '無'], [1, '有', !S.tsumo || !hasKan()]], S.rinshan ? 1 : 0, 'rs')}</div>
+        </div>
+        <div class="nav"><button type="button" data-nav="close">戻る</button><button type="button" class="go" data-nav="2">次へ</button></div>`;
+      $('finT').appendChild(finTiles()); $('finW').appendChild(tileEl(S.win, 'win'));
+      const on = (sel, fn) => F.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(+b.dataset[Object.keys(b.dataset)[0]]); render(); renderFin(); });
+      on('[data-ba]', v => { S.bakaze = v; });
+      on('[data-ji]', v => { S.jikaze = v; });
+      on('[data-hb]', v => { S.honba = Math.max(0, S.honba + v); });
+      on('[data-ts]', v => { S.tsumo = v === 1; if (!S.tsumo) S.rinshan = false; });
+      on('[data-fr]', v => { S.fromSeat = v; });
+      on('[data-ri]', v => { S.riichi = v === 1; S.doubleRiichi = false; if (!S.riichi) S.ippatsu = false; });
+      on('[data-ip]', v => { S.ippatsu = v === 1; });
+      on('[data-dr]', v => { if (totalDora(S.hand.concat([S.win])) + v >= 0) S.dora += v; });
+      on('[data-ha]', v => { S.haitei = v === 1; if (S.haitei) S.rinshan = false; });
+      on('[data-rs]', v => { S.rinshan = v === 1; if (S.rinshan) S.haitei = false; });
+    } else if (finStep === 2) {
+      const r = finCalc();
+      if (r.error) F.innerHTML = `<h2>役と点数</h2><div class="sec"><div class="err">⚠️ ${r.error}</div></div><div class="nav"><button type="button" data-nav="1">戻る</button></div>`;
+      else {
+        const p = r.pts;
+        const each = S.tsumo ? (S.oya ? `${fmt(p.each)}オール` : `${fmt(p.ko)}・${fmt(p.oyaPay)}`) : '';
+        F.innerHTML = `<h2>役と点数</h2>
+          <div class="sec"><ul class="yk">${r.yaku.map(y => `<li><span>${y[0]}</span><span>${r.yakuman ? '役満' : y[1] + '飜'}</span></li>`).join('')}</ul></div>
+          <div class="sec tot">${p.label ? `<div class="hf">${p.label}</div>` : ''}<div class="hf">${r.yakuman ? '役満' : `${r.fu}符 ${r.han}飜`}</div>
+            <div class="pt">${fmt(p.winnerTotal)}<small>点</small></div>
+            <div class="sub">${S.oya ? '親' : '子'}の${S.tsumo ? 'ツモ　' + each : 'ロン'}${S.honba ? `（${S.honba}本場込み）` : ''}${S.kyotaku ? `・供託${S.kyotaku * 1000}点込み` : ''}</div></div>
+          <div class="nav"><button type="button" data-nav="1">戻る</button><button type="button" class="go" data-nav="3">次へ</button></div>`;
+      }
+    } else {
+      const r = finCalc(), p = r.pts || {};
+      const d = dealerSeat();
+      // 各席が払う点（自分は受け取る）
+      const pay = [0, 0, 0, 0];
+      if (S.tsumo) [1, 2, 3].forEach(i => { pay[i] = S.oya ? p.each : (i === d ? p.oyaPay : p.ko); });
+      else pay[S.fromSeat] = p.ron;
+      const P = [[200, 345], [345, 200], [200, 55], [55, 200]]; // 自分・下家・対面・上家
+      let arr = '';
+      [1, 2, 3].forEach(i => { if (!pay[i]) return;
+        const [x1, y1] = P[i], [x2, y2] = P[0], k1 = 0.3, k2 = 0.72;
+        const ax = x1 + (x2 - x1) * k1, ay = y1 + (y2 - y1) * k1, bx = x1 + (x2 - x1) * k2, by = y1 + (y2 - y1) * k2;
+        arr += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#ffd166" stroke-width="5" marker-end="url(#ah)"/>`; });
+      const seatBox = i => { const [x, y] = P[i]; return `<g><circle cx="${x}" cy="${y}" r="38" fill="${i === 0 ? '#2f855a' : i === d ? '#c0262d' : '#2b3036'}" stroke="#fff" stroke-opacity=".5"/>`
+        + `<text x="${x}" y="${y - 5}" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${SEATN[i]}</text>`
+        + `<text x="${x}" y="${y + 16}" fill="#fff" font-size="14" text-anchor="middle">${'東南西北'[seatWind(i) - 27]}${i === d ? '・親' : ''}</text>`
+        + `<text x="${x}" y="${y + (i === 0 ? -48 : 56)}" fill="${i === 0 ? '#9fe3c4' : '#ffb3ad'}" font-size="17" font-weight="800" text-anchor="middle">${i === 0 ? '+' + fmt(p.winnerTotal || 0) : pay[i] ? '−' + fmt(pay[i]) : ''}</text></g>`; };
+      F.innerHTML = `<h2>点棒の動き</h2>
+        <div class="sec"><svg class="flow" viewBox="0 0 400 400"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ffd166"/></marker></defs>
+          <rect x="110" y="110" width="180" height="180" rx="24" fill="#2b5f97" opacity=".55"/>
+          ${S.kyotaku ? `<text x="200" y="140" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${S.tsumo ? 'ツモ' : 'ロン'}</text><text x="200" y="162" fill="#fff" font-size="13" text-anchor="middle">供託 ${fmt(S.kyotaku * 1000)}点も自分へ</text>` : `<text x="200" y="150" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${S.tsumo ? 'ツモ' : 'ロン'}</text>`}
+          ${arr}${[0, 1, 2, 3].map(seatBox).join('')}</svg></div>
+        <div class="nav"><button type="button" data-nav="2">戻る</button><button type="button" class="go" data-nav="home">最初の画面へ戻る</button></div>`;
+    }
+    F.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+      const v = b.dataset.nav;
+      if (v === 'close' || v === 'home') { $('fin').hidden = true; document.body.style.overflow = ''; if (v === 'home') scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      finStep = +v; renderFin(); $('fin').scrollTop = 0;
+    });
   }
   $('tpick').addEventListener('click', e => { if (e.target === $('tpick')) closeMenu(); }); // 一覧の外（卓の上）をタップ
   document.addEventListener('click', e => { if (!$('tpick').hidden && !$('tpick').contains(e.target)) closeMenu(); });
