@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:27</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:28</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -4294,26 +4294,41 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t >= 0 && TileArt.text(t) ? TileArt.blank : TileArt.svg(t));
     return (iconImgs[t] = im);
   }
+  // 牌一覧の牌（CSSの .tile）と同じ見た目をキャンバスに描く：白い面・下に竹色の厚み2段・影
   function drawTileIcon(g, t, x, y, w, h, low) {
-    const r = w * 0.14;
+    const k = w / 34, r = 5 * k; // 牌一覧の牌（幅34px）を基準に拡大縮小
+    const rr = (yy, hh) => { g.beginPath(); g.roundRect ? g.roundRect(x, yy, w, hh, r) : g.rect(x, yy, w, hh); };
     g.save();
-    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = w * 0.15; g.shadowOffsetY = w * 0.05;
-    g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
-    if (t < 0) { g.fillStyle = '#c98a2b'; g.fill(); g.restore(); return; } // 裏向き：竹色
-    const gr = g.createLinearGradient(x, y, x + w, y + h);
-    gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#eee9dc');
-    g.fillStyle = gr; g.fill();
+    // 影と竹色の厚み（下から順に）
+    g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 7 * k; g.shadowOffsetY = 5 * k;
+    rr(y, h); g.fillStyle = '#a8741f'; g.fill();
     g.shadowColor = 'transparent';
-    if (low) { g.lineWidth = Math.max(2, w * 0.1); g.strokeStyle = '#ff5a4e'; g.stroke(); } // 自信の低い牌だけ赤で縁取る（普段は縁取りなし）
+    rr(y + 4 * k, h); g.fillStyle = '#a8741f'; g.fill();
+    rr(y + 3 * k, h); g.fillStyle = '#d4a246'; g.fill();
+    if (t < 0) { // 裏向き：竹色
+      const gb = g.createLinearGradient(x, y, x + w * 0.17, y + h);
+      gb.addColorStop(0, '#e2b65a'); gb.addColorStop(0.5, '#d4a246'); gb.addColorStop(1, '#b8822a');
+      rr(y, h); g.fillStyle = gb; g.fill(); g.restore(); return;
+    }
+    // 面（左上が白く、右下へ少しクリーム色）
+    const a = 160 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), L = Math.abs(w * dx) + Math.abs(h * dy);
+    const cx = x + w / 2, cy = y + h / 2;
+    const gr = g.createLinearGradient(cx - dx * L / 2, cy - dy * L / 2, cx + dx * L / 2, cy + dy * L / 2);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#fcfbf7'); gr.addColorStop(1, '#f1eee6');
+    rr(y, h); g.fillStyle = gr; g.fill();
+    g.save(); g.clip(); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x, y + h - Math.max(0.5, k), w, Math.max(0.5, k)); g.restore(); // 面の下端の薄い影
+    if (low) { rr(y, h); g.lineWidth = Math.max(2, w * 0.1); g.strokeStyle = '#ff5a4e'; g.stroke(); } // 自信の低い牌だけ赤で縁取る
+    // 絵：牌一覧と同じ余白（枠1px＋内側2px）の中に、縦横比を保って中央に
+    const bx = x + 3 * k, by = y + 3 * k, bw = w - 6 * k, bh = h - 6 * k, s = Math.min(bw / 60, bh / 80);
+    const ax = bx + (bw - 60 * s) / 2, ay = by + (bh - 80 * s) / 2;
     const im = tileIcon(t);
-    if (im.complete && im.naturalWidth) g.drawImage(im, x + w * 0.05, y + h * 0.05, w * 0.9, h * 0.9);
+    if (im.complete && im.naturalWidth) g.drawImage(im, ax, ay, 60 * s, 80 * s);
     const tx = TileArt.text(t);
     if (tx) { // 牌一覧と同じ筆文字で字を書く
-      const k = w * 0.9 / 60;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (const [cx, cy, sz, col, ch, wt] of tx) {
-        g.font = `${wt} ${sz * k}px ${TileArt.FONT}`; g.fillStyle = col;
-        g.fillText(ch, x + w * 0.05 + cx * k, y + h * 0.05 + cy * k);
+      for (const [px, py, sz, col, ch, wt] of tx) {
+        g.font = `${wt} ${sz * s}px ${TileArt.FONT}`; g.fillStyle = col;
+        g.fillText(ch, ax + px * s, ay + py * s);
       }
     }
     g.restore();
@@ -5238,7 +5253,7 @@ self.onmessage = async ev => {
     const hsz = items.map(({ t, pts }) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
       let qw = Math.max(...xs) - Math.min(...xs), qh = Math.max(...ys) - Math.min(...ys); if (t.side) [qw, qh] = [qh, qw];
       return Math.min(qh * 0.96, qw * 0.96 * 4 / 3); }).sort((a, b) => a - b);
-    const H2 = hsz[hsz.length >> 1] || 40, W2 = H2 * 3 / 4;
+    const H2 = (hsz[hsz.length >> 1] || 40) * 0.92, W2 = H2 * 34 / 46; // 牌一覧と同じ縦横比（厚みの分だけ少し小さく）
     for (const { t, pts, low, sel } of items) {
       const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
