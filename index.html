@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:06</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:07</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -514,7 +514,7 @@ const TileArt = (() => {
   const MAN = ['一', '二', '三', '四', '伍', '六', '七', '八', '九'];
 
   function art(t) {
-    if (t < 9) return wrap(txt(30, 23, 27, C.black, MAN[t], 700, 1.0) + txt(30, 59, 27, C.red, '萬', 700, 0.8));
+    if (t < 9) return wrap(txt(30, 23, 27, C.black, MAN[t], 700, 0.5) + txt(30, 59, 27, C.red, '萬', 700, 0.4));
     if (t < 18) {
       const n = t - 9 + 1, P = (x, y, r, c) => pin(x, y, r, c);
       const G = C.pgreen, N = C.navy, R = C.pred;
@@ -547,10 +547,10 @@ const TileArt = (() => {
       }
     }
     const k = t - 27;
-    if (k < 4) return wrap(txt(30, 41, 40, C.black, ['東', '南', '西', '北'][k], 700, 1.4));
+    if (k < 4) return wrap(txt(30, 41, 40, C.black, ['東', '南', '西', '北'][k], 700, 0.7));
     if (k === 4) return wrap(''); // 白：無地
-    if (k === 5) return wrap(txt(30, 41, 40, C.green, '發', 700, 1.2));
-    return wrap(txt(30, 41, 42, C.red, '中', 700, 1.5));
+    if (k === 5) return wrap(txt(30, 41, 40, C.green, '發', 700, 0.6));
+    return wrap(txt(30, 41, 42, C.red, '中', 700, 0.75));
   }
 
   // 赤5（34 赤5萬・35 赤5筒・36 赤5索）：普通の5の絵の色を全部赤にする
