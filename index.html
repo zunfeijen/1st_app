@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 19:49</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 19:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -3687,9 +3687,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const rv = $('river'); rv.innerHTML = '';
       const hits = new Set(furiWaits());
       if (!S.river.length) rv.innerHTML = '<span class="ph">「河を撮る」か、下の「捨て牌」から入力（任意）</span>';
-      let row = null; // 実際の河と同じく6枚ずつ
+      // 写真から読んだ牌は写真と同じ行で折り返す。手で入れた牌は6枚ずつ
+      let row = null, key = null, mi = 0;
       S.river.forEach((x, i) => {
-        if (i % 6 === 0) { row = document.createElement('div'); row.className = 'rrow'; rv.appendChild(row); }
+        const k = x.r != null ? 'p' + x.r : 'm' + Math.floor(mi++ / 6);
+        if (k !== key) { key = k; row = document.createElement('div'); row.className = 'rrow'; rv.appendChild(row); }
         const el = tileEl(x.t, 'xs' + (x.side ? ' side' : '') + (hits.has(x.t) ? ' hit' : ''));
         el.title = 'タップで削除'; el.onclick = () => { S.river.splice(i, 1); render(); };
         row.appendChild(el);
@@ -3947,6 +3949,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (r) { r.items.push(t); r.cy = r.items.reduce((a, o) => a + o.y + o.h / 2, 0) / r.items.length; } else rows.push({ cy, items: [t] });
     });
     rows.sort((a, b) => a.cy - b.cy); // 上の行から
+    rows.forEach((r, k) => r.items.forEach(t => { t.row = k; })); // 写真の何行目か（下の河の一覧も同じ行で折り返す）
     return { hand: rows.flatMap(r => r.items.sort((a, b) => a.x - b.x)), win: null, melds: [], river: true };
   }
   // 全部寝かせた14枚は、ほぼ必ず上がった手。上がりの形にならないときは、自信の低い牌を2番目以降の候補に読み替えて上がりの形になる組み合わせを探す
@@ -4060,7 +4063,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       handOnly = null; showMeldAsk(0);
       return applyRecognition(it);
     }
-    S.river = it.hand.map(t => ({ t: t.tile, side: !!t.side }));
+    S.river = it.hand.map(t => ({ t: t.tile, side: !!t.side, r: t.row }));
     if (S.river.some(x => x.side) && !S.doubleRiichi) S.riichi = true;
     return S.river.length > 0;
   }
@@ -5191,12 +5194,17 @@ self.onmessage = async ev => {
     mirror.width = W; mirror.height = H;
     const g = mirror.getContext('2d');
     g.fillStyle = '#123a2c'; g.fillRect(0, 0, W, H);
+    // 牌の絵の大きさは全部そろえる（写真の枠の大きさの中央値）
+    const hsz = items.map(({ t, pts }) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      let qw = Math.max(...xs) - Math.min(...xs), qh = Math.max(...ys) - Math.min(...ys); if (t.side) [qw, qh] = [qh, qw];
+      return Math.min(qh * 0.96, qw * 0.96 * 4 / 3); }).sort((a, b) => a - b);
+    const H2 = hsz[hsz.length >> 1] || 40, W2 = H2 * 3 / 4;
     for (const { t, pts, low, sel } of items) {
       const cx = pts.reduce((a, p) => a + p[0], 0) / 4, cy = pts.reduce((a, p) => a + p[1], 0) / 4;
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
       let qw = Math.max(...xs) - Math.min(...xs), qh = Math.max(...ys) - Math.min(...ys);
       if (t.side) [qw, qh] = [qh, qw]; // 横向きは縦向きの絵を90°回して描く
-      const h2 = Math.min(qh * 0.96, qw * 0.96 * 4 / 3), w2 = h2 * 3 / 4;
+      const h2 = H2, w2 = W2;
       g.save(); g.translate(cx, cy); if (t.side) g.rotate(-Math.PI / 2);
       drawTileIcon(g, t.back ? -1 : t.aka ? AKA[FIVE.indexOf(t.tile)] : t.tile, -w2 / 2, -h2 / 2, w2, h2, low);
       if (sel) { g.strokeStyle = '#ffd400'; g.lineWidth = Math.max(2, W / 300); g.strokeRect(-w2 / 2 - 2, -h2 / 2 - 2, w2 + 4, h2 + 4); }
