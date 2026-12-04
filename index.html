@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:11</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -556,7 +556,18 @@ const TileArt = (() => {
   // 赤5（34 赤5萬・35 赤5筒・36 赤5索）：普通の5の絵の色を全部赤にする
   const red = t => [C.navy, C.green, C.pgreen, C.black].reduce((s, c) => s.split(c).join(C.red), art([4, 13, 22][t - 34]));
   const cache = [];
-  return { svg: t => (cache[t] ??= t >= 34 ? red(t) : art(t)) };
+  // 字の牌（萬子・字牌）の字だけを取り出す：[x, y, 大きさ, 色, 字, 太さ]。キャンバスに描くとき用
+  // （画像にしたSVGの中では筆文字のフォントが使えないので、字だけはキャンバスに直接書く）
+  function text(t) {
+    const R = t === 34;
+    if (t < 9 || R) return [[30, 23, 27, R ? C.red : C.black, MAN[R ? 4 : t], 700], [30, 59, 27, C.red, '萬', 700]];
+    const k = t - 27;
+    if (k >= 0 && k < 4) return [[30, 41, 40, C.black, ['東', '南', '西', '北'][k], 700]];
+    if (k === 5) return [[30, 41, 40, C.green, '發', 700]];
+    if (k === 6) return [[30, 41, 42, C.red, '中', 700]];
+    return null;
+  }
+  return { svg: t => (cache[t] ??= t >= 34 ? red(t) : art(t)), text, FONT, blank: wrap('') };
 })();
 
 // ===== 麻雀 点数計算エンジン =====
@@ -4252,6 +4263,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   // 牌の絵（一覧と同じSVG）を画像にして使い回す
   const iconImgs = [];
+  // 筆文字のフォントが読み込まれたら、右半分の牌の絵を描き直す
+  if (document.fonts) document.fonts.load(`700 40px ${"'Yuji Syuku'"}`, '一二三四伍六七八九萬東南西北發中').then(() => {
+    if (lastDetect && !live && !capturing && !photo.hidden) drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height);
+  }).catch(() => {});
   function tileIcon(t) {
     if (iconImgs[t]) return iconImgs[t];
     const im = new Image();
@@ -4259,7 +4274,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (!lastDetect) return;
       if (!live && !capturing && !photo.hidden) drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height);
     };
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TileArt.svg(t));
+    // 字の牌は字なしの絵（字はdrawTileIconでキャンバスに直接書く）
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t >= 0 && TileArt.text(t) ? TileArt.blank : TileArt.svg(t));
     return (iconImgs[t] = im);
   }
   function drawTileIcon(g, t, x, y, w, h, low) {
@@ -4276,6 +4292,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     g.strokeStyle = low ? '#ff5a4e' : '#cfc9b8'; g.stroke();
     const im = tileIcon(t);
     if (im.complete && im.naturalWidth) g.drawImage(im, x + w * 0.05, y + h * 0.05, w * 0.9, h * 0.9);
+    const tx = TileArt.text(t);
+    if (tx) { // 牌一覧と同じ筆文字で字を書く
+      const k = w * 0.9 / 60;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const [cx, cy, sz, col, ch, wt] of tx) {
+        g.font = `${wt} ${sz * k}px ${TileArt.FONT}`; g.fillStyle = col;
+        g.fillText(ch, x + w * 0.05 + cx * k, y + h * 0.05 + cy * k);
+      }
+    }
     g.restore();
   }
   // 画像の上に出す短い案内（枚数が多い・少ない）
