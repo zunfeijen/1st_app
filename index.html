@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:03</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:06</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -444,30 +444,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 const TileArt = (() => {
   const C = { navy: '#1d2f52', green: '#1f6b4f', pgreen: '#164535', pred: '#8e1f24', red: '#c0262d', black: '#1a1a1a', ivory: '#fcfbf7' };
   const FONT = "'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
-  // 彫り（雀かめアイコンと同じ考え方）：絵柄の部分を縦方向に掘った溝として描く。
-  // 溝の底は絵柄の色のまま、上の縁から下へ落ちる壁を、絵柄の色を暗くした色で（左右の向きで明暗をつけて）描く。
-  // 白地に近い色（筒子の内側の白など）は掘らない。
-  const ENG = (() => {
-    const D = 2.4, N = 8; // 深さ（60×80の座標で）と、壁を描く段数
-    let f = `<filter id="tEng" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">`;
-    f += `<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.9 -1.77 -0.33 3 0" result="ink"/>`;
-    f += `<feGaussianBlur in="ink" stdDeviation="0.8" result="blur"/>`;
-    f += `<feColorMatrix in="blur" type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1" result="gray"/>`;
-    f += `<feConvolveMatrix in="gray" order="3 1" kernelMatrix="1 0 -1" divisor="0.6" bias="0.5" preserveAlpha="true" kernelUnitLength="1 1" edgeMode="duplicate" result="gx"/>`;
-    f += `<feComponentTransfer in="SourceGraphic" result="dark"><feFuncR type="linear" slope="0.42"/><feFuncG type="linear" slope="0.42"/><feFuncB type="linear" slope="0.42"/></feComponentTransfer>`;
-    f += `<feComposite in="dark" in2="gx" operator="arithmetic" k1="1.4" k2="0.3" k3="0.12" k4="-0.04" result="shade"/>`;
-    f += `<feOffset in="ink" dx="0" dy="0.8" result="down"/><feComposite in="ink" in2="down" operator="out" result="rim"/>`;
-    f += `<feComposite in="shade" in2="rim" operator="in" result="rimC"/>`;
-    let m = '', fl = 'ink';
-    for (let k = N; k >= 1; k--) { f += `<feOffset in="rimC" dx="0" dy="${(D * k / N).toFixed(2)}" result="c${k}"/>`; m += `<feMergeNode in="c${k}"/>`; }
-    f += `<feMerge result="sweep">${m}<feMergeNode in="rimC"/></feMerge>`;
-    for (let k = 1; k <= N; k++) { f += `<feOffset in="ink" dx="0" dy="${(D * k / N).toFixed(2)}" result="o${k}"/><feComposite in="o${k}" in2="${fl}" operator="in" result="f${k}"/>`; fl = `f${k}`; }
-    f += `<feComposite in="${fl}" in2="ink" operator="in" result="floor"/><feComposite in="ink" in2="floor" operator="out" result="wallA"/>`;
-    f += `<feComposite in="sweep" in2="wallA" operator="in" result="wall"/>`;
-    f += `<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="wall"/></feMerge></filter>`;
-    return `<defs>${f}</defs>`;
-  })();
-  const wrap = inner => `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ENG}<g filter="url(#tEng)">${inner}</g></svg>`;
+  const wrap = inner => `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 
   // 筒子の丸（外輪・内輪・6本の放射線）
   function pin(cx, cy, r, col) {
