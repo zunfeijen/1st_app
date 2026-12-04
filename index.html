@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:18</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 20:23</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -442,7 +442,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 // ===== 牌イラスト（SVG） =====
 // viewBox 60x80。お使いの牌（伍萬・無地の白・孔雀の一索・竹の背）を元にデザイン
 const TileArt = (() => {
-  const C = { navy: '#1d2f52', green: '#1f6b4f', pgreen: '#164535', pred: '#8e1f24', red: '#c0262d', black: '#1a1a1a', ivory: '#fcfbf7' };
+  // 色：全部の牌種で同じ赤・緑・紺・黒を使う（萬子の赤と筒子の赤、索子の緑と筒子の緑をそろえる）
+  const C = { navy: '#1e3256', green: '#1b5c44', pgreen: '#1b5c44', pred: '#a8242b', red: '#a8242b', black: '#1c1c1c', ivory: '#fcfbf7' };
   const FONT = "'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif";
   const wrap = inner => `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 
@@ -547,10 +548,10 @@ const TileArt = (() => {
       }
     }
     const k = t - 27;
-    if (k < 4) return wrap(txt(30, 41, 40, C.black, ['東', '南', '西', '北'][k], 700));
+    if (k < 4) return wrap(txt(30, 38, 40, C.black, ['東', '南', '西', '北'][k], 700));
     if (k === 4) return wrap(''); // 白：無地
-    if (k === 5) return wrap(txt(30, 41, 40, C.green, '發', 700));
-    return wrap(txt(30, 41, 42, C.red, '中', 700));
+    if (k === 5) return wrap(txt(30, 38, 40, C.green, '發', 700));
+    return wrap(txt(30, 38, 42, C.red, '中', 700));
   }
 
   // 赤5（34 赤5萬・35 赤5筒・36 赤5索）：普通の5の絵の色を全部赤にする
@@ -562,9 +563,9 @@ const TileArt = (() => {
     const R = t === 34;
     if (t < 9 || R) return [[30, 23, 27, R ? C.red : C.black, MAN[R ? 4 : t], 700], [30, 59, 27, C.red, '萬', 700]];
     const k = t - 27;
-    if (k >= 0 && k < 4) return [[30, 41, 40, C.black, ['東', '南', '西', '北'][k], 700]];
-    if (k === 5) return [[30, 41, 40, C.green, '發', 700]];
-    if (k === 6) return [[30, 41, 42, C.red, '中', 700]];
+    if (k >= 0 && k < 4) return [[30, 38, 40, C.black, ['東', '南', '西', '北'][k], 700]];
+    if (k === 5) return [[30, 38, 40, C.green, '發', 700]];
+    if (k === 6) return [[30, 38, 42, C.red, '中', 700]];
     return null;
   }
   return { svg: t => (cache[t] ??= t >= 34 ? red(t) : art(t)), text, FONT, blank: wrap('') };
