@@ -282,7 +282,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 01:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 19:43</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 <div class="tabs" id="tabs">
   <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
@@ -508,12 +508,13 @@ const TileArt = (() => {
     return s;
   }
 
-  const txt = (x, y, size, col, ch, weight = 400) =>
-    `<text x="${x}" y="${y}" font-size="${size}" font-family="${FONT}" font-weight="${weight}" fill="${col}" text-anchor="middle" dominant-baseline="central">${ch}</text>`;
+  // sw：文字の縁取りの太さ（同じ色で縁取って字を太く見せる）
+  const txt = (x, y, size, col, ch, weight = 400, sw = 0) =>
+    `<text x="${x}" y="${y}" font-size="${size}" font-family="${FONT}" font-weight="${weight}" fill="${col}"${sw ? ` stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"` : ''} text-anchor="middle" dominant-baseline="central">${ch}</text>`;
   const MAN = ['一', '二', '三', '四', '伍', '六', '七', '八', '九'];
 
   function art(t) {
-    if (t < 9) return wrap(txt(30, 23, 27, C.black, MAN[t]) + txt(30, 59, 27, C.red, '萬'));
+    if (t < 9) return wrap(txt(30, 23, 27, C.black, MAN[t], 700, 1.6) + txt(30, 59, 27, C.red, '萬'));
     if (t < 18) {
       const n = t - 9 + 1, P = (x, y, r, c) => pin(x, y, r, c);
       const G = C.pgreen, N = C.navy, R = C.pred;
@@ -3932,7 +3933,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const d2 = TileVision.detect(cv, { maxSide: 1000, roiTop: 0, noStack: false });
     return d2.tiles.length >= d.tiles.length ? { d: d2, cv } : null;
   }
-  // 河（捨て牌）の写真：見つかった牌を、手前の列から順に・各列は左から並べる
+  // 河（捨て牌）の写真：見つかった牌を、上の行から順に・各行は左から右へ並べる
   var captureKind = 'hand';
   function riverIt(d) {
     // 河に立てた牌はない：立てた牌がまとまって写っていたら手前の手牌が入ったものとして除く（少しなら寝かせた牌の見間違いとして残す）
@@ -3945,7 +3946,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const cy = t.y + t.h / 2, r = rows.find(r => Math.abs(r.cy - cy) < hm * 0.55);
       if (r) { r.items.push(t); r.cy = r.items.reduce((a, o) => a + o.y + o.h / 2, 0) / r.items.length; } else rows.push({ cy, items: [t] });
     });
-    rows.sort((a, b) => b.cy - a.cy);
+    rows.sort((a, b) => a.cy - b.cy); // 上の行から
     return { hand: rows.flatMap(r => r.items.sort((a, b) => a.x - b.x)), win: null, melds: [], river: true };
   }
   // 全部寝かせた14枚は、ほぼ必ず上がった手。上がりの形にならないときは、自信の低い牌を2番目以降の候補に読み替えて上がりの形になる組み合わせを探す
