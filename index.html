@@ -289,8 +289,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .tbl .tmat{position:absolute;inset:0;border-radius:calc(var(--B) * .03);
   background:radial-gradient(circle at 50% 50%,#3c78b4 0%,#2b5f97 60%,#204b7a 100%);
   box-shadow:inset 0 0 0 calc(var(--B) * .012) #1a3d63,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
-.tbl .tmat::after{content:'';position:absolute;left:18%;right:18%;top:8%;bottom:32%;border:1px solid rgba(255,255,255,.12);border-radius:6px}
-.tbl .tcenter{position:absolute;left:36%;top:24%;width:28%;height:28%;border-radius:12%;
+.tbl .tmat::after{content:'';position:absolute;left:20%;right:20%;top:1.5%;bottom:67%;border:1px solid rgba(255,255,255,.12);border-radius:6px}
+.tbl .tcenter{position:absolute;left:36%;top:3%;width:28%;height:28%;border-radius:12%;
   background:linear-gradient(160deg,#3a3f46,#1f2328);box-shadow:0 0 0 2px #555b63,0 6px 14px rgba(0,0,0,.5);color:#e8e6df}
 .tbl .tcenter .w{position:absolute;width:24%;height:24%;display:flex;align-items:center;justify-content:center;
   font:700 calc(var(--B) * .05)/1 'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif;border-radius:18%;background:#2b3036;color:#e8e6df}
@@ -305,35 +305,43 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
   transform:translateX(-50%) rotateX(-90deg);transform-origin:50% 100%}
 .tbl .ohand i{display:block;width:var(--ow);height:calc(var(--ow) * 1.4);margin-right:1px;border-radius:3px 3px 2px 2px;
   background:linear-gradient(180deg,#fbfaf4 0 22%,#e7e2d3 22% 27%,#e0aa48 27%,#c98a2b 100%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
-.tbl .triver{position:absolute;left:calc(50% - var(--tw) * 3);top:55%;display:flex;flex-direction:column;gap:0;transform-style:preserve-3d}
+.tbl .triver{position:absolute;left:calc(50% - var(--tw) * 3);top:37%;display:flex;flex-direction:column;gap:0;transform-style:preserve-3d}
 .tbl .triver .rrow{display:flex;gap:1px}
 .tbl .triver .tile,.tbl .tpick .tile{width:var(--tw);height:calc(var(--tw) * 46 / 34);padding:1px;box-shadow:0 2px 0 var(--bamboo),0 3px 4px rgba(0,0,0,.35);border-radius:3px}
 /* 河：寝かせた牌の手前の側面（白い本体＋竹色の背）が見える。次の行の牌がくっついて隠す */
-.tbl .triver .tile{border-radius:3px 3px 2px 2px;box-shadow:0 calc(var(--tw) * .16) 0 #e2dbc8,0 calc(var(--tw) * .34) 0 #c98a2b,0 calc(var(--tw) * .4) 4px rgba(0,0,0,.35)}
+.tbl .triver .tile{border-radius:3px 3px 2px 2px;box-shadow:0 calc(var(--tw) * .25) 0 #e2dbc8,0 calc(var(--tw) * .34) 0 #c98a2b,0 calc(var(--tw) * .4) 4px rgba(0,0,0,.35)}
 .tbl .triver .slot{width:var(--tw);height:calc(var(--tw) * 46 / 34);border:2px dashed rgba(255,255,255,.6);border-radius:3px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;padding:0;font-size:calc(var(--tw) * .5);flex:none}
 .tbl .triver .tile.side{transform:rotate(90deg);margin:0 calc(var(--tw) * .18)}
 .tbl .triver .tile.new{outline:2px solid var(--gold);outline-offset:1px}
 .tbl .tbtn{position:absolute;z-index:3;padding:5px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.35);
   background:rgba(10,20,30,.72);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
-.tbl .triverbtn{left:auto;right:calc(50% + var(--tw) * 3 + 6px);top:55%;font-size:calc(var(--B) * .03)}
+.tbl .triverbtn{left:auto;right:calc(50% + var(--tw) * 3 + 6px);top:37%;font-size:calc(var(--B) * .03)}
 .tbl .tav{position:absolute;z-index:4;width:54px;text-align:center;cursor:pointer;padding:0;background:none;border:0;color:#fff}
 .tbl .tav .face{display:block;width:44px;height:44px;margin:0 auto;border-radius:50%;background:#e9eef3;border:3px solid #9fb3c8;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .tbl .tav .face svg{width:100%;height:100%;display:block}
 .tbl .tav .nm{display:block;margin-top:2px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
 .tbl .tav.oya .face{background:#ffd9d6;border-color:#e63946}
 .tbl .tav.oya .nm::after{content:' 親';color:#ff6b6b}
-.tbl .thand{position:relative;padding:28px 6px 8px;display:flex;align-items:flex-end;justify-content:center}
-.tbl .thandbtn{left:6px;top:2px}
+.tbl .thand{position:relative;padding:8px 4px 8px;display:flex;flex-direction:column;align-items:center}
+.tbl .thandtop{align-self:stretch;display:flex;align-items:flex-end;gap:8px;min-height:64px;margin-bottom:2px}
+.tbl .thandbtn{position:static;width:68px;height:62px;padding:4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;
+  background:linear-gradient(135deg,#d2483c,#a3261f);border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 16px rgba(120,20,14,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.tbl .thandbtn .i{font-size:24px;line-height:1}
+.tbl .tagari{margin-left:auto;display:flex;gap:8px}
+.tbl .tagari button{position:static;padding:10px 16px;font-size:17px;border-radius:12px;border:0;color:#fff;font-weight:800;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.tbl .tagari .ron{background:linear-gradient(135deg,#e0533f,#a3261f)}
+.tbl .tagari .tsumo{background:linear-gradient(135deg,#3b82c4,#1d4f86)}
+
 /* 手牌：上から見ているので、立てた牌の上面（白い本体＋奥の竹色）が見える。下面は見えない */
 .tbl .thand .tile{width:var(--hw);height:calc(var(--hw) * 46 / 34);padding:calc(var(--hw) * .06);border-radius:calc(var(--hw) * .1) calc(var(--hw) * .1) calc(var(--hw) * .14) calc(var(--hw) * .14);
-  box-shadow:0 calc(var(--hw) * -.12) 0 #e6e0cf,0 calc(var(--hw) * -.28) 0 #d4a246,0 4px 8px rgba(0,0,0,.35);margin-top:calc(var(--hw) * .3)}
+  box-shadow:0 calc(var(--hw) * -.2) 0 #e6e0cf,0 calc(var(--hw) * -.28) 0 #d4a246,0 4px 8px rgba(0,0,0,.35);margin-top:calc(var(--hw) * .3)}
 .tbl .thand .gap{width:calc(var(--hw) * .35);flex:none}
 .tbl .thand .slot{width:var(--hw);height:calc(var(--hw) * 46 / 34);border:2px dashed rgba(255,255,255,.55);border-radius:calc(var(--hw) * .14);
   color:#fff;font-size:calc(var(--hw) * .32);font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);padding:0;flex:none}
 .tbl .thand .mg{display:flex;margin-left:calc(var(--hw) * .25)}
 .tbl .thand .mg .tile{width:calc(var(--hw) * .8);height:calc(var(--hw) * .8 * 46 / 34)}
 .tbl .thand .tile.cand{transform:translateY(-6px)}
-.tbl .tmsg{position:absolute;left:112px;right:6px;top:4px;text-align:left;line-height:1.25;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.tbl .tmsg{position:static;flex:1;align-self:flex-end;text-align:left;line-height:1.25;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
 .tbl .tpick{position:absolute;inset:0;z-index:10;background:rgba(5,12,20,.35);display:flex;align-items:flex-start;justify-content:center;padding:44px 8px 8px}
 .tbl .tpick .pan{background:rgba(12,22,34,.95);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:100%}
 .tbl .tpick .btns{display:flex;gap:8px}
@@ -349,28 +357,40 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .tbl .tcenter .w{cursor:pointer}
 .tbl .thand .tile.sel,.tbl .triver .tile.sel,.tbl .tinfo .tile.sel{outline:3px solid #5cc8f0;outline-offset:1px}
 .tbl .thand .tile.sel{transform:translateY(-6px)}
-.tbl .tinfo{position:absolute;left:8px;top:8px;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;
-  background:rgba(8,16,26,.82);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:15px}
-.tbl .tinfo .ba{padding:2px 7px;border-radius:6px;color:#fff;border:0;font:inherit;cursor:pointer}
+.tbl .tinfo{position:absolute;left:8px;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 12px;border-radius:14px;max-width:calc(100% - 110px);
+  background:rgba(8,16,26,.82);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:30px;line-height:1.1}
+.tbl:not(.land) .tinfo{position:relative;left:auto;top:auto;margin:8px 8px 0;max-width:none;width:fit-content}
+.tbl .tinfo .row{display:flex;align-items:center;gap:8px}
+.tbl .tinfo .ba{padding:4px 12px;border-radius:10px;color:#fff;border:0;font:inherit;cursor:pointer}
 .ba27{background:#2b6cb0!important;color:#fff!important}.ba28{background:#dd6b20!important;color:#fff!important}.ba29{background:#e0b020!important;color:#1d1d1d!important}.ba30{background:#2f855a!important;color:#fff!important}
-.tbl .tinfo .hb{font-size:12px;color:#c9d6e3;margin-right:4px}
+.tbl .tinfo .hb{font-size:22px;color:#c9d6e3;margin-right:4px}
 .tbl .tpick .hbrow{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700}
 .tbl .tpick .hbrow button{position:static;width:36px;height:32px;padding:0;font-size:18px}
 .tbl .tcenter .mid{cursor:pointer}
 .tbl .tinfo .kyoku{margin-right:4px}
-.tbl .tinfo .dl{font-size:11px;color:#c9d6e3;margin-left:4px}
-.tbl .tinfo .tile{width:24px;height:32px;padding:1px;box-shadow:0 2px 0 var(--bamboo);border-radius:3px}
-.tbl .tinfo .plus{width:24px;height:32px;border:2px dashed rgba(255,255,255,.6);border-radius:4px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;padding:0;font-size:15px;line-height:1}
+.tbl .tinfo .dl{font-size:20px;color:#c9d6e3}
+.tbl .tinfo .tile{width:44px;height:60px;padding:2px;box-shadow:0 3px 0 var(--bamboo);border-radius:5px}
+.tbl .tinfo .plus{width:44px;height:60px;border:2px dashed rgba(255,255,255,.6);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;padding:0;font-size:28px;line-height:1}
 
 /* 卓の上の物は、卓の面より少し浮かせる（タップが卓の面に取られないように） */
 .tbl .tcenter,.tbl .triver,.tbl .triverbtn{transform:translateZ(1px)}
+
+/* 卓の中のリセット */
+.tbl .treset{right:8px;top:8px;left:auto}
+/* 牌を押さえている間の案内（上：切る／下：消去／右：鳴く） */
+.thint{position:fixed;left:0;top:0;width:0;height:0;z-index:200;pointer-events:none}
+.thint span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 8px;border-radius:8px;background:rgba(8,16,26,.9);color:#fff;font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.35)}
+.thint .u{color:#ffe29a}.thint .d{color:#ffb3ad}.thint .r{color:#9fe3c4}
+/* 鳴きの作りかけ（3枚そろうとポン・チーになる） */
+.tbl .thand .mg .tile.pend{outline:2px dashed #9fe3c4;outline-offset:1px;opacity:.85}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 21:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/04 23:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
+  <div class="tinfo" id="tinfo"></div>
   <div class="tscene" id="tscene">
     <div class="tboard" id="tboard">
       <div class="tmat"></div>
@@ -379,8 +399,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
       <button class="tbtn triverbtn" id="tRiverBtn" type="button">📷 河撮影</button>
     </div>
   </div>
-  <div class="tinfo" id="tinfo"></div>
-  <div class="thand" id="thand"><button class="tbtn thandbtn" id="tHandBtn" type="button">📷 手牌撮影</button><div class="tmsg" id="tmsg"></div><div id="throw" style="display:flex;align-items:flex-end"></div></div>
+  <button class="tbtn treset" id="tReset" type="button">リセット</button>
+  <div class="thand" id="thand"><div class="thandtop"><button class="tbtn thandbtn" id="tHandBtn" type="button"><span class="i">📷</span>手牌撮影</button><div class="tmsg" id="tmsg"></div><div class="tagari" id="tAgari"></div></div><div id="throw" style="display:flex;align-items:flex-end"></div></div>
   <div class="tpick" id="tpick" hidden></div>
 </section>
 <div class="tabs" id="tabs">
@@ -4028,7 +4048,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     });
   }
 
-  function render() { renderSettings(); renderPalette(); renderHand(); renderResult(); afterResult(); renderTable(); }
+  function render() { normTable(); renderSettings(); renderPalette(); renderHand(); renderResult(); afterResult(); renderTable(); }
 
   // ===== 卓（3Dに見える雀卓） =====
   // 席：0=自分（手前）、1=下家（右）、2=対面（奥）、3=上家（左）。親の席から自風と局が決まる（自分の風 S.jikaze と連動）
@@ -4038,10 +4058,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function tableLayout() {
     const tb = $('tbl'); if (!tb) return;
     const W = tb.clientWidth, land = innerWidth > innerHeight;
-    const H = land ? Math.max(300, Math.min(innerHeight - 8, W * 0.62)) : Math.min(W * 1.25, innerHeight - 20);
-    const handW = Math.min(W - 12, land ? W * 0.8 : W);
-    const hw = Math.min(64, handW / 15.6);
-    const sceneH = H - hw * 46 / 34 - hw * 0.3 - 40; // 手牌の上面の分も引く
+    tb.classList.toggle('land', land);
+    const H = land ? Math.max(300, Math.min(innerHeight - 8, W * 0.62)) : Math.min(W * 1.2, innerHeight - 20);
+    // 手牌：14枚分＋ツモの間＋鳴きが横一列に収まる一番大きい大きさ
+    const nm = S.melds.reduce((a, m) => a + meldTiles(m).length, 0) + (S.pend || []).length;
+    const handW = Math.min(W - 8, land ? W * 0.94 : W - 8);
+    const hw = Math.min(land ? 70 : 60, handW / (handNeed() + 1 + 0.35 + (nm ? 0.25 + nm * 0.8 : 0) + 0.1));
+    const infoH = land ? 0 : $('tinfo').offsetHeight + 8;
+    $('tReset').style.top = (land ? 8 : infoH + 6) + 'px'; // 縦向きでは左上の表示の下（卓の右上）
+    const sceneH = H - infoH - hw * 46 / 34 - hw * 0.3 - 64 - 24; // 手牌の上面・撮影ボタンの段の分も引く
     const maxB = land ? W * 0.66 : W * 1.0;
     let Bw = Math.min(maxB, sceneH * 1.3);
     const setB = () => { tb.style.setProperty('--B', Bw + 'px'); tb.style.setProperty('--P', (Bw * 1.7) + 'px'); tb.style.setProperty('--TY', (sceneH - Bw - Bw * 0.01) + 'px'); };
@@ -4053,32 +4078,58 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (vis > 0 && Math.abs(vis - want) > 2) { Bw = Math.min(maxB, Bw * want / vis); setB(); }
     }
     tb.style.setProperty('--tw', (Bw * 0.07) + 'px'); tb.style.setProperty('--hw', hw + 'px');
+    // 横向き：左上の表示と卓が重ならないよう、卓を右へ寄せる
+    let sh = 0;
+    if (land) { const ir = $('tinfo').getBoundingClientRect(), R = tb.getBoundingClientRect(); $('tscene').style.transform = ''; const br = $('tboard').getBoundingClientRect();
+      sh = Math.max(0, Math.min(ir.right - R.left + 8 - (br.left - R.left) + 0, (W - br.width) / 2 - 4)); }
+    $('tscene').style.transform = sh ? `translateX(${sh}px)` : '';
   }
   const handN = () => S.hand.length + (S.win !== null ? 1 : 0), handNeed = () => 13 - 3 * S.melds.length;
-  // 上へ・下へのスワイプとタップを見分ける
-  function swipeable(el, onTap, onUp, onDown) {
-    let y0 = null, x0 = 0;
+  // タップ・上下右へのスワイプ・押さえている間の案内（o: {tap, up, down, right}）
+  function swipeable(el, o) {
+    let y0 = null, x0 = 0, hold = null, hint = null;
     const base = el.classList.contains('side') ? 'rotate(90deg) ' : '';
     el.style.touchAction = 'none';
-    el.addEventListener('pointerdown', e => { y0 = e.clientY; x0 = e.clientX; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
-    el.addEventListener('pointermove', e => { if (y0 === null) return; const dy = e.clientY - y0; if (Math.abs(dy) > 6) el.style.transform = base + `translateY(${Math.max(-40, Math.min(40, dy))}px)`; });
-    const end = e => { if (y0 === null) return; const dy = e.clientY - y0, dx = e.clientX - x0; y0 = null; el.style.transform = '';
-      if (dy < -30 && onUp) onUp(); else if (dy > 30 && onDown) onDown(); else if (Math.abs(dy) < 12 && Math.abs(dx) < 12) onTap(); };
+    const hideHint = () => { clearTimeout(hold); hold = null; if (hint) { hint.remove(); hint = null; } };
+    const showHint = () => { // 牌の上・下・右に、その方向へ動かすと何をするかを出す
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, g = Math.max(r.height, 30) * 0.5 + 16;
+      hint = document.createElement('div'); hint.className = 'thint';
+      hint.innerHTML = (o.up ? `<span class="u" style="left:${cx}px;top:${cy - g}px">↑ 切る</span>` : '')
+        + (o.down ? `<span class="d" style="left:${cx}px;top:${cy + g}px">↓ 消去</span>` : '')
+        + (o.right ? `<span class="r" style="left:${cx + r.width / 2 + 34}px;top:${cy}px">→ 鳴く</span>` : '');
+      document.body.appendChild(hint);
+    };
+    el.addEventListener('pointerdown', e => { y0 = e.clientY; x0 = e.clientX; try { el.setPointerCapture(e.pointerId); } catch (_) {} hideHint(); hold = setTimeout(showHint, 280); });
+    el.addEventListener('pointermove', e => { if (y0 === null) return; const dy = e.clientY - y0, dx = e.clientX - x0;
+      if (Math.abs(dy) > 6 || Math.abs(dx) > 6) { if (!hint && hold) { clearTimeout(hold); hold = null; showHint(); }
+        el.style.transform = base + (Math.abs(dx) > Math.abs(dy) && o.right ? `translateX(${Math.max(0, Math.min(40, dx))}px)` : `translateY(${Math.max(-40, Math.min(40, dy))}px)`); } });
+    const end = e => { if (y0 === null) return; const dy = e.clientY - y0, dx = e.clientX - x0; y0 = null; el.style.transform = ''; hideHint();
+      if (o.right && dx > 30 && Math.abs(dx) > Math.abs(dy)) o.right();
+      else if (dy < -30 && o.up) o.up(); else if (dy > 30 && o.down) o.down();
+      else if (Math.abs(dy) < 12 && Math.abs(dx) < 12) o.tap(); };
     el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', () => { y0 = null; el.style.transform = ''; });
+    el.addEventListener('pointercancel', () => { y0 = null; el.style.transform = ''; hideHint(); });
     el.addEventListener('click', e => e.stopPropagation());
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  // ツモの枠に牌があるのに手牌が13枚（鳴き分を引いた数）に足りないときは、ツモ牌を手牌に入れる
+  function normTable() {
+    if (S.win !== null && S.hand.length < needHand()) { S.hand.push(S.win); S.win = null; S.hand.sort(bySort); if (S.mode === 'win') S.mode = 'hand'; }
   }
   const BA_CLS = v => 'ba' + v;
   function renderTable() {
     const tb = $('tbl'); if (!tb) return;
+    tableLayout();
     const d = dealerSeat();
     S.kyoku = d + 1; // 局は親の位置から（自分が起家として、自分＝1局・下家＝2局・対面＝3局・上家＝4局）
     const isSel = (k, i) => tSel && tSel.k === k && tSel.i === i ? ' sel' : '';
     const del = (k, i) => () => { closeMenu(); delTile(k, i); render(); };
     // 左上：場・局・本場・ドラ表示牌
-    $('tinfo').innerHTML = `<button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button><span class="kyoku">${S.kyoku}局</span><span class="hb">${S.honba}本場</span><span class="dl">ドラ</span>`;
-    S.doraInd.forEach((t, i) => { const el = tileEl(t, isSel('dora', i).trim()); swipeable(el, () => tileMenu('dora', i), null, del('dora', i)); $('tinfo').appendChild(el); });
-    { const b = document.createElement('button'); b.type = 'button'; b.className = 'plus'; b.textContent = '＋'; b.onclick = e => { e.stopPropagation(); addMenu('dora'); }; $('tinfo').appendChild(b); }
+    $('tinfo').innerHTML = `<div class="row"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button><span class="kyoku">${S.kyoku}局</span><span class="hb">${S.honba}本場</span></div><div class="row drow"><span class="dl">ドラ</span></div>`;
+    const drow = $('tinfo').querySelector('.drow');
+    S.doraInd.forEach((t, i) => { const el = tileEl(t, isSel('dora', i).trim()); swipeable(el, { tap: () => tileMenu('dora', i), down: del('dora', i) }); drow.appendChild(el); });
+    { const b = document.createElement('button'); b.type = 'button'; b.className = 'plus'; b.textContent = '＋'; b.onclick = e => { e.stopPropagation(); addMenu('dora'); }; drow.appendChild(b); }
     $('tBa').onclick = e => { e.stopPropagation(); baMenu('info'); };
     // 中央：各席の自風（その席の向きに）。タップした席が東（親）になる。真ん中の「東1局」で場を選ぶ
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
@@ -4092,7 +4143,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       const k = x.r != null ? 'p' + x.r : 'm' + Math.floor(mi++ / 6);
       if (k !== key) { key = k; row = document.createElement('div'); row.className = 'rrow'; rv.appendChild(row); cnt = 0; }
       const el = tileEl(x.t, (x.side ? 'side' : '') + (i === tblNew ? ' new' : '') + isSel('river', i));
-      swipeable(el, () => tileMenu('river', i), null, del('river', i)); row.appendChild(el); cnt++;
+      swipeable(el, { tap: () => tileMenu('river', i), down: del('river', i) }); row.appendChild(el); cnt++;
     });
     if (!row || (key && key[0] === 'm' && cnt >= 6)) { row = document.createElement('div'); row.className = 'rrow'; rv.appendChild(row); }
     { const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = '＋'; b.onclick = e => { e.stopPropagation(); addMenu('river'); }; row.appendChild(b); }
@@ -4101,14 +4152,23 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const hr = $('throw'); hr.innerHTML = '';
     const plus = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = '＋'; b.onclick = e => { e.stopPropagation(); addMenu('hand'); }; return b; };
     S.hand.forEach((t, i) => { const el = tileEl(t, isSel('hand', i).trim());
-      swipeable(el, () => tileMenu('hand', i), () => { closeMenu(); cut('hand', i); render(); }, del('hand', i)); hr.appendChild(el); });
+      swipeable(el, { tap: () => tileMenu('hand', i), up: () => { closeMenu(); cut('hand', i); render(); }, down: del('hand', i), right: naku('hand', i) }); hr.appendChild(el); });
     for (let k = S.hand.length; k < need; k++) hr.appendChild(plus());
     const g = document.createElement('span'); g.className = 'gap'; hr.appendChild(g);
     if (S.win !== null) { const el = tileEl(S.win, isSel('win', 0).trim());
-      swipeable(el, () => tileMenu('win', 0), () => { closeMenu(); cut('win', 0); render(); }, del('win', 0)); hr.appendChild(el); }
+      swipeable(el, { tap: () => tileMenu('win', 0), up: () => { closeMenu(); cut('win', 0); render(); }, down: del('win', 0), right: naku('win', 0) }); hr.appendChild(el); }
     else hr.appendChild(plus());
-    if (S.melds.length) { const mg = document.createElement('span'); mg.className = 'mg'; S.melds.forEach(m => meldTiles(m).forEach(t => mg.appendChild(tileEl(t)))); hr.appendChild(mg); }
-    $('tmsg').textContent = n < need + 1 ? `「＋」で牌を入れます（${n}/${need + 1}枚）` : 'タップで直す・上へスワイプで切る・下へで消去';
+    if (S.melds.length || (S.pend || []).length) { // 鳴き（確定した面子と、作りかけの牌）。作りかけはタップで手牌に戻す
+      const mg = document.createElement('span'); mg.className = 'mg';
+      S.melds.forEach(m => meldTiles(m).forEach(t => mg.appendChild(tileEl(t))));
+      (S.pend || []).forEach((t, i) => { const el = tileEl(t, 'pend'); el.onclick = e => { e.stopPropagation(); S.pend.splice(i, 1); S.hand.push(t); S.hand.sort(bySort); render(); }; mg.appendChild(el); });
+      hr.appendChild(mg); }
+    // 上がりの形なら「ロン」「ツモ」
+    let agari = false;
+    if (S.win !== null && S.hand.length === need) { try { agari = MJA.shanten(bh(S.hand.concat([S.win])), S.melds.length) === -1; } catch (e) {} }
+    $('tAgari').innerHTML = agari ? '<button type="button" class="ron" data-t="0">ロン</button><button type="button" class="tsumo" data-t="1">ツモ</button>' : '';
+    $('tAgari').querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); agariGo(b.dataset.t === '1'); });
+    $('tmsg').textContent = n < need + 1 ? `「＋」で牌を入れます（${n}/${need + 1}枚）` : '長押しで操作の案内・タップで直す';
   }
   // ---- 卓の上に出す一覧（牌の修正・追加、場の選択）。一覧の外をタップすると閉じる ----
   function closeMenu() { const was = tSel; tSel = null; const pk = $('tpick'); if (pk && !pk.hidden) { pk.hidden = true; renderTable(); } else if (was) renderTable(); }
@@ -4122,6 +4182,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const gr = document.createElement('div'); gr.className = 'grid';
     [...Array(34).keys()].concat(S.akaRule ? AKA : []).forEach(t => { const el = tileEl(t, usedCount(t) >= 4 ? 'dis' : ''); el.onclick = e => { e.stopPropagation(); onPick(t); }; gr.appendChild(el); });
     pan.insertBefore(gr, pan.querySelector('.btns'));
+  }
+  const naku = (k, i) => () => { closeMenu(); const t = k === 'win' ? S.win : S.hand.splice(i, 1)[0]; if (k === 'win') S.win = null; toPend(t); }; // 右へ：鳴き（3枚そろうとポン・チー）
+  function agariGo(tsumo) { // ロン・ツモ：条件の確認へ
+    S.tsumo = tsumo; S.tab = 'score'; store.set('mj_tab', S.tab); render();
+    openSheet(true);
   }
   function cut(k, i) { // 打牌：手牌（またはツモ牌）を河へ。ツモ牌は手牌に入り、ツモの枠は空く
     let t;
@@ -4170,6 +4235,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   $('tpick').addEventListener('click', e => { if (e.target === $('tpick')) closeMenu(); }); // 一覧の外（卓の上）をタップ
   document.addEventListener('click', e => { if (!$('tpick').hidden && !$('tpick').contains(e.target)) closeMenu(); });
+  $('tReset').onclick = e => { e.stopPropagation(); closeMenu(); $('reset').click(); };
   $('tHandBtn').onclick = () => { closeMenu(); $('btnPhoto').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('btnPhoto').click(); };
   $('tRiverBtn').onclick = () => { closeMenu(); $('btnRiver').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('btnRiver').click(); };
   addEventListener('resize', () => { tableLayout(); });
