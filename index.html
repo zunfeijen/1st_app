@@ -826,10 +826,20 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
 .tbl .tshot{top:var(--shotTop,calc(50% - 40px))}
 
 .tbl .tinfo .dl{display:flex;align-items:center;line-height:1}
+
+/* 他家リーチ */
+.tbl .tinfo .orb{flex:none;margin-left:6px;padding:3px 7px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#c9d6e3;font-size:11px;font-weight:800;line-height:1.15}
+.tbl .tinfo .orb.on{background:#e0533f;border-color:#e0533f;color:#fff}
+
+/* パネル：1段目に向聴とタグ、2段目に上がり率と打点 */
+.tbl .tadv .tap .sh{grid-column:2;grid-row:1}
+.tbl .tadv .tap .r1{grid-column:3 / 4;grid-row:1;min-width:0;overflow:hidden}
+.tbl .tadv .tap .r2 small{grid-column:2 / 4;grid-row:2;font-size:11px}
+.tbl .tadv .tap .r3{grid-column:2 / 4;grid-row:2}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/06 22:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/06 22:49</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -961,7 +971,7 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
   <div class="sheetbg" id="sheetBg"></div>
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/06 22:35</b></div>
+    <div class="card buildrow"><span>更新日時</span><b>2026/12/06 22:49</b></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
@@ -1672,6 +1682,93 @@ const MJA = (() => {
 
   const isFuriten = (waitTiles, river) => waitTiles.some(t => river.includes(t));
   return { shanten, waits, suggest, doraOf, countDora, visibleCounts, isFuriten };
+})();
+
+
+// ===== 打牌の先読み（モンテカルロ）=====
+// 打牌の候補ごとに、残りの山から同じ乱数で何百回もツモを試し、
+// テンパイ率・上がり率・平均打点・好形率・放銃の見込みを数える。
+// 他家の捨て牌は山に残っている牌から無作為に引いたものとして、ロンも数える。
+const MJS = (() => {
+  const isHonor = t => t >= 27;
+  // 乱数（同じ種なら同じ並び。候補どうしを同じ条件で比べるため）
+  function rng(seed) {
+    let s = seed >>> 0 || 1;
+    return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  }
+  // 牌の残しやすさ（低いほど切りやすい）：同じ牌・となり・ひとつ飛び・ドラ・役牌
+  function keepScore(t, c, doras, yakuhai) {
+    let v = c[t] * 3 + (doras.includes(t) ? 2.5 : 0);
+    if (isHonor(t)) return v + (yakuhai.includes(t) ? 0.6 : 0);
+    const n = t % 9;
+    if (n > 0) v += c[t - 1] * 2; if (n < 8) v += c[t + 1] * 2;
+    if (n > 1) v += c[t - 2]; if (n < 7) v += c[t + 2];
+    if (n === 0 || n === 8) v -= 0.6; else if (n >= 2 && n <= 6) v += 0.6;
+    return v;
+  }
+  // 放銃の見込み（他家の捨て牌が分からないので、牌の種類と見えている枚数から）
+  function danger(t, vis, yakuhai) {
+    if (isHonor(t)) { const v = vis[t]; return v >= 3 ? 0.01 : v === 2 ? 0.05 : v === 1 ? 0.12 : yakuhai.includes(t) ? 0.22 : 0.17; }
+    const n = t % 9, base = n === 0 || n === 8 ? 0.32 : n === 1 || n === 7 ? 0.45 : 0.6;
+    // 壁：となりの牌が4枚見えていると、その側の両面待ちはない
+    let wall = 0;
+    if (n >= 1 && vis[t - 1] >= 4) wall++; if (n <= 7 && vis[t + 1] >= 4) wall++;
+    return base * (wall ? 0.7 : 1) * (vis[t] >= 3 ? 0.6 : 1);
+  }
+  // 1人分のツモ・打牌を何巡か進める
+  function playout(o, hand13, myRiver, R) {
+    const { melds, st, MJ, MJA, doraInd, extraDora, menzen, turns, hazard, yakuhai, doras } = o;
+    const pool = o.pool.slice(); let poolN = pool.reduce((a, b) => a + b, 0);
+    const draw = () => { if (poolN <= 0) return -1; let k = Math.floor(R() * poolN); for (let t = 0; t < 34; t++) { if (k < pool[t]) { pool[t]--; poolN--; return t; } k -= pool[t]; } return -1; };
+    let hand = hand13.slice(), riichi = !!o.riichi, waitsSet = null, river = myRiver.slice();
+    const res = { tenpaiAt: -1, win: 0, pts: 0, good: false, ron: false };
+    const score = (t, tsumo) => {
+      const d = (MJA.countDora(hand.concat([t]), melds, doraInd) || 0) + extraDora;
+      const r = MJ.calc({ ...st, hand, win: t, melds, tsumo, riichi, dora: d + (riichi && R() < 0.35 ? 1 : 0) }); // リーチは裏ドラの見込み
+      return r && !r.error ? r.pts.basicTotal : 0;
+    };
+    const waitsOf = h => { const w = []; for (let t = 0; t < 34; t++) if (MJA.shanten(h.concat([t]), melds.length) === -1) w.push(t); return w; };
+    const markTenpai = (turn) => { waitsSet = waitsOf(hand); if (res.tenpaiAt < 0) { res.tenpaiAt = turn; const left = waitsSet.reduce((a, t) => a + pool[t], 0); res.good = waitsSet.length >= 2 && left >= 5; } };
+    if (MJA.shanten(hand, melds.length) === 0) markTenpai(0);
+    for (let turn = 1; turn <= turns; turn++) {
+      if (R() < hazard(turn)) break; // 他家が先に上がる・流局
+      const t = draw(); if (t < 0) break;
+      if (waitsSet && waitsSet.includes(t)) { const p = score(t, true); if (p) { res.win = 1; res.pts = p; return res; } }
+      if (riichi) { river.push(t); }
+      else {
+        const h14 = hand.concat([t]), c = new Array(34).fill(0); h14.forEach(x => c[x]++);
+        let best = null, bs = 99, bk = 1e9;
+        for (const d of new Set(h14)) {
+          const r = h14.slice(); r.splice(r.indexOf(d), 1);
+          const s = MJA.shanten(r, melds.length);
+          if (s > bs) continue;
+          let k = keepScore(d, c, doras, yakuhai);
+          if (s === 0) { let left = 0; for (let w = 0; w < 34; w++) if (pool[w] && MJA.shanten(r.concat([w]), melds.length) === -1) left += pool[w]; k = -left * 10 + k; } // テンパイなら待ちの多い形
+          if (s < bs || k < bk) { bs = s; bk = k; best = { d, r }; }
+        }
+        hand = best.r; river.push(best.d);
+        if (bs === 0) { markTenpai(turn); if (menzen) riichi = true; } else waitsSet = null;
+      }
+      // 他家の3枚の捨て牌でロン（自分の河に待ちがあるとフリテン）
+      if (waitsSet && !waitsSet.some(w => river.includes(w))) {
+        for (let k = 0; k < 3; k++) { const x = draw(); if (x < 0) break; if (waitsSet.includes(x)) { const p = score(x, false); if (p) { res.win = 1; res.pts = p; res.ron = true; return res; } } }
+      } else for (let k = 0; k < 3; k++) draw();
+    }
+    return res;
+  }
+  // 候補ごとの集計。opts.cands：[{discard, hand13}]
+  function evaluate(opts, cand, n, seed0) {
+    const st = { tenpai: 0, fast: 0, win: 0, pts: 0, good: 0, n: 0 };
+    for (let i = 0; i < n; i++) {
+      const R = rng(seed0 + i * 7919);
+      const r = playout(opts, cand.hand13, opts.river.concat([cand.discard]), R);
+      st.n++;
+      if (r.tenpaiAt >= 0) { st.tenpai++; if (r.tenpaiAt <= opts.fastTurns) st.fast++; if (r.good) st.good++; }
+      if (r.win) { st.win++; st.pts += r.pts; }
+    }
+    return st;
+  }
+  return { evaluate, danger };
 })();
 
 
@@ -4713,13 +4810,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const isSel = (k, i) => tSel && tSel.k === k && tSel.i === i ? ' sel' : '';
     const del = (k, i) => () => { closeMenu(); delTile(k, i); render(); };
     // 左上：場・本場・ドラ表示牌（「東場」「0本場」をタップで場と本場を選ぶ）
-    $('tinfo').innerHTML = `<div class="row"><span class="baw" id="tBaW"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button></span><button type="button" class="hb" id="tHbBtn"><span>${S.honba}本場</span>${STICK100}</button></div><div class="row drow"><span class="dl">ドラ</span><div class="dts"></div></div>`;
+    $('tinfo').innerHTML = `<div class="row"><span class="baw" id="tBaW"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button></span><button type="button" class="hb" id="tHbBtn"><span>${S.honba}本場</span>${STICK100}</button><button type="button" class="orb${S.otherRiichi ? ' on' : ''}" id="tOrb">他家<br>リーチ</button></div><div class="row drow"><span class="dl">ドラ</span><div class="dts"></div></div>`;
     const drow = $('tinfo').querySelector('.dts');
     S.doraInd.forEach((t, i) => { const el = tileEl(MJA.doraOf(B(t)), isSel('dora', i).trim()); const dd = del('dora', i);
       swipeable(el, { tap: () => tileMenu('dora', i), up: dd, down: dd, left: dd, right: dd, lab: { u: '消去', d: '消去', l: '消去', r: '消去' } }); drow.appendChild(el); });
     { const b = document.createElement('button'); b.type = 'button'; b.className = 'plus'; b.textContent = '＋'; b.onclick = e => { e.stopPropagation(); addMenu('dora'); }; drow.appendChild(b); }
     $('tBaW').onclick = e => { e.stopPropagation(); closeMenu(); S.bakaze = S.bakaze === 27 ? 28 : 27; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); render(); }; // ◀東場▶：東南の切り替え
     $('tHbBtn').onclick = e => { e.stopPropagation(); baMenu('info'); }; // 本場：タップで－＋
+    $('tOrb').onclick = e => { e.stopPropagation(); closeMenu(); S.otherRiichi = !S.otherRiichi; render(); }; // 他家リーチ：守備のプランと放銃の見込み
     // 中央：各席の自風（その席の向きに）。タップした席が東（親）になる。真ん中の「東場」で場を選ぶ
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
       + `<div class="mid" id="tMid"><b class="bc${S.bakaze}">${'東南西北'[S.bakaze - 27]}場</b><small>${S.honba}本場${S.kyotaku ? `・供託${S.kyotaku}` : ''}</small></div>`;
@@ -4831,9 +4929,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const w = hw * 0.82; return (c.furi ? '<em class="furi">フリテン</em>' : '') + `<span class="wrow">${c.ws.map(t => `<i class="wi" style="width:${w}px;height:${w * 46 / 34}px;--wf:${w}px">${TileArt.svg(t)}</i>`).join('')}</span>`; };
   // ---- 何切る（14枚）・ツモ候補（13枚でツモの枠が空） ----
   let advKey = '', advVal = null, advSel = -1;
-  const PLANS = ['指定なし', '速さ重視', '上がり重視', '点数重視']; // プレイヤーが選べるのはこの3つ（＋指定なし）
-  let plan = store.get('mj_plan', '指定なし'); if (!PLANS.includes(plan)) plan = '指定なし';
-  const TAGC = { '速さ重視': '#2b6cb0', '点数重視': '#c0262d', '上がり重視': '#2f855a', '手なり': '#4a5568', '鳴き推奨': '#6b46c1', '染め（混一色）': '#dd6b20', '清一色': '#b45309', 'タンヤオ': '#38a169',
+  const PLANS = ['おすすめ', '速攻', '好形', '高打点']; // プレイヤーが選べるのはこの3つ（＋指定なし）
+  let plan = store.get('mj_plan', 'おすすめ'); if (!PLANS.includes(plan)) plan = 'おすすめ';
+  const TAGC = { '守備': '#4a5568', '速攻': '#2b6cb0', '高打点': '#c0262d', '好形': '#2f855a', '手なり': '#4a5568', '鳴き推奨': '#6b46c1', '染め（混一色）': '#dd6b20', '清一色': '#b45309', 'タンヤオ': '#38a169',
     '七対子': '#d53f8c', '三色': '#0987a0', '一気通貫': '#805ad5', '役牌': '#b7791f', '対々和': '#4a5568', 'リーチ': '#f0a020', '上がり': '#c0262d', 'テンパイ': '#2b6cb0', '向聴が進む': '#4a5568' };
   const tagEm = t => `<em style="background:${TAGC[t] || '#2b6cb0'}${t === 'リーチ' || t === '役牌' ? ';color:#1d1d1d' : ''}">${t}</em>`;
   const YAOCHU = b => b >= 27 || b % 9 === 0 || b % 9 === 8;
@@ -4841,9 +4939,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const all = rest.concat(S.melds.flatMap(m => meldTiles(m).map(B)));
     const c = Array(34).fill(0); all.forEach(b => c[b]++);
     const tags = [];
-    if (it === top.fast) tags.push('速さ重視');
-    if (it === top.score && it.avgPts > 0) tags.push('点数重視');
-    if (it === top.agari) tags.push('上がり重視');
+    if (it === top.fast) tags.push('速攻');
+    if (it === top.score && it.avgPts > 0) tags.push('高打点');
+    if (it === top.agari) tags.push('好形');
     const suit = [0, 1, 2].map(k => c.slice(k * 9, k * 9 + 9).reduce((a, b) => a + b, 0)), hon = c.slice(27).reduce((a, b) => a + b, 0), ms = Math.max(...suit);
     if (ms + hon >= all.length - 1 && ms >= 7) tags.push(hon ? '染め（混一色）' : '清一色');
     if (all.filter(YAOCHU).length <= 1) tags.push('タンヤオ');
@@ -4854,7 +4952,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (S.melds.every(m => m.type !== 'chi') && c.filter(x => x >= 2).length >= 4 && c.filter(x => x >= 3).length + S.melds.length >= 2) tags.push('対々和');
     // 鳴き推奨：役牌の対子・喰いタン・染め・対々和で、まだテンパイでないとき
     // 速さ重視のときは役牌があるときだけ（喰いタンは推奨しない）
-    if (it.shanten >= 1 && (plan === '速さ重視' ? tags.includes('役牌') : (tags.includes('役牌') || (S.kuitan && tags.includes('タンヤオ')) || tags.some(t => t.includes('染め') || t === '清一色') || tags.includes('対々和')))) tags.push('鳴き推奨');
+    if (it.shanten >= 1 && (plan === '速攻' ? tags.includes('役牌') : (tags.includes('役牌') || (S.kuitan && tags.includes('タンヤオ')) || tags.some(t => t.includes('染め') || t === '清一色') || tags.includes('対々和')))) tags.push('鳴き推奨');
     if (!tags.length) tags.push('手なり');
     const pi = tags.indexOf(plan); if (pi > 0) { tags.splice(pi, 1); tags.unshift(plan); } // 選んだプランの印を先頭に
     return [...new Set(tags)];
@@ -4862,7 +4960,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function computeAdvice() {
     const need = handNeed(), n = handN();
     if (S.groups.some(g => !grpMeld(g)) || S.hand.length < need) return null;
-    const key = JSON.stringify([S.hand, S.win, S.melds, riverTiles(), S.doraInd, S.bakaze, S.jikaze, S.riichi, plan]);
+    const key = JSON.stringify([S.hand, S.win, S.melds, riverTiles(), S.doraInd, S.bakaze, S.jikaze, S.riichi, plan, !!S.otherRiichi, S.honba, S.dora]);
     if (key === advKey) return advVal;
     advKey = key; advVal = null; advSel = -1;
     try {
@@ -4883,27 +4981,46 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         // 打点の見込み：テンパイなら平均点、まだなら残した形から狙える役（染め・一通・三色など）とドラ
         const YW = { '清一色': 6, '染め（混一色）': 3, '一気通貫': 2, '三色': 2, '対々和': 2, '七対子': 2, 'タンヤオ': 1, '役牌': 1 };
         const dset = S.doraInd.map(t => { const b = B(t); return b < 27 ? Math.floor(b / 9) * 9 + (b % 9 + 1) % 9 : b < 31 ? 27 + (b - 27 + 1) % 4 : 31 + (b - 31 + 1) % 3; });
-        const yk = new Map(list.map(x => { const r0 = bh(h14); r0.splice(r0.indexOf(x.discard), 1); const keep = plan; plan = '指定なし';
+        const yk = new Map(list.map(x => { const r0 = bh(h14); r0.splice(r0.indexOf(x.discard), 1); const keep = plan; plan = 'おすすめ';
           const all = r0.concat(S.melds.flatMap(m => meldTiles(m).map(B))), n = all.length, c = Array(34).fill(0); all.forEach(b => c[b]++);
           const ms = Math.max(...[0, 1, 2].map(k => c.slice(k * 9, k * 9 + 9).reduce((a, b) => a + b, 0))), hon = c.slice(27).reduce((a, b) => a + b, 0);
           const flush = Math.max(0, ms + hon - (n - 5)) * 0.6, tan = Math.max(0, all.filter(b => !YAOCHU(b)).length - (n - 4)) * 0.5; // 染め・タンヤオへの近さ
           const yh = [...new Set([31, 32, 33, S.bakaze, S.jikaze])].filter(b => c[b] >= 2).length;
           const w = planTags(r0, x, top).reduce((a, g) => a + (YW[g] || 0), 0) * 0.5 + flush + tan + yh + r0.filter(b => dset.includes(b)).length; plan = keep; return [x, w]; }));
         const anyPts = list.some(x => x.avgPts > 0);
-        const met = (pl, x) => pl === '速さ重視' ? x.ukeire : pl === '点数重視' ? (anyPts ? (x.avgPts || 0) + 1 : x.ukeire * 0.15 + 10 * yk.get(x) + 1)
-          : pl === '上がり重視' ? good(x) + 1 : (anyPts ? x.value : x.ukeire * (1 + 0.08 * yk.get(x))) + 1;
+        const met = (pl, x) => pl === '速攻' ? x.ukeire : pl === '高打点' ? (anyPts ? (x.avgPts || 0) + 1 : x.ukeire * 0.15 + 10 * yk.get(x) + 1)
+          : pl === '好形' ? good(x) + 1 : (anyPts ? x.value : x.ukeire * (1 + 0.08 * yk.get(x))) + 1;
         const bestOf = pl => { const maxM = Math.max(1, ...list.map(x => met(pl, x)));
-          const sc = x => (x.shanten === minS ? 1 : pl === '速さ重視' || pl === '点数重視' ? 0.3 : 0.1) * (0.15 + 0.85 * met(pl, x) / maxM);
+          const sc = x => (x.shanten === minS ? 1 : pl === '速攻' || pl === '高打点' ? 0.3 : 0.1) * (0.15 + 0.85 * met(pl, x) / maxM);
           return list.reduce((a, b) => sc(b) > sc(a) + 1e-9 ? b : a); };
         const picks = []; // [{x, plans}]：同じ打牌になるプランはまとめる
         PLANS.forEach(pl => { const x = bestOf(pl), p = picks.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else picks.push({ x, plans: [pl] }); });
-        const tagOf = p => { const keep = plan; plan = p.plans.includes('速さ重視') ? '速さ重視' : '指定なし'; // 速さ重視は、役牌があるときだけ鳴き推奨
+        const tagOf = p => { const keep = plan; plan = p.plans.includes('速攻') ? '速攻' : 'おすすめ'; // 速さ重視は、役牌があるときだけ鳴き推奨
           const r0 = bh(h14); r0.splice(r0.indexOf(p.x.discard), 1); const t = planTags(r0, p.x, top).filter(g => !PLANS.includes(g)); plan = keep; return t; };
         const mz = S.groups.every(g => g.ankan), already = S.river.some(r => r.side);
-        advVal = { kind: 'cut', items: picks.map(({ x, plans }) => ({ tile: x.discard, plans, tags: tagOf({ x, plans }), sh: x.shanten,
-          riichi: mz && x.shanten === 0 && !already,
-          acc: x.shanten === 0 ? (x.waits || []).map(w => w.tile) : x.accept.map(a => a.tile),
-          info: x.shanten === 0 ? `待ち${(x.waits || []).reduce((a, b) => a + b.left, 0)}枚` : `受け入れ${x.ukeire}枚` })) };
+        const pct = (a, b) => Math.round(a / Math.max(1, b) * 100);
+        const mkItems = (pk, stats) => pk.map(({ x, plans }) => { const st = stats && stats.get(x.discard);
+          return { tile: x.discard, plans, tags: tagOf({ x, plans }), sh: x.shanten,
+            riichi: mz && x.shanten === 0 && !already,
+            acc: x.shanten === 0 ? (x.waits || []).map(w => w.tile) : x.accept.map(a => a.tile),
+            info: st ? `上がり${pct(st.win, st.n)}%・${st.win ? fmt(Math.round(st.pts / st.win / 100) * 100) : '−'}点`
+              : (x.shanten === 0 ? `待ち${(x.waits || []).reduce((a, b) => a + b.left, 0)}枚` : `受け入れ${x.ukeire}枚`) + '・先読み中' }; });
+        advVal = { kind: 'cut', items: mkItems(picks) };
+        // 先読み（モンテカルロ）：候補ごとにテンパイ率・上がり率・平均打点・好形率を数え、プランを選び直す
+        const cands = list.filter(x => x.shanten <= minS + 1).slice(0, 6);
+        picks.forEach(p => { if (!cands.includes(p.x)) cands.push(p.x); });
+        runSim(key, h14, cands, (stats, o) => {
+          const st = x => stats.get(x.discard), wr = x => st(x).win / st(x).n;
+          const dang = x => S.otherRiichi ? MJS.danger(x.discard, o.vis, o.yakuhai) : 0;
+          const ev = x => st(x).pts / st(x).n - dang(x) * (S.oya ? 6000 : 7000); // 他家リーチ中は放銃の見込みを引く
+          const arg = (f, xs = cands) => xs.reduce((a, b) => f(b) > f(a) + 1e-9 ? b : a);
+          const maxW = Math.max(...cands.map(wr));
+          const choice = [['おすすめ', arg(ev)], ['速攻', arg(x => st(x).fast / st(x).n + 0.01 * st(x).tenpai / st(x).n)], ['好形', arg(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai))],
+            ['高打点', arg(x => st(x).win ? st(x).pts / st(x).win : 0, cands.filter(x => wr(x) >= maxW * 0.55))]];
+          if (S.otherRiichi) choice.push(['守備', arg(x => -dang(x) * 10000 + ev(x) * 0.01)]);
+          const pk = []; choice.forEach(([pl, x]) => { const p = pk.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else pk.push({ x, plans: [pl] }); });
+          advVal = { kind: 'cut', items: mkItems(pk, stats) };
+        });
       } else if (n === need && S.win === null && MJA.shanten(bh(S.hand), S.melds.length) === 0) { // テンパイ：待ち牌のパネル
         const st = settings(), ws = MJA.waits(bh(S.hand), S.melds, st, riverTiles()) || [], rv = riverTiles().map(B);
         if (!ws.length) return null;
@@ -4924,6 +5041,36 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       }
     } catch (e) { advVal = null; }
     return advVal;
+  }
+  // 先読みを少しずつ（画面を止めないように）進める。終わったら done(集計) を呼んで卓を描き直す
+  let simTok = 0;
+  function runSim(key, h14, cands, done) {
+    const tok = ++simTok;
+    const rv = riverTiles().map(B), ind = effInd().map(B);
+    const vis = MJA.visibleCounts(bh(h14), S.melds, rv.concat(ind)), pool = vis.map(v => Math.max(0, 4 - v));
+    const turns = Math.max(2, Math.min(17, 17 - rv.length)), yakuhai = [...new Set([31, 32, 33, S.bakaze, S.jikaze])];
+    const o = { melds: S.melds, st: { bakaze: S.bakaze, jikaze: S.jikaze, oya: S.oya, honba: S.honba, kyotaku: S.kyotaku }, MJ, MJA,
+      doraInd: ind, extraDora: (S.dora || 0) + akaCount(), menzen: S.melds.every(m => m.type === 'ankan'), riichi: false, turns,
+      hazard: t => (S.otherRiichi ? 0.07 : 0.02) + 0.005 * (rv.length + t), // 他家が先に上がる見込み（巡目が進むほど高い）
+      yakuhai, doras: ind.map(MJA.doraOf), pool, river: rv, fastTurns: Math.min(6, turns), vis };
+    let seed = 7; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const N = 240, CH = 30, acc = cands.map(x => ({ x, r: bh(h14), st: { tenpai: 0, fast: 0, win: 0, pts: 0, good: 0, n: 0 } }));
+    acc.forEach(a => a.r.splice(a.r.indexOf(a.x.discard), 1));
+    let ci = 0;
+    const step = () => {
+      if (tok !== simTok || advKey !== key) return;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 14) {
+        let k = 0; while (k < acc.length && acc[(ci + k) % acc.length].st.n >= N) k++;
+        if (k >= acc.length) break;
+        const a = acc[(ci + k) % acc.length];
+        const r = MJS.evaluate(o, { discard: a.x.discard, hand13: a.r }, CH, seed + a.st.n * 7919); for (const q in r) a.st[q] += r[q];
+        ci = (ci + k + 1) % acc.length;
+      }
+      if (acc.every(z => z.st.n >= N)) { done(new Map(acc.map(z => [z.x.discard, z.st])), o); renderTable(); return; }
+      setTimeout(step, 0);
+    };
+    setTimeout(step, 20);
   }
   const RANK = ['①', '②', '③', '④'];
   const shName = s => s < 0 ? '上がり' : s === 0 ? 'テンパイ' : `${s}向聴`;
@@ -4962,7 +5109,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         if (a.kind === 'draw') { S.win = x.tile; render(); return; }
         advCut(x); render(); }; // 2回目：切る
       const w = document.createElement('div'); w.className = 'tapw';
-      w.innerHTML = `<div class="tpl">${x.plans.map(pl => `<b style="background:${pl === '指定なし' ? '#b7791f' : TAGC[pl] || '#2f855a'}">${pl === '指定なし' ? 'おすすめ' : pl}</b>`).join('')}</div>`;
+      w.innerHTML = `<div class="tpl">${x.plans.map(pl => `<b style="background:${pl === 'おすすめ' ? '#b7791f' : pl === '守備' ? '#5a6b7d' : TAGC[pl] || '#2f855a'}">${pl}</b>`).join('')}</div>`;
       w.appendChild(b); box.appendChild(w);
     });
     if (a.kind === 'cut') { // 手牌の切ったほうが良い牌の上に「↓おすすめ①」
@@ -6805,7 +6952,7 @@ self.onmessage = async ev => {
     render();
   });
   $('reset').onclick = () => {
-    Object.assign(S, { hand: [], win: null, melds: [], pend: [], groups: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, honba: 0, doraInd: [], uraInd: [],
+    Object.assign(S, { hand: [], win: null, melds: [], pend: [], groups: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, honba: 0, otherRiichi: false, doraInd: [], uraInd: [],
       riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false });
     endFix(); lastDetect = null; lastImg = null; S._liveKey = ''; history = []; showConfirm(false);
     stopCapture();
