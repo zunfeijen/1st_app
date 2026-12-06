@@ -824,10 +824,12 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
 .tbl .tadv .tap.wide .r4 .mt{width:17px;height:23px}
 
 .tbl .tshot{top:var(--shotTop,calc(50% - 40px))}
+
+.tbl .tinfo .dl{display:flex;align-items:center;line-height:1}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/06 22:18</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/06 22:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -959,7 +961,7 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
   <div class="sheetbg" id="sheetBg"></div>
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/06 22:18</b></div>
+    <div class="card buildrow"><span>更新日時</span><b>2026/12/06 22:35</b></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
@@ -4572,6 +4574,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const R0 = lrect(tb);
     tb.style.setProperty('--advW', port ? (W - 16) + 'px' : '250px');
     // ドラ：中央の表示に当たるまで横に並べ、入らなければ2列目
+    { const dl = $('tinfo').querySelector('.dl'), ba = $('tBa'); if (dl && ba) dl.style.height = ba.offsetHeight + 'px'; } // 「ドラ」は「東場」と同じ高さの上下中央
     const dts = $('tinfo').querySelector('.dts');
     if (dts) { dts.style.maxWidth = ''; const lim = port ? W - 8 : lrect($('tcenter')).left - R0.left - 24; dts.style.maxWidth = Math.max(40, lim - (lrect(dts).left - R0.left)) + 'px'; }
     tb.style.setProperty('--navTop', (port ? lrect($('tinfo')).bottom - R0.top + 6 : 8) + 'px');
