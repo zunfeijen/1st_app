@@ -734,10 +734,36 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .tbl.land .tadv .tg em{font-size:9px;padding:0 4px;line-height:14px}
 .tbl .tnav2 .tnb{height:40px}
 .tbl .tnav2 .tnb small{font-size:10px}
+
+/* ===== v124 ===== */
+body{background:#06101a}
+#tbl{right:auto;bottom:auto}
+body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
+.thint{position:absolute}
+/* カメラの箱は横に2つ並べて低く */
+.tbl.land .tcam{flex-direction:row;flex-wrap:wrap;max-width:300px;width:300px}
+.tbl.land .tcamh,.tbl.land .tcamr{flex:1}
+/* パネル：中央に横並び、上にプラン名 */
+.tbl .tadv{left:50%;right:auto;transform:translateX(-50%);width:auto;height:auto;flex-direction:row;align-items:flex-end;gap:10px;pointer-events:none}
+.tbl .tadv .tapw{display:flex;flex-direction:column;gap:3px;width:160px;pointer-events:auto}
+.tbl .tadv .tpl{font-size:11px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.tbl .tadv .tpl i{font-style:normal;color:#c9d6e3}
+.tbl.land .tadv .tap{flex:none;height:50px;grid-template-columns:auto auto minmax(0,1fr);padding:3px 8px 3px 5px}
+.tbl.land .tadv .r1{grid-column:2 / 4}
+.tbl .tadv .tap.on{margin-left:0;transform:translateY(-6px)}
+.tbl .tadv .tap.best{outline:none;border-color:rgba(255,209,102,.8)}
+.tbl.land .tadv .ti{width:26px;height:35px}
+.tbl .tpick .btns .shot{background:#c0392b;border-color:#c0392b}
+
+.tbl .tadv .tpl{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;white-space:normal;overflow:visible;text-shadow:none}
+.tbl .tadv .tpl b{padding:1px 6px;border-radius:6px;color:#fff;font-size:11px;line-height:15px}
+
+.tbl .tadv .tapw{width:auto;min-width:170px;max-width:280px}
+.tbl .tadv .tpl{flex-wrap:nowrap}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/06 20:21</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/06 20:37</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -869,7 +895,7 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
   <div class="sheetbg" id="sheetBg"></div>
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/06 20:21</b></div>
+    <div class="card buildrow"><span>更新日時</span><b>2026/12/06 20:37</b></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
@@ -4425,13 +4451,26 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 卓は常に横向き、上がりの確認から先は常に縦向き。画面の向きが違うときは90°回して表示する
   let ROT = false; // 卓・撮影・設定を回しているか（縦の画面）
   const VW = () => ROT ? innerHeight : innerWidth;
-  function lrect(el) { const r = el.getBoundingClientRect(); if (!ROT) return r; const W = innerWidth; return { left: r.top, right: r.bottom, top: W - r.right, bottom: W - r.left, width: r.height, height: r.width }; }
-  const loc = e => ROT ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY };
+  const TW = 844, TH = 390; // 卓の基準の大きさ（スマホの横画面）
+  let TF = { tx: 0, ty: 0, s: 1, rot: false }; // 卓の表示：画面上の左上の位置・倍率・回転
+  const camF = () => ({ tx: ROT ? innerWidth : 0, ty: 0, s: 1, rot: ROT }); // 撮影の画面（画面いっぱい）
+  const toLocal = (f, x, y) => { const dx = x - f.tx, dy = y - f.ty; return f.rot ? { x: dy / f.s, y: -dx / f.s } : { x: dx / f.s, y: dy / f.s }; };
+  function lrect(el, f = TF) { // 要素の位置（卓または撮影の画面の中の座標）
+    const r = el.getBoundingClientRect(), a = toLocal(f, r.left, r.top), b = toLocal(f, r.right, r.bottom);
+    const left = Math.min(a.x, b.x), right = Math.max(a.x, b.x), top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+  const loc = (e, f = TF) => toLocal(f, e.clientX, e.clientY);
   const lockOri = o => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock(o); if (q && q.catch) q.catch(() => {}); } catch (e) {} };
   function orient() {
     const w = innerWidth, h = innerHeight; ROT = h > w;
     document.body.classList.toggle('rot', ROT); document.body.classList.toggle('frot', !ROT);
     const r = document.documentElement.style; r.setProperty('--vw', w + 'px'); r.setProperty('--vh', h + 'px');
+    // 横幅いっぱい（縦が足りなければ縦いっぱい）、縦横比は基準のまま。画面の中央に置く
+    const lw = ROT ? h : w, lh = ROT ? w : h, sc = Math.min(lw / TW, lh / TH), ox = (lw - TW * sc) / 2, oy = (lh - TH * sc) / 2;
+    TF = ROT ? { tx: w - oy, ty: ox, s: sc, rot: true } : { tx: ox, ty: oy, s: sc, rot: false };
+    const tb = $('tbl'); if (!tb) return;
+    Object.assign(tb.style, { left: TF.tx + 'px', top: TF.ty + 'px', width: TW + 'px', height: TH + 'px', transformOrigin: '0 0', transform: (ROT ? 'rotate(90deg) ' : '') + `scale(${sc})` });
   }
   orient();
   let tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
@@ -4461,12 +4500,13 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     tb.style.setProperty('--tw', (Bw * 0.07) + 'px'); tb.style.setProperty('--hw', hw + 'px');
     // カメラ撮影は左上の表示の下、何切るのパネルは中央表示の下から卓の下の端まで（4つで卓の縦幅いっぱい）
     // 左上：場の表示、その下にカメラ。右上：戻る・進む・リセット・設定、その下にプランと何切るのパネル（手牌の上の段まで）
-    const R0 = lrect(tb), advW = Math.round(Math.max(190, Math.min(250, W * 0.26)));
-    tb.style.setProperty('--advW', advW + 'px');
-    const advTop = lrect($('tnav2')).bottom - R0.top + 6, advBot = lrect($('tbl').querySelector('.hwrap')).top - R0.top - 4;
+    const R0 = lrect(tb);
+    tb.style.setProperty('--advW', '250px');
     tb.style.setProperty('--camTop', (lrect($('tinfo')).bottom - R0.top + 8) + 'px');
-    tb.style.setProperty('--advTop', advTop + 'px'); tb.style.setProperty('--advH', Math.max(120, advBot - advTop) + 'px');
-    tb.style.setProperty('--panH', Math.max(34, (Math.max(120, advBot - advTop) - 30 - 15) / 4) + 'px'); // パネルの高さは数によらず一定
+    // パネル（プランごとの候補）は、上の段と手牌の段の間の真ん中に横並び
+    const top0 = Math.max(lrect($('tbl').querySelector('.tcam')).bottom, lrect($('tnav2')).bottom) - R0.top + 6, bot0 = lrect($('tbl').querySelector('.hwrap')).top - R0.top - 4;
+    const rowH = $('tAdv').offsetHeight || 70;
+    tb.style.setProperty('--advTop', Math.max(top0, top0 + (bot0 - top0 - rowH) / 2) + 'px');
   }
   // ---- 鳴きの塊（卓で使う）：S.groups = [{tiles:[牌], side:横向きの位置(-1なし), ankan:暗槓}] ----
   // 3枚・4枚でそろった塊が S.melds（点数計算で使う鳴き）になる。今までの画面で鳴きを変えたときは塊を作り直す
@@ -4536,7 +4576,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const handN = () => S.hand.length + (S.win !== null ? 1 : 0), handNeed = () => 13 - 3 * (S.groups || []).length;
   // 案内が画面の外にはみ出さないよう、左右をずらす
   function clampHint(h) { h.querySelectorAll('span').forEach(sp => { const r = sp.getBoundingClientRect(), L = parseFloat(sp.style.left) || 0;
-    const r2 = lrect(sp); if (r2.left < 4) sp.style.left = (L + 4 - r2.left) + 'px'; else if (r2.right > VW() - 4) sp.style.left = (L - (r2.right - VW() + 4)) + 'px'; }); }
+    const r2 = lrect(sp); if (r2.left < 4) sp.style.left = (L + 4 - r2.left) + 'px'; else if (r2.right > TW - 4) sp.style.left = (L - (r2.right - TW + 4)) + 'px'; }); }
   // タップ・上下左右へのスワイプ・押さえている間の案内（o: {tap, up, down, left, right, lab:{u,d,l,r}}）
   function swipeable(el, o) {
     let y0 = null, x0 = 0, hold = null, hint = null;
@@ -4763,16 +4803,28 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
           return x.ukeire * (1 + 0.2 * ry); };
         const top = { fast: list.filter(x => x.shanten === minS).reduce((a, b) => b.ukeire > a.ukeire ? b : a), score: list.reduce((a, b) => (b.avgPts || 0) > (a.avgPts || 0) ? b : a),
           agari: list.filter(x => x.shanten === minS).reduce((a, b) => good(b) > good(a) ? b : a) };
-        const tagOf = new Map(list.map(x => { const r0 = bh(h14); r0.splice(r0.indexOf(x.discard), 1); return [x, planTags(r0, x, top)]; }));
-        // おすすめ度：選んだプランの物差し（指定なし：待ち×点数、速さ：向聴と受け入れ、点数：平均点、受け入れ：受け入れ枚数）
-        const met = x => plan === '速さ重視' ? x.ukeire : plan === '点数重視' ? (x.avgPts || 0) + 1 : plan === '上がり重視' ? good(x) + 1 : x.value + 1;
-        const maxM = Math.max(1, ...list.map(met));
-        const sc = x => (x.shanten === minS ? 1 : plan === '速さ重視' || plan === '点数重視' ? 0.3 : 0.1) * (0.15 + 0.85 * met(x) / maxM);
-        list = list.sort((a, b) => sc(b) - sc(a)).slice(0, 4);
-        const w = list.map(sc), sum = w.reduce((a, b) => a + b, 0);
-        const pct = w.map(x => Math.round(x / sum * 100)); pct[0] += 100 - pct.reduce((a, b) => a + b, 0); pct.sort((a, b) => b - a); // 合計100・順位どおり
+        // プランごとの物差し（指定なし：待ち×点数、速さ：受け入れ枚数、上がり：好形になりやすさ、点数：平均点）
+        // 打点の見込み：テンパイなら平均点、まだなら残した形から狙える役（染め・一通・三色など）とドラ
+        const YW = { '清一色': 6, '染め（混一色）': 3, '一気通貫': 2, '三色': 2, '対々和': 2, '七対子': 2, 'タンヤオ': 1, '役牌': 1 };
+        const dset = S.doraInd.map(t => { const b = B(t); return b < 27 ? Math.floor(b / 9) * 9 + (b % 9 + 1) % 9 : b < 31 ? 27 + (b - 27 + 1) % 4 : 31 + (b - 31 + 1) % 3; });
+        const yk = new Map(list.map(x => { const r0 = bh(h14); r0.splice(r0.indexOf(x.discard), 1); const keep = plan; plan = '指定なし';
+          const all = r0.concat(S.melds.flatMap(m => meldTiles(m).map(B))), n = all.length, c = Array(34).fill(0); all.forEach(b => c[b]++);
+          const ms = Math.max(...[0, 1, 2].map(k => c.slice(k * 9, k * 9 + 9).reduce((a, b) => a + b, 0))), hon = c.slice(27).reduce((a, b) => a + b, 0);
+          const flush = Math.max(0, ms + hon - (n - 5)) * 0.6, tan = Math.max(0, all.filter(b => !YAOCHU(b)).length - (n - 4)) * 0.5; // 染め・タンヤオへの近さ
+          const yh = [...new Set([31, 32, 33, S.bakaze, S.jikaze])].filter(b => c[b] >= 2).length;
+          const w = planTags(r0, x, top).reduce((a, g) => a + (YW[g] || 0), 0) * 0.5 + flush + tan + yh + r0.filter(b => dset.includes(b)).length; plan = keep; return [x, w]; }));
+        const anyPts = list.some(x => x.avgPts > 0);
+        const met = (pl, x) => pl === '速さ重視' ? x.ukeire : pl === '点数重視' ? (anyPts ? (x.avgPts || 0) + 1 : x.ukeire * 0.15 + 10 * yk.get(x) + 1)
+          : pl === '上がり重視' ? good(x) + 1 : (anyPts ? x.value : x.ukeire * (1 + 0.08 * yk.get(x))) + 1;
+        const bestOf = pl => { const maxM = Math.max(1, ...list.map(x => met(pl, x)));
+          const sc = x => (x.shanten === minS ? 1 : pl === '速さ重視' || pl === '点数重視' ? 0.3 : 0.1) * (0.15 + 0.85 * met(pl, x) / maxM);
+          return list.reduce((a, b) => sc(b) > sc(a) + 1e-9 ? b : a); };
+        const picks = []; // [{x, plans}]：同じ打牌になるプランはまとめる
+        PLANS.forEach(pl => { const x = bestOf(pl), p = picks.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else picks.push({ x, plans: [pl] }); });
+        const tagOf = p => { const keep = plan; plan = p.plans.includes('速さ重視') ? '速さ重視' : '指定なし'; // 速さ重視は、役牌があるときだけ鳴き推奨
+          const r0 = bh(h14); r0.splice(r0.indexOf(p.x.discard), 1); const t = planTags(r0, p.x, top).filter(g => !PLANS.includes(g)); plan = keep; return t; };
         const mz = S.groups.every(g => g.ankan), already = S.river.some(r => r.side);
-        advVal = { kind: 'cut', items: list.map((x, i) => ({ tile: x.discard, pct: pct[i], tags: tagOf.get(x), sh: x.shanten,
+        advVal = { kind: 'cut', items: picks.map(({ x, plans }) => ({ tile: x.discard, plans, tags: tagOf({ x, plans }), sh: x.shanten,
           riichi: mz && x.shanten === 0 && !already,
           acc: x.shanten === 0 ? (x.waits || []).map(w => w.tile) : x.accept.map(a => a.tile),
           info: x.shanten === 0 ? `待ち${(x.waits || []).reduce((a, b) => a + b.left, 0)}枚` : `受け入れ${x.ukeire}枚` })) };
@@ -4811,23 +4863,23 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const box = $('tAdv'), a = computeAdvice();
     $('throw').classList.remove('hasrec');
     // 好みのプラン（いつも表示）：タップで 指定なし→速さ重視→点数重視→受け入れ重視 と切り替える
-    const planBtn = `<button type="button" class="tplan${plan !== '指定なし' ? ' set' : ''}" id="tPlan"${plan !== '指定なし' ? ` style="background:${TAGC[plan]};border-color:${TAGC[plan]}"` : ''}>プラン：${plan}</button>`;
     const showCut = a && a.kind === 'cut' && !locked && !tblRiichi && !editMode;
-    box.innerHTML = `<div class="tath">${planBtn}</div>`; recMap = new Map();
-    $('tPlan').onclick = e => { e.stopPropagation(); closeMenu(); advSel = -1; plan = PLANS[(PLANS.indexOf(plan) + 1) % PLANS.length]; store.set('mj_plan', plan); renderTable(); };
+    box.innerHTML = ''; recMap = new Map();
     if (!showCut) return;
     a.items.forEach((x, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tap' + (i === 0 ? ' best' : '') + (i === advSel ? ' on' : '');
-      b.innerHTML = `<span class="r1"><span class="rk">${a.kind === 'cut' ? 'おすすめ' : '候補'}${RANK[i]}</span><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`
+      b.innerHTML = `<span class="r1"><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`
         + (i === advSel && x.acc && x.acc.length // 選んだパネル：説明の代わりに受け入れ牌（テンパイなら待ち牌）の絵
-          ? `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><span class="r3"><small>${x.sh === 0 ? '待ち' : '受け入れ'}</small>${miniTiles(x.acc.slice(0, 12))}</span><b class="pc">${x.pct}%</b></span>`
-          : `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><b class="sh">${shName(x.sh)}</b><small>${x.info}</small><b class="pc">${x.pct}%</b></span>`);
+          ? `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><span class="r3"><small>${x.sh === 0 ? '待ち' : '受け入れ'}</small>${miniTiles(x.acc.slice(0, 8))}</span></span>`
+          : `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><b class="sh">${shName(x.sh)}</b><small>${x.info}</small></span>`);
       b.onclick = e => { e.stopPropagation(); closeMenu();
         if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（大きくして、手牌のその牌を少し上へ）
         advSel = -1;
         if (a.kind === 'draw') { S.win = x.tile; render(); return; }
         advCut(x); render(); }; // 2回目：切る
-      box.appendChild(b);
+      const w = document.createElement('div'); w.className = 'tapw';
+      w.innerHTML = `<div class="tpl">${x.plans.map(pl => `<b style="background:${pl === '指定なし' ? '#b7791f' : TAGC[pl]}">${pl === '指定なし' ? 'おすすめ' : pl}</b>`).join('')}</div>`;
+      w.appendChild(b); box.appendChild(w);
     });
     if (a.kind === 'cut') { // 手牌の切ったほうが良い牌の上に「↓おすすめ①」
       $('throw').classList.add('hasrec');
@@ -4898,12 +4950,17 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 修正モード：牌の一覧をいつも出し、選んだ手牌（ツモ牌）を一覧の牌に変える
   function editPicker() {
     const pan = menu(`<div class="hd">${tSel && (tSel.k === 'hand' || tSel.k === 'win') ? '一覧から変えたい牌を選んでください' : '直したい手牌をタップしてください'}</div><div class="btns"><button type="button" class="tbtn">手牌操作に戻る</button></div>`);
-    pan.classList.add('editpan');
+    pan.classList.add('editpan'); shotBtn(pan, 'hand');
     const cur = tSel ? (tSel.k === 'hand' ? S.hand[tSel.i] : tSel.k === 'win' ? S.win : null) : null;
     tileGrid(pan, t => { if (!tSel || cur === null || cur === undefined) return;
       if (tSel.k === 'hand') { S.hand[tSel.i] = t; S.hand.sort(bySort); } else S.win = t;
       tSel = null; render(); }, t => cur === null || cur === undefined ? false : t === cur || (B(t) === B(cur) ? !isAka(t) || akaAll(t) < 1 : avail(t)));
     pan.querySelector('.btns button').onclick = e => { e.stopPropagation(); editMode = false; tSel = null; $('tpick').hidden = true; renderTable(); };
+  }
+  function shotBtn(pan, kind) { // 牌の一覧から撮影へ（手牌撮影・河撮影）
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tbtn shot'; b.textContent = kind === 'river' ? '📷 河撮影' : '📷 手牌撮影';
+    b.onclick = e => { e.stopPropagation(); editMode = false; tSel = null; $('tpick').hidden = true; camOpen(kind); };
+    const bt = pan.querySelector('.btns'); bt.insertBefore(b, bt.firstChild);
   }
   function menu(html, at) {
     const pk = $('tpick'); pk.innerHTML = `<div class="pan">${html}</div>`; pk.hidden = false;
@@ -4952,6 +5009,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (k === 'hand') { S.hand[i] = t; S.hand.sort(bySort); } else if (k === 'win') S.win = t; else if (k === 'river') S.river[i].t = t; else S.doraInd[i] = t;
       tSel = null; $('tpick').hidden = true; render();
     }, t => t === cur || (B(t) === B(cur) ? !isAka(t) || akaAll(t) < 1 : avail(t)));
+    if (k !== 'dora') shotBtn(pan, k === 'river' ? 'river' : 'hand');
     const cb = pan.querySelector('.cut'); if (cb) cb.onclick = e => { e.stopPropagation(); cut(k, i); tSel = null; $('tpick').hidden = true; render(); };
     pan.querySelector('.del').onclick = e => { e.stopPropagation(); delTile(k, i); tSel = null; $('tpick').hidden = true; render(); };
   }
@@ -4973,6 +5031,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       pan.querySelector('.hd').textContent = head(); refresh();
     }, ok);
     pan.querySelector('.btns button').onclick = e => { e.stopPropagation(); closeMenu(); };
+    if (k === 'hand' || k === 'tsumo' || k === 'river') shotBtn(pan, k === 'river' ? 'river' : 'hand');
     if (k === 'tsumo') { // 向聴数が進む牌を囲う
       try { const h13 = bh(S.hand), s0 = MJA.shanten(h13, S.melds.length);
         pan.querySelectorAll('.grid .tile').forEach((el, j) => { const t = j < 34 ? j : AKA[j - 34]; if (MJA.shanten(h13.concat([B(t)]), S.melds.length) < s0) el.classList.add('good'); }); } catch (e) {}
@@ -5651,7 +5710,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     // 修正ボタンは ✕ の下（一覧が枠の下に出たときはその下）
     bar.style.visibility = '';
     if (bar.classList.contains('show')) {
-      const bw = bar.offsetWidth, sr = lrect(stage);
+      const bw = bar.offsetWidth, sr = lrect(stage, camF());
       bar.style.left = Math.max(4 - sr.left, Math.min(VW() - sr.left - bw - 4, (bx0 + bx1) / 2 - bw / 2)) + 'px';
       const popBelow = parseFloat(pop.style.top) > by1;
       bar.style.top = (popBelow ? parseFloat(pop.style.top) + ph + 6 : parseFloat(del.style.top) + dh + 6) + 'px';
@@ -5839,7 +5898,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
 
   // 画面上の位置 → 認識に使った（傾き補正後の）座標
   function toRot(e) {
-    const rect = lrect(photo), d = lastDetect.d, pe = loc(e);
+    const rect = lrect(photo, camF()), d = lastDetect.d, pe = loc(e, camF());
     const px = (pe.x - rect.left) / rect.width * photo.width, py = (pe.y - rect.top) / rect.height * photo.height;
     const sx = photo.width / d.debug.w0, sy = photo.height / d.debug.h0;
     const [x, y] = TileVision.toWork(d, px / sx, py / sy);
