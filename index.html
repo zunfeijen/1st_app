@@ -1013,10 +1013,122 @@ body.th-ai{--bamboo:#2b4c7e;--bamboo2:#1a2f52;--face:#fbf8f0;--face2:#ece5d4}
 .th-ai .tbl .tshot{background:linear-gradient(135deg,#d9533f,#9c2a1c)}
 .th-ai .tbl .tagari .tsumo{background:linear-gradient(135deg,#3d679f,#22406a)}
 .th-ai #fin{background:#0b111d}
+
+/* ===== 季節・行事・地域のテーマ ===== */
+/* 春 */
+body.th-spring{--bamboo:#9ccc65;--bamboo2:#689f38}
+.th-spring #tbl{background:radial-gradient(ellipse at 50% 30%,#3c5a2a 0%,#26391b 60%,#14200e 100%)}
+.th-spring .tbl .tmat{background:radial-gradient(circle at 50% 45%,#7fbf63 0%,#67a84d 60%,#54903d 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.012) #f3e7cf,inset 0 0 0 calc(var(--B) * 0.018) #c9ac7e,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-spring .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.35;background:radial-gradient(circle at 15% 20%,#ffe066 0 2px,transparent 3px),radial-gradient(circle at 60% 70%,#ffb3c7 0 2px,transparent 3px),radial-gradient(circle at 85% 35%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 35% 85%,#ffe066 0 1.5px,transparent 2.5px);background-size:110px 110px}
+.th-spring .tbl .tcenter{background:linear-gradient(160deg,#3f5f2c,#22361a);box-shadow:0 0 0 2px #f3e7cf,0 6px 14px rgba(0,0,0,.5)}
+.th-spring .tbl .tnb,.th-spring .tbl .thead .tinfo,.th-spring .tbl .tadv .tap,.th-spring .tbl .tedit{background:rgba(30,52,22,.88);border-color:rgba(255,224,102,.55)}
+.th-spring .tbl .tshot{background:linear-gradient(135deg,#ffe066,#e0a800);color:#3a2a00}
+.th-spring .tbl .tagari .ron{background:linear-gradient(135deg,#f06292,#b83b66)}
+.th-spring .tbl .tagari .tsumo{background:linear-gradient(135deg,#7cb342,#4b7f20)}
+.th-spring #fin{background:#121c0c}
+/* 夏（夏祭り） */
+body.th-summer{--bamboo:#3949ab;--bamboo2:#1a237e}
+.th-summer #tbl{background:radial-gradient(ellipse at 50% 30%,#141a3a 0%,#0b0f26 60%,#05071a 100%)}
+.th-summer .tbl .tmat{background:radial-gradient(circle at 50% 45%,#1f2f6b 0%,#18255a 60%,#111b47 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.012) #e65100,inset 0 0 0 calc(var(--B) * 0.018) #111b47,inset 0 0 0 calc(var(--B) * 0.022) #ffb74d,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-summer .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.7;background:radial-gradient(circle at 25% 30%,rgba(255,183,77,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle at 25% 30%,transparent 0 14px,rgba(255,112,67,.45) 15px 16px,transparent 17px),radial-gradient(circle at 75% 65%,rgba(129,212,250,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle at 75% 65%,transparent 0 18px,rgba(129,212,250,.4) 19px 20px,transparent 21px);background-size:180px 160px}
+.th-summer .tbl .tcenter{background:linear-gradient(160deg,#1d2350,#0c1030);box-shadow:0 0 0 2px #ff7043,0 6px 14px rgba(0,0,0,.5)}
+.th-summer .tbl .tnb,.th-summer .tbl .thead .tinfo,.th-summer .tbl .tadv .tap,.th-summer .tbl .tedit{background:rgba(12,16,44,.88);border-color:rgba(255,112,67,.6)}
+.th-summer .tbl .tshot{background:linear-gradient(135deg,#ff7043,#c63f17);color:#fff}
+.th-summer .tbl .tagari .ron{background:linear-gradient(135deg,#e53935,#a01818)}
+.th-summer .tbl .tagari .tsumo{background:linear-gradient(135deg,#29b6f6,#0277bd)}
+.th-summer #fin{background:#070a1e}
+/* 秋（紅葉） */
+body.th-autumn{--bamboo:#d2691e;--bamboo2:#8b3e0f}
+.th-autumn #tbl{background:radial-gradient(ellipse at 50% 30%,#3a1f10 0%,#26130a 60%,#140904 100%)}
+.th-autumn .tbl .tmat{background:radial-gradient(circle at 50% 45%,#b5562a 0%,#9a4520 60%,#7e3718 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.014) #5d3a1f,inset 0 0 0 calc(var(--B) * 0.020) #2e1b0d,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-autumn .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.45;background:radial-gradient(circle at 20% 25%,#ffb300 0 3px,transparent 4px),radial-gradient(circle at 70% 60%,#d84315 0 3px,transparent 4px),radial-gradient(circle at 45% 80%,#ffcc80 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,#ff7043 0 2px,transparent 3px);background-size:130px 130px}
+.th-autumn .tbl .tcenter{background:linear-gradient(160deg,#4a2a16,#24130a);box-shadow:0 0 0 2px #d9a066,0 6px 14px rgba(0,0,0,.5)}
+.th-autumn .tbl .tnb,.th-autumn .tbl .thead .tinfo,.th-autumn .tbl .tadv .tap,.th-autumn .tbl .tedit{background:rgba(44,22,10,.88);border-color:rgba(255,160,80,.55)}
+.th-autumn .tbl .tshot{background:linear-gradient(135deg,#ff8f3a,#c2410c);color:#fff}
+.th-autumn .tbl .tagari .ron{background:linear-gradient(135deg,#c62828,#7f1010)}
+.th-autumn .tbl .tagari .tsumo{background:linear-gradient(135deg,#a1887f,#6d4c41)}
+.th-autumn #fin{background:#170b05}
+/* 冬（雪） */
+body.th-winter{--bamboo:#cfd8dc;--bamboo2:#90a4ae}
+.th-winter #tbl{background:radial-gradient(ellipse at 50% 30%,#1c2b44 0%,#111c30 60%,#08101d 100%)}
+.th-winter .tbl .tmat{background:radial-gradient(circle at 50% 45%,#4a6d96 0%,#3c5c83 60%,#2f4b6e 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.010) #dfe9f3,inset 0 0 0 calc(var(--B) * 0.016) #8fa6bf,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-winter .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.55;background:radial-gradient(circle at 15% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 55% 45%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 80% 80%,#fff 0 2.5px,transparent 3.5px),radial-gradient(circle at 30% 75%,#e3f2fd 0 1.5px,transparent 2.5px),radial-gradient(circle at 90% 15%,#fff 0 1px,transparent 2px);background-size:90px 90px}
+.th-winter .tbl .tcenter{background:linear-gradient(160deg,#2c3e5a,#141f33);box-shadow:0 0 0 2px #dfe9f3,0 6px 14px rgba(0,0,0,.5)}
+.th-winter .tbl .tnb,.th-winter .tbl .thead .tinfo,.th-winter .tbl .tadv .tap,.th-winter .tbl .tedit{background:rgba(16,26,44,.88);border-color:rgba(200,225,255,.6)}
+.th-winter .tbl .tshot{background:linear-gradient(135deg,#bbdefb,#5e8fc4);color:#0d2240}
+.th-winter .tbl .tagari .ron{background:linear-gradient(135deg,#ef5350,#b0272a)}
+.th-winter .tbl .tagari .tsumo{background:linear-gradient(135deg,#64b5f6,#1e5fa8)}
+.th-winter #fin{background:#0a1220}
+/* 正月 */
+body.th-newyear{--bamboo:#fafafa;--bamboo2:#d32f2f}
+.th-newyear #tbl{background:radial-gradient(ellipse at 50% 30%,#3a0d0d 0%,#240707 60%,#120303 100%)}
+.th-newyear .tbl .tmat{background:radial-gradient(circle at 50% 45%,#c62828 0%,#a81f1f 60%,#8c1717 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.008) #e8c25a,inset 0 0 0 calc(var(--B) * 0.016) #111,inset 0 0 0 calc(var(--B) * 0.020) #e8c25a,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-newyear .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.6;background:radial-gradient(circle at 50% 100%,transparent 30%,rgba(232,194,90,.35) 31% 33%,transparent 34% 45%,rgba(232,194,90,.35) 46% 48%,transparent 49%);background-size:calc(var(--B) * .09) calc(var(--B) * .045)}
+.th-newyear .tbl .tcenter{background:linear-gradient(160deg,#1a1a1a,#050505);box-shadow:0 0 0 2px #e8c25a,0 6px 14px rgba(0,0,0,.5)}
+.th-newyear .tbl .tnb,.th-newyear .tbl .thead .tinfo,.th-newyear .tbl .tadv .tap,.th-newyear .tbl .tedit{background:rgba(20,6,6,.9);border-color:rgba(232,194,90,.7)}
+.th-newyear .tbl .tshot{background:linear-gradient(135deg,#f3d77a,#b8891f);color:#3a1a00}
+.th-newyear .tbl .tagari .ron{background:linear-gradient(135deg,#e53935,#8e1212)}
+.th-newyear .tbl .tagari .tsumo{background:linear-gradient(135deg,#f3d77a,#b8891f)}
+.th-newyear #fin{background:#140404}
+/* クリスマス */
+body.th-xmas{--bamboo:#c62828;--bamboo2:#7f1010}
+.th-xmas #tbl{background:radial-gradient(ellipse at 50% 30%,#0f2a17 0%,#08190d 60%,#030c06 100%)}
+.th-xmas .tbl .tmat{background:radial-gradient(circle at 50% 45%,#2e7d4a 0%,#25673d 60%,#1c5230 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.006) #fff,inset 0 0 0 calc(var(--B) * 0.012) #c62828,inset 0 0 0 calc(var(--B) * 0.018) #fff,inset 0 0 0 calc(var(--B) * 0.024) #c62828,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-xmas .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.5;background:radial-gradient(circle at 15% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 55% 40%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 85% 75%,#fff 0 2px,transparent 3px),radial-gradient(circle at 35% 80%,#ffd54f 0 2px,transparent 3px),radial-gradient(circle at 75% 15%,#ef5350 0 2px,transparent 3px);background-size:100px 100px}
+.th-xmas .tbl .tcenter{background:linear-gradient(160deg,#7f1414,#4a0a0a);box-shadow:0 0 0 2px #ffd54f,0 6px 14px rgba(0,0,0,.5)}
+.th-xmas .tbl .tnb,.th-xmas .tbl .thead .tinfo,.th-xmas .tbl .tadv .tap,.th-xmas .tbl .tedit{background:rgba(10,34,18,.9);border-color:rgba(255,213,79,.6)}
+.th-xmas .tbl .tshot{background:linear-gradient(135deg,#e53935,#9e1616);color:#fff}
+.th-xmas .tbl .tagari .ron{background:linear-gradient(135deg,#e53935,#9e1616)}
+.th-xmas .tbl .tagari .tsumo{background:linear-gradient(135deg,#43a047,#1b5e20)}
+.th-xmas #fin{background:#061209}
+/* 沖縄 */
+body.th-okinawa{--bamboo:#ff7f6e;--bamboo2:#d84a3a}
+.th-okinawa #tbl{background:radial-gradient(ellipse at 50% 30%,#0b3a4a 0%,#062734 60%,#02151d 100%)}
+.th-okinawa .tbl .tmat{background:radial-gradient(circle at 50% 40%,#3fd0d8 0%,#1fb0c0 45%,#0e8aa6 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.016) #f3e2b8,inset 0 0 0 calc(var(--B) * 0.022) #d8bf8a,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-okinawa .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.8;background:repeating-radial-gradient(circle at 50% 120%,transparent 0 22px,rgba(255,255,255,.18) 23px 24px)}
+.th-okinawa .tbl .tcenter{background:linear-gradient(160deg,#0f5566,#062e3a);box-shadow:0 0 0 2px #ff7f6e,0 6px 14px rgba(0,0,0,.5)}
+.th-okinawa .tbl .tnb,.th-okinawa .tbl .thead .tinfo,.th-okinawa .tbl .tadv .tap,.th-okinawa .tbl .tedit{background:rgba(4,44,58,.88);border-color:rgba(255,127,110,.6)}
+.th-okinawa .tbl .tshot{background:linear-gradient(135deg,#ff8a80,#e53950);color:#fff}
+.th-okinawa .tbl .tagari .ron{background:linear-gradient(135deg,#ff5252,#c2185b)}
+.th-okinawa .tbl .tagari .tsumo{background:linear-gradient(135deg,#ffca28,#f57f17)}
+.th-okinawa #fin{background:#03161d}
+/* 中国 */
+body.th-china{--bamboo:#00a86b;--bamboo2:#00704a}
+.th-china #tbl{background:radial-gradient(ellipse at 50% 30%,#3d0a0a 0%,#260505 60%,#130202 100%)}
+.th-china .tbl .tmat{background:radial-gradient(circle at 50% 45%,#b71c1c 0%,#9a1414 60%,#7d0f0f 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.010) #e0b84f,inset 0 0 0 calc(var(--B) * 0.016) #5a0a0a,inset 0 0 0 calc(var(--B) * 0.020) #e0b84f,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-china .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0.8;background:radial-gradient(circle at 30% 40%,transparent 0 9px,rgba(224,184,79,.35) 10px 11px,transparent 12px),radial-gradient(circle at 42% 40%,transparent 0 6px,rgba(224,184,79,.3) 7px 8px,transparent 9px),radial-gradient(circle at 78% 75%,transparent 0 9px,rgba(224,184,79,.35) 10px 11px,transparent 12px);background-size:150px 130px}
+.th-china .tbl .tcenter{background:linear-gradient(160deg,#1f1f1f,#0a0a0a);box-shadow:0 0 0 2px #e0b84f,0 6px 14px rgba(0,0,0,.5)}
+.th-china .tbl .tnb,.th-china .tbl .thead .tinfo,.th-china .tbl .tadv .tap,.th-china .tbl .tedit{background:rgba(42,6,6,.9);border-color:rgba(224,184,79,.7)}
+.th-china .tbl .tshot{background:linear-gradient(135deg,#f0cf6a,#b8891f);color:#3a0a00}
+.th-china .tbl .tagari .ron{background:linear-gradient(135deg,#d32f2f,#7d0f0f)}
+.th-china .tbl .tagari .tsumo{background:linear-gradient(135deg,#00a86b,#006b45)}
+.th-china #fin{background:#140303}
+/* ヨーロッパ */
+body.th-europe{--bamboo:#1f3a6e;--bamboo2:#0f2147}
+.th-europe #tbl{background:radial-gradient(ellipse at 50% 30%,#2a0f18 0%,#1a080f 60%,#0c0307 100%)}
+.th-europe .tbl .tmat{background:radial-gradient(circle at 50% 45%,#7b2040 0%,#661a35 60%,#52142a 100%);box-shadow:inset 0 0 0 calc(var(--B) * 0.006) #c9a24a,inset 0 0 0 calc(var(--B) * 0.020) #4a2a14,inset 0 0 0 calc(var(--B) * 0.024) #c9a24a,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-europe .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:1;background:linear-gradient(45deg,rgba(255,230,170,.08) 25%,transparent 25% 75%,rgba(255,230,170,.08) 75%),linear-gradient(-45deg,rgba(255,230,170,.08) 25%,transparent 25% 75%,rgba(255,230,170,.08) 75%);background-size:46px 46px}
+.th-europe .tbl .tcenter{background:linear-gradient(160deg,#3a2414,#1c1009);box-shadow:0 0 0 2px #c9a24a,0 6px 14px rgba(0,0,0,.5)}
+.th-europe .tbl .tnb,.th-europe .tbl .thead .tinfo,.th-europe .tbl .tadv .tap,.th-europe .tbl .tedit{background:rgba(36,14,22,.9);border-color:rgba(201,162,74,.65)}
+.th-europe .tbl .tshot{background:linear-gradient(135deg,#d8b45c,#8f6a22);color:#2a1600}
+.th-europe .tbl .tagari .ron{background:linear-gradient(135deg,#8e1b3a,#4f0c1f)}
+.th-europe .tbl .tagari .tsumo{background:linear-gradient(135deg,#2f4a8a,#18275a)}
+.th-europe #fin{background:#0d0408}
+/* 日本（畳） */
+body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
+.th-japan #tbl{background:radial-gradient(ellipse at 50% 30%,#2a2416 0%,#1a160c 60%,#0c0a05 100%)}
+.th-japan .tbl .tmat{background:repeating-linear-gradient(90deg,#b9b06a 0 2px,#a9a05c 2px 4px,#c2b873 4px 6px);box-shadow:inset 0 0 0 calc(var(--B) * 0.020) #1a1a1a,inset 0 0 0 calc(var(--B) * 0.024) #6b5a2e,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-japan .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:1;background:linear-gradient(90deg,transparent 49.6%,rgba(0,0,0,.25) 49.6% 50.4%,transparent 50.4%)}
+.th-japan .tbl .tcenter{background:linear-gradient(160deg,#1c1c1c,#050505);box-shadow:0 0 0 2px #c8402f,0 6px 14px rgba(0,0,0,.5)}
+.th-japan .tbl .tnb,.th-japan .tbl .thead .tinfo,.th-japan .tbl .tadv .tap,.th-japan .tbl .tedit{background:rgba(14,12,8,.9);border-color:rgba(200,64,47,.6)}
+.th-japan .tbl .tshot{background:linear-gradient(135deg,#d9533f,#9c2a1c);color:#fff}
+.th-japan .tbl .tagari .ron{background:linear-gradient(135deg,#c8402f,#7d1c12)}
+.th-japan .tbl .tagari .tsumo{background:linear-gradient(135deg,#2b2b2b,#0e0e0e)}
+.th-japan #fin{background:#0d0b06}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/07 22:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/07 23:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1149,8 +1261,8 @@ body.th-ai{--bamboo:#2b4c7e;--bamboo2:#1a2f52;--face:#fbf8f0;--face2:#ece5d4}
   <div class="sheetbg" id="sheetBg"></div>
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
-    <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button></div></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/07 22:47</b></div>
+    <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
+    <div class="card buildrow"><span>更新日時</span><b>2026/12/07 23:42</b></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
