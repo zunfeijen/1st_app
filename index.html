@@ -1125,10 +1125,17 @@ body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
 .th-japan .tbl .tagari .ron{background:linear-gradient(135deg,#c8402f,#7d1c12)}
 .th-japan .tbl .tagari .tsumo{background:linear-gradient(135deg,#2b2b2b,#0e0e0e)}
 .th-japan #fin{background:#0d0b06}
+
+/* 卓の置物：卓の上に立てる */
+.tbl .tdecos{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d}
+.tbl .tdeco{position:absolute;width:calc(var(--BC,var(--B)) * .17 * var(--z));height:calc(var(--BC,var(--B)) * .17 * var(--z));margin-left:calc(var(--BC,var(--B)) * -.085 * var(--z));margin-top:calc(var(--BC,var(--B)) * -.17 * var(--z));
+  display:flex;align-items:flex-end;justify-content:center;font-size:calc(var(--BC,var(--B)) * .13 * var(--z));line-height:1;transform-origin:50% 100%;transform:translateZ(2px) rotateX(calc(var(--RX) * -1));filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+.tbl .tdeco.svg svg{width:100%;height:100%}
+.tbl .tdeco.flip svg{transform:scaleX(-1)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/07 23:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 00:02</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1144,6 +1151,7 @@ body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
       <div class="tcenter" id="tcenter"></div>
       <div class="tstick" id="tStick" hidden></div>
       <div class="triver" id="triver"></div>
+      <div class="tdecos" id="tDeco"></div>
       <button type="button" class="triverbtn rvclr" id="tRvClr" hidden>河消去</button>
     </div>
   </div>
@@ -1262,7 +1270,7 @@ body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/07 23:42</b></div>
+    <div class="card buildrow"><span>更新日時</span><b>2026/12/08 00:02</b></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
@@ -5155,6 +5163,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
       + `<div class="mid" id="tMid"><b class="bc${S.bakaze}">${'東南西北'[S.bakaze - 27]}場</b><small>${S.honba}本場${S.kyotaku ? `・供託${S.kyotaku}` : ''}</small></div>`;
     $('tRvClr').hidden = !S.river.length;
+    renderDeco();
     $('tRvClr').onclick = e => { e.stopPropagation(); closeMenu(); S.river = []; tblNew = -1; render(); }; // 河の牌をすべて消す
     $('tcenter').onclick = e => { e.stopPropagation(); closeMenu(); rotDealer(); render(); }; // 外側をタップ：風が反時計回りに回る
     $('tMid').onclick = e => { e.stopPropagation(); closeMenu(); rotDealer(); render(); }; // 真ん中も：自風を切り替える
@@ -5540,6 +5549,30 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       tSel = null; render(); }, slot ? avail : t => cur === null || cur === undefined ? false : t === cur || (B(t) === B(cur) ? !isAka(t) || akaAll(t) < 1 : avail(t)), slot ? { onQ: () => { // 空き枠の「？」：残りの空き枠を全部ランダムに
       while (handN() < handNeed() + 1) { const t = randTile(avail); if (t === null) break; if (S.hand.length < handNeed()) { S.hand.push(t); S.hand.sort(bySort); } else S.win = t; }
       tSel = null; render(); } } : { noQ: true });
+  }
+  // 卓の置物（テーマごと）。卓の上に立てて置く
+  const SHISA = open => `<svg viewBox="0 0 64 72"><ellipse cx="32" cy="68" rx="26" ry="4" fill="rgba(0,0,0,.25)"/>
+    <rect x="10" y="58" width="44" height="10" rx="3" fill="#7a5a3a"/>
+    <path d="M16 58 Q14 38 24 32 L40 32 Q50 38 48 58 Z" fill="#c8693a"/>
+    <path d="M20 58 L20 48 Q22 44 26 46 L26 58 Z M38 58 L38 46 Q42 44 44 48 L44 58 Z" fill="#b35a2f"/>
+    <g fill="#a84e26">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const a = Math.PI * (0.95 + k * 0.122), x = 32 + Math.cos(a) * 19, y = 24 + Math.sin(a) * 17; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>`; }).join('')}</g>
+    <circle cx="32" cy="24" r="15" fill="#d9773f"/>
+    <circle cx="25" cy="20" r="4.2" fill="#fff"/><circle cx="39" cy="20" r="4.2" fill="#fff"/><circle cx="25.6" cy="20.6" r="2.2" fill="#222"/><circle cx="38.4" cy="20.6" r="2.2" fill="#222"/>
+    <path d="M22 13 Q25 10 28 13 M36 13 Q39 10 42 13" stroke="#7a3a18" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="32" cy="26" rx="5" ry="3.5" fill="#a84e26"/>
+    ${open ? '<path d="M23 30 Q32 42 41 30 Z" fill="#7a1d12"/><path d="M25 30 L27 33 L29 30 M35 30 L37 33 L39 30" fill="#fff"/>' : '<path d="M24 31 Q32 35 40 31" stroke="#7a1d12" stroke-width="2.4" fill="none" stroke-linecap="round"/>'}</svg>`;
+  const DECO = { // [中身, 左(%), 奥からの位置(%), 大きさ]
+    green: [['☕', 9, 64, 1], ['🀄', 85, 64, 1]], gold: [['🥂', 9, 64, 1], ['🕯️', 85, 64, 1]], sakura: [['🌸', 9, 64, 1], ['🍡', 85, 64, 1]],
+    neon: [['🕹️', 9, 64, 1], ['🎧', 85, 64, 1]], ai: [['🎐', 9, 64, 1], ['🍵', 85, 64, 1]],
+    spring: [['🌷', 9, 64, 1], ['🦋', 85, 66, .8], ['🌼', 80, 78, .8]], summer: [['🏮', 9, 64, 1], ['🍉', 85, 64, 1]],
+    autumn: [['🍁', 9, 64, 1], ['🌰', 85, 74, .85], ['🍄', 79, 66, .7]], winter: [['⛄', 9, 64, 1.1], ['🧣', 85, 74, .9]],
+    newyear: [['🎍', 7, 64, 1.1], ['🎍', 86, 64, 1.1], ['🍶', 80, 80, .7]], xmas: [['🎄', 9, 64, 1.15], ['🎁', 85, 74, .9]],
+    okinawa: [[SHISA(true), 9, 64, 1.1], [SHISA(false), 85, 64, 1.1, true], ['🌺', 15, 80, .6]],
+    china: [['🐉', 9, 64, 1.1], ['🏮', 85, 64, 1]], europe: [['🏰', 9, 64, 1.1], ['🍷', 85, 74, .9]], japan: [['🏯', 9, 64, 1.1], ['🍵', 85, 74, .85]] };
+  function renderDeco() {
+    const m = (document.body.className.match(/\bth-(\S+)/) || [])[1], list = DECO[m] || [], box = $('tDeco');
+    const key = m + ':' + list.length; if (box.dataset.k === key) return; box.dataset.k = key;
+    box.innerHTML = list.map(([c, x, y, z, flip]) => `<div class="tdeco${c.startsWith('<svg') ? ' svg' : ''}${flip ? ' flip' : ''}" style="left:${x}%;top:${y}%;--z:${z}">${c}</div>`).join('');
   }
   function syncRv() { // 河の一覧が出ている間：卓を右へずらして、左の一覧と河が重ならないように
     const tb = $('tbl'), pk = $('tpick'), on = !pk.hidden && pk.classList.contains('side');
