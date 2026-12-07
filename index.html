@@ -947,10 +947,76 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
 
 .tbl .thand .wwrap{margin-right:calc(var(--hw) * .63)}
 .tbl .thand .wwrap + .mg{margin-left:calc(var(--hw) * .1)}
+
+/* ===== テーマ ===== */
+.thchips{display:flex;flex-wrap:wrap;gap:8px}
+.thchips .thc{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-weight:700}
+.thchips .thc i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.thchips .thc.on{border-color:#ffd166;background:rgba(255,209,102,.18)}
+/* 手牌の上面・背も変数で */
+.tbl .thand .tile{box-shadow:0 calc(var(--hw) * -.15) 0 var(--face2),0 calc(var(--hw) * -.23) 0 var(--bamboo),0 4px 8px rgba(0,0,0,.35)}
+.tbl .thand .tile.sel{box-shadow:0 calc(var(--hw) * -.15) 0 var(--face2),0 calc(var(--hw) * -.23) 0 var(--bamboo),0 0 0 2px #fff,0 6px 12px rgba(0,0,0,.4)}
+
+/* 雀荘グリーン：緑のラシャ、木の枠、緑の牌の背、真鍮のボタン */
+body.th-green{--bamboo:#2e8b57;--bamboo2:#1d5c39;--face:#fbfaf3;--face2:#ece6d2}
+.th-green .tbl,.th-green #tbl{background:radial-gradient(ellipse at 50% 30%,#3d2a18 0%,#24180d 60%,#150e07 100%)}
+.th-green .tbl .tmat{background:radial-gradient(circle at 50% 45%,#3a8a5a 0%,#2c6e46 60%,#215636 100%);box-shadow:inset 0 0 0 calc(var(--B) * .014) #6b4423,inset 0 0 0 calc(var(--B) * .02) #3e2612,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-green .tbl .tcenter{background:linear-gradient(160deg,#4a3420,#2a1c0f);box-shadow:0 0 0 2px #a07a3c,0 6px 14px rgba(0,0,0,.5)}
+.th-green .tbl .tnb,.th-green .tbl .thead .tinfo,.th-green .tbl .tadv .tap,.th-green .tbl .tedit{background:rgba(38,24,12,.88);border-color:rgba(214,170,92,.55)}
+.th-green .tbl .tshot{background:linear-gradient(135deg,#d6aa5c,#8f6a26);box-shadow:0 6px 16px rgba(60,40,10,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.th-green .tbl .tagari .tsumo{background:linear-gradient(135deg,#3a9a62,#1f6a40)}
+.th-green #fin{background:#14100a}
+
+/* 漆黒と金：黒漆の卓、金の縁、黒い牌の背、金のボタン */
+body.th-gold{--bamboo:#1b1b1d;--bamboo2:#000;--face:#fffdf6;--face2:#efe9d8}
+.th-gold .tbl,.th-gold #tbl{background:radial-gradient(ellipse at 50% 25%,#2a2620 0%,#121110 60%,#060606 100%)}
+.th-gold .tbl .tmat{background:radial-gradient(circle at 50% 40%,#2a2a2e 0%,#1b1b1f 60%,#121214 100%);box-shadow:inset 0 0 0 calc(var(--B) * .006) #e3c46a,inset 0 0 0 calc(var(--B) * .016) #1b1b1f,inset 0 0 0 calc(var(--B) * .02) #8f6f22,inset 0 0 calc(var(--B) * .1) rgba(0,0,0,.6)}
+.th-gold .tbl .tcenter{background:linear-gradient(160deg,#1c1c1f,#0b0b0c);box-shadow:0 0 0 2px #c9a64a,0 6px 14px rgba(0,0,0,.6)}
+.th-gold .tbl .tnb,.th-gold .tbl .thead .tinfo,.th-gold .tbl .tadv .tap,.th-gold .tbl .tedit{background:rgba(10,10,10,.9);border-color:rgba(201,166,74,.7);color:#f3e3b0}
+.th-gold .tbl .tshot{background:linear-gradient(135deg,#f0d27a,#a77d1e);color:#1a1406;box-shadow:0 6px 16px rgba(120,90,20,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.th-gold .tbl .tagari .ron{background:linear-gradient(135deg,#b3202a,#6e0f15)}
+.th-gold .tbl .tagari .tsumo{background:linear-gradient(135deg,#e3c46a,#a77d1e);color:#1a1406}
+.th-gold #fin{background:#0a0a0a}
+
+/* 桜：桜色の卓、白木の縁、桜色の牌の背、やわらかいボタン */
+body.th-sakura{--bamboo:#e58aa5;--bamboo2:#b85a78;--face:#fffafb;--face2:#f6e7eb}
+.th-sakura .tbl,.th-sakura #tbl{background:radial-gradient(ellipse at 50% 30%,#6b3550 0%,#4a2338 60%,#2c1322 100%)}
+.th-sakura .tbl .tmat{background:radial-gradient(circle at 50% 45%,#d47a96 0%,#bf5f7d 60%,#a44c69 100%);box-shadow:inset 0 0 0 calc(var(--B) * .014) #f1dcc4,inset 0 0 0 calc(var(--B) * .02) #c9a582,inset 0 0 calc(var(--B) * .08) rgba(60,10,30,.35)}
+.th-sakura .tbl .tmat::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.18;
+  background:radial-gradient(circle at 20% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 70%,#fff 0 2px,transparent 3px),radial-gradient(circle at 85% 20%,#fff 0 1.5px,transparent 2.5px);background-size:120px 120px}
+.th-sakura .tbl .tcenter{background:linear-gradient(160deg,#5a2a40,#341626);box-shadow:0 0 0 2px #f1dcc4,0 6px 14px rgba(0,0,0,.45)}
+.th-sakura .tbl .tnb,.th-sakura .tbl .thead .tinfo,.th-sakura .tbl .tadv .tap,.th-sakura .tbl .tedit{background:rgba(60,22,40,.86);border-color:rgba(255,200,215,.5)}
+.th-sakura .tbl .tshot{background:linear-gradient(135deg,#f29ab4,#c2557a)}
+.th-sakura .tbl .tagari .tsumo{background:linear-gradient(135deg,#8a6bc4,#5a3f94)}
+.th-sakura #fin{background:#24101b}
+
+/* ネオン：暗い卓に光る格子、光る縁取りのボタン、水色の牌の背 */
+body.th-neon{--bamboo:#19d3e6;--bamboo2:#0a7f8c;--face:#f7fbff;--face2:#e3edf5}
+.th-neon .tbl,.th-neon #tbl{background:radial-gradient(ellipse at 50% 30%,#141640 0%,#0a0b24 60%,#04040f 100%)}
+.th-neon .tbl .tmat{background:repeating-linear-gradient(0deg,rgba(25,211,230,.13) 0 1px,transparent 1px calc(var(--B) * .06)),repeating-linear-gradient(90deg,rgba(25,211,230,.13) 0 1px,transparent 1px calc(var(--B) * .06)),radial-gradient(circle at 50% 45%,#1b1d52 0%,#121338 70%,#0b0c26 100%);
+  box-shadow:inset 0 0 0 calc(var(--B) * .006) #19d3e6,inset 0 0 calc(var(--B) * .03) rgba(25,211,230,.55),inset 0 0 calc(var(--B) * .1) rgba(0,0,0,.6)}
+.th-neon .tbl .tcenter{background:#0b0c26;box-shadow:0 0 0 2px #ff3ea5,0 0 14px rgba(255,62,165,.6)}
+.th-neon .tbl .tnb,.th-neon .tbl .thead .tinfo,.th-neon .tbl .tadv .tap,.th-neon .tbl .tedit{background:rgba(6,7,24,.88);border-color:#19d3e6;box-shadow:0 0 8px rgba(25,211,230,.35)}
+.th-neon .tbl .tshot{background:#0b0c26;border:2px solid #ff3ea5;box-shadow:0 0 16px rgba(255,62,165,.7),inset 0 0 10px rgba(255,62,165,.35)}
+.th-neon .tbl .tagari .ron{background:#0b0c26;border:2px solid #ff3ea5;box-shadow:0 0 12px rgba(255,62,165,.6)}
+.th-neon .tbl .tagari .tsumo{background:#0b0c26;border:2px solid #19d3e6;box-shadow:0 0 12px rgba(25,211,230,.6)}
+.th-neon .tbl .tagari .riichi{background:#0b0c26;border:2px solid #ffd166;box-shadow:0 0 12px rgba(255,209,102,.6)}
+.th-neon #fin{background:#05051a}
+
+/* 藍と朱：藍染めの卓に青海波、藍の牌の背、朱のボタン */
+body.th-ai{--bamboo:#2b4c7e;--bamboo2:#1a2f52;--face:#fbf8f0;--face2:#ece5d4}
+.th-ai .tbl,.th-ai #tbl{background:radial-gradient(ellipse at 50% 30%,#22304d 0%,#141d30 60%,#0a0f1a 100%)}
+.th-ai .tbl .tmat{background:radial-gradient(circle at 50% 100%,transparent 30%,rgba(255,255,255,.07) 31% 34%,transparent 35% 44%,rgba(255,255,255,.07) 45% 48%,transparent 49%) 0 0 / calc(var(--B) * .08) calc(var(--B) * .04),
+  radial-gradient(circle at 50% 45%,#2f4f82 0%,#263f69 60%,#1d3154 100%);box-shadow:inset 0 0 0 calc(var(--B) * .012) #c8402f,inset 0 0 0 calc(var(--B) * .018) #1d3154,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
+.th-ai .tbl .tcenter{background:linear-gradient(160deg,#1b2a45,#0e1626);box-shadow:0 0 0 2px #c8402f,0 6px 14px rgba(0,0,0,.5)}
+.th-ai .tbl .tnb,.th-ai .tbl .thead .tinfo,.th-ai .tbl .tadv .tap,.th-ai .tbl .tedit{background:rgba(14,22,38,.88);border-color:rgba(200,64,47,.6)}
+.th-ai .tbl .tshot{background:linear-gradient(135deg,#d9533f,#9c2a1c)}
+.th-ai .tbl .tagari .tsumo{background:linear-gradient(135deg,#3d679f,#22406a)}
+.th-ai #fin{background:#0b111d}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/07 00:12</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/07 22:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1083,7 +1149,8 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
   <div class="sheetbg" id="sheetBg"></div>
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/07 00:12</b></div>
+    <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button></div></div>
+    <div class="card buildrow"><span>更新日時</span><b>2026/12/07 22:47</b></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
@@ -4339,6 +4406,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
   S.akaRule = !!store.get('mj_aka', false); // 赤ドラあり／なし
+  // テーマ（雀卓・牌の背・ボタンの色）。将来は買い切りの特典にする予定
+  const setTheme = k => { document.body.className = document.body.className.replace(/\bth-\S+/g, '').trim(); if (k && k !== 'std') document.body.classList.add('th-' + k);
+    document.querySelectorAll('#thChips .thc').forEach(b => b.classList.toggle('on', b.dataset.th === (k || 'std'))); store.set('mj_theme', k || 'std'); };
+  setTheme(store.get('mj_theme', 'std'));
+  document.querySelectorAll('#thChips .thc').forEach(b => b.onclick = () => { setTheme(b.dataset.th); renderTable(); });
 
   // ---------- 見本（テンプレート） ----------
   // 見本：内蔵（真上から）＋内蔵（立てた牌・置いた牌）＋この端末で登録・修正したもの
