@@ -1335,10 +1335,82 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
 .fin .ysec .totrow > .hf{font-size:22px}
 .fin .ysec .ptw{align-items:flex-end;text-align:right}
 .fin .fp > .tsec{display:none}
+
+/* ===== v144 ===== */
+:root{--selc:#ffd166}
+body.th-green{--selc:#e8c066}body.th-gold{--selc:#f0cf6a}body.th-sakura{--selc:#ff8fb8}body.th-neon{--selc:#ff3ea5}body.th-ai{--selc:#ff6b55}
+body.th-spring{--selc:#ffb7d0}body.th-summer{--selc:#ff7043}body.th-autumn{--selc:#ffab40}body.th-winter{--selc:#8fd3ff}body.th-newyear{--selc:#e8c25a}
+body.th-xmas{--selc:#ffd54f}body.th-okinawa{--selc:#ff7f6e}body.th-china{--selc:#e0b84f}body.th-europe{--selc:#e8c35a}body.th-japan{--selc:#e85a48}
+.tbl .thand .tile.sel,.tbl .triver .tile.sel,.tbl .tinfo .tile.sel,.tbl .thand .slot.sel{outline-color:var(--selc)}
+.tbl .thand .slot.sel{background:color-mix(in srgb,var(--selc) 18%,transparent)}
+/* もう一度タップで切る：ボタンの横、案内文字と同じ見た目 */
+.thint.cutw .cuth{position:absolute;transform:translateY(-50%);padding:0;border:0;background:none;font-size:11px;font-weight:400;color:#dfe7ef;text-shadow:0 1px 2px #000;white-space:nowrap}
+/* パネル：上がりと点数を横に、切る牌を大きく */
+.tbl .tadv .tap.wide.v2 .kvr{display:flex;gap:14px;flex:none}
+.tbl .tadv .tap.wide.v2 .kv .k2{width:auto;margin-right:4px}
+.tbl.land .tadv.many .tapw:not(.on) .tap.wide.v2 .kvr{grid-column:1 / 3}
+.tbl .tadv .tap.wide.v2 .ti{width:42px;padding:3px;border-radius:5px;box-shadow:0 -3px 0 #e6e0cf,0 -5px 0 #d4a246,0 3px 8px rgba(0,0,0,.5)}
+.tbl.land .tadv.many .tapw:not(.on) .tap.wide.v2 .ti{width:36px;grid-row:1 / 3}
+.tbl.land .tadv.many .tapw:not(.on) .tap.wide.v2 .pr1{grid-row:1}
+.tbl.land .tadv.many .tapw:not(.on) .tap.wide.v2 .kvr{grid-column:2;grid-row:2}
+/* 1回タップ：見た目はそのまま、受け入れ牌を全部（折り返し） */
+.tbl.land .tadv .tapw.on{height:auto}
+.tbl.land .tadv .tapw.on .tap.wide.v2{display:flex;flex-direction:row;align-items:center;gap:7px;padding:10px 9px 6px 6px}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .pm{display:flex;flex-direction:column;gap:1px;flex:1}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .ti{align-self:center;width:42px}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .kv .k{font-size:10px}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .kv b{font-size:13px}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .kv i{font-size:10px}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .r4{flex-direction:row;align-items:flex-start;gap:8px}
+.tbl.land .tadv .tapw.on .tap.wide.v2 .mts{flex-wrap:wrap;flex:1;justify-content:flex-start;gap:3px;row-gap:5px;padding-top:3px}
+.tbl.land .tadv.many .tapw.on .tap.wide.v2{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;row-gap:4px}
+.tbl.land .tadv.many .tapw.on .tap.wide.v2 .pm{display:contents}
+.tbl.land .tadv.many .tapw.on .tap.wide.v2 .ti{grid-column:1;grid-row:1 / 3;width:36px}
+.tbl.land .tadv.many .tapw.on .tap.wide.v2 .pr1{grid-column:2;grid-row:1}
+.tbl.land .tadv.many .tapw.on .tap.wide.v2 .kvr{grid-column:2;grid-row:2}
+.tbl.land .tadv.many .tapw.on .tap.wide.v2 .r4{grid-column:1 / 3;grid-row:3}
+/* テンパイの待ちパネル */
+.tbl .tadv .tap.wt2{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px 8px 10px;text-align:left;height:auto}
+.tbl .tadv .tap.wt2 .wti{flex:none;width:46px;height:auto;aspect-ratio:34 / 46;padding:3px;background:#fcfbf7;border-radius:6px;box-shadow:0 -4px 0 #e6e0cf,0 -6px 0 #d4a246,0 0 0 3px #ffd166,0 0 16px rgba(255,209,102,.75)}
+.tbl .tadv .tap.wt2 .wti svg{width:100%;height:100%;display:block}
+.tbl .tadv .tap.wt2 .pm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tbl .tadv .tap.wt2 .kv{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.tbl .tadv .tap.wt2 .kv .k{display:inline-block;width:2.8em;font-size:10px;color:#c9d6e3}
+.tbl .tadv .tap.wt2 .kv b{font-size:14px;color:#fff;font-weight:900}
+.tbl .tadv .tap.wt2 .kv i{font-style:normal;font-size:10px;color:#c9d6e3}
+.tbl .tadv .tap.wt2 .kv em{font-style:normal;font-size:10px;font-weight:800;margin-left:6px;padding:1px 5px;border-radius:5px;background:#6b46c1;color:#fff}
+.tbl .tadv .tap.wt2 .kv em.fu{background:#c0262d}
+.tbl.land .tadv .tapw:has(.wt2){min-width:0;flex:0 1 auto}
+/* 上がりの確認：上の段は1行、高さは固定 */
+.fin .fp{grid-template-rows:auto 172px minmax(0,1fr) auto}
+.fin .fp > .ftop{height:172px}
+.fin .ftop .sec{padding:6px 8px;gap:4px;align-items:center;justify-content:flex-start}
+.fin .ftop .ct{font-weight:800;font-size:14px;white-space:nowrap;text-align:center}
+.fin .ftop .fa{flex:none;display:flex;flex-direction:column;gap:4px}
+.fin .ftop .fa .cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fin .ftop .fa1{display:flex;gap:8px;align-items:flex-start}
+.fin .ftop .fa1 .ba{font-size:20px;padding:4px 10px}
+.fin .ftop .fa1 .hbbox > button{width:32px;height:32px;font-size:17px}
+.fin .ftop .fa1 .hbc > span{font-size:17px}
+.fin .ftop .jrow{display:flex;align-items:center;gap:6px}
+.fin .ftop .fa .w3d{width:96px;height:58px;perspective:260px}
+.fin .ftop .fa .w3dp{transform:rotateX(46deg) scale(.36)}
+.fin .ftop .jtx{font-size:12px;color:#dfe7ef;line-height:1.3;white-space:nowrap}
+.fin .ftop .jtx b{display:block;font-size:17px;color:#fff}
+.fin .ftop .fbox{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.fin .ftop .fbox .fmid{flex:1;display:flex;align-items:center;justify-content:center}
+.fin .ftop .fbox .seg button{min-width:48px;padding:6px 8px}
+.fin .ftop .fbox .rstick{margin:2px 0 4px}
+.fin .ftop .ipb{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 6px;border-radius:10px}
+.fin .ftop .fbox.need,.fin .ftop .ipb.need{box-shadow:0 0 0 2px #ff4d4d}
+.fin .ftop .fbox .num.big span{font-size:30px}
+
+.tbl.land .tadv.many .tap.wide.v2 .kvr{gap:8px}
+.tbl.land .tadv.many .tap.wide.v2 .kvr .kv .k{width:auto;margin-right:3px}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/09 00:30</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/09 01:16</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1365,11 +1437,11 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <!-- 手牌の彫り：溝の底は少し暗く、上の壁は影、下の縁は光る -->
     <filter id="carve" filterUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="100" color-interpolation-filters="sRGB">
-      <feOffset in="SourceAlpha" dy="2.2" result="dn"/>
+      <feOffset in="SourceAlpha" dy="-2.2" result="dn"/>
       <feGaussianBlur in="dn" stdDeviation=".55" result="dnb"/>
-      <feComposite in="SourceAlpha" in2="dnb" operator="out" result="topIn"/>
-      <feFlood flood-color="#160a05" flood-opacity=".82"/><feComposite in2="topIn" operator="in" result="shadow"/>
-      <feOffset in="SourceAlpha" dy=".7" result="lip0"/>
+      <feComposite in="SourceAlpha" in2="dnb" operator="out" result="botIn"/>
+      <feFlood flood-color="#160a05" flood-opacity=".82"/><feComposite in2="botIn" operator="in" result="shadow"/>
+      <feOffset in="SourceAlpha" dy="-.7" result="lip0"/>
       <feComposite in="lip0" in2="SourceAlpha" operator="out" result="lip1"/>
       <feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="lip1" operator="in" result="lip"/>
       <feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shadow"/></feMerge>
@@ -1487,7 +1559,7 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/09 00:30</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/09 01:16</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -5660,20 +5732,19 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         $('throw').querySelectorAll('.trec').forEach(t => { const q = lrect(t); if (q.left - R0.left < tw0 + 14) lim = Math.min(lim, q.top - 2); });
         const op = lrect(tm.offsetParent || tb); tm.style.left = (R0.left + 8 - op.left) + 'px'; tm.style.top = (lim - th0 - op.top) + 'px'; }
       // パネル：下端を手牌（三角）のすぐ上にそろえる。タップしたパネルは上へ大きく伸びる
-      let pBot = lrect($('throw')).top - R0.top - 4 - (advSel >= 0 ? hw * .42 : 0);
+      let pBot = lrect($('throw')).top - R0.top - 4 - hw * .42; // 選んだ牌が飛び出しても重ならない高さ（タップで動かない）
       const aw = adv.offsetWidth, ax0 = (W - aw) / 2, ax1 = (W + aw) / 2;
       [tm.querySelector('.gtx') || tm, $('tAgari').firstElementChild].forEach(el => { if (!el) return; const r = lrect(el); if (r.width && r.height && r.right - R0.left > ax0 - 6 && r.left - R0.left < ax1 + 6) pBot = Math.min(pBot, r.top - R0.top - 4); });
       tb.style.setProperty('--advBot', (H - pBot) + 'px');
       tb.style.setProperty('--advXH', Math.max(80, Math.min(pBot - (lrect($('tnav2')).bottom - R0.top) - 16, 240)) + 'px'); // 上のボタンの下まで（中央の表示には一時的に重なる）
       adv.querySelectorAll('.tap.wide.v2').forEach(tp => { // 受け入れ牌：横並び（大きくしたパネルは必要なら折り返す）
         const r4 = tp.querySelector('.r4'), mts = tp.querySelector('.mts'); if (!r4 || !mts) return;
-        const on = tp.classList.contains('on'), all = [...mts.querySelectorAll('.mt')]; let n = all.length;
+        const on = tp.parentElement.classList.contains('on'), all = [...mts.querySelectorAll('.mt')]; let n = all.length;
         mts.querySelectorAll('.more').forEach(x => x.remove()); all.forEach(x => x.style.display = '');
         const aw2 = mts.clientWidth || (r4.clientWidth - r4.querySelector('small').offsetWidth - 6), ah = on ? mts.clientHeight : 1e9;
-        if (!on) { const fit = Math.floor((aw2 + 3) / 18); if (fit < n) { n = Math.max(1, fit - 1); all.slice(n).forEach(x => x.style.display = 'none'); const m = document.createElement('i'); m.className = 'more'; m.textContent = '…'; mts.appendChild(m); } } // 入らない分は「…」（大きくすると全部）
-        let best = 8;
-        for (let rows = 1; rows <= (on ? 3 : 1); rows++) { const per = Math.ceil(n / rows), w = Math.min((aw2 - (per - 1) * (on ? 4 : 3) - 1) / per, ((ah - (rows - 1) * 4) / rows - 2) * 34 / 46); if (w > best) best = w; }
-        tp.style.setProperty('--mtw', Math.min(best, on ? hw * .8 : 22) + 'px'); });
+        const fit = Math.floor((aw2 + 3) / 18), k = fit < n ? Math.max(1, fit - 1) : n;
+        if (!on && k < n) { all.slice(k).forEach(x => x.style.display = 'none'); const m = document.createElement('i'); m.className = 'more'; m.textContent = '…'; mts.appendChild(m); } // 入らない分は「…」（1回タップで全部）
+        tp.style.setProperty('--mtw', Math.min(22, (aw2 - (k - 1) * 3 - 1) / k) + 'px'); });
     } else tb.style.setProperty('--advTop', (rvBot + rowH <= bot0 + 30 ? Math.max(rvBot, rvBot + (bot0 - rvBot - rowH) / 2) : Math.max(top0, top0 + (bot0 - top0 - rowH) / 2)) + 'px');
   }
   // ---- 鳴きの塊（卓で使う）：S.groups = [{tiles:[牌], side:横向きの位置(-1なし), ankan:暗槓}] ----
@@ -5936,7 +6007,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   let advKey = '', advVal = null, advSel = -1;
   const PLANS = ['おすすめ', '速攻', '好形', '高打点']; // プレイヤーが選べるのはこの3つ（＋指定なし）
   let plan = store.get('mj_plan', 'おすすめ'); if (!PLANS.includes(plan)) plan = 'おすすめ';
-  const TAGC = { '鳴いて染め': '#6b46c1', '速攻': '#2b6cb0', '高打点': '#c0262d', '好形': '#2f855a', '手なり': '#4a5568', '鳴き推奨': '#6b46c1', '染め（混一色）': '#dd6b20', '清一色': '#b45309', 'タンヤオ': '#38a169',
+  const TAGC = { '鳴いて染め': '#6b46c1', '鳴いて萬子染め': '#6b46c1', '鳴いて筒子染め': '#6b46c1', '鳴いて索子染め': '#6b46c1', '速攻': '#2b6cb0', '高打点': '#c0262d', '好形': '#2f855a', '手なり': '#4a5568', '鳴き推奨': '#6b46c1', '染め（混一色）': '#dd6b20', '清一色': '#b45309', 'タンヤオ': '#38a169',
     '七対子': '#d53f8c', '三色': '#0987a0', '一気通貫': '#805ad5', '役牌': '#b7791f', '対々和': '#4a5568', 'リーチ': '#f0a020', '上がり': '#c0262d', 'テンパイ': '#2b6cb0', '向聴が進む': '#4a5568' };
   const tagEm = t => `<em style="background:${TAGC[t] || '#2b6cb0'}${t === 'リーチ' || t === '役牌' ? ';color:#1d1d1d' : ''}">${t}</em>`;
   const YAOCHU = b => b >= 27 || b % 9 === 0 || b % 9 === 8;
@@ -6005,7 +6076,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         const mz = S.groups.every(g => g.ankan), already = S.river.some(r => r.side);
         const pct = (a, b) => Math.round(a / Math.max(1, b) * 100);
         const mkItems = (pk, stats) => pk.map(({ x, plans }) => { const st = stats && stats.get(x.discard);
-          return { tile: x.discard, plans, tags: (st && st.naki ? ['鳴いて染め'] : []).concat(tagOf({ x, plans }).filter(g => !(st && st.naki && g === '鳴き推奨'))), sh: x.shanten,
+          return { tile: x.discard, plans, tags: (st && st.naki ? [`鳴いて${['萬子', '筒子', '索子'][st.naki - 1] || ''}染め`] : []).concat(tagOf({ x, plans }).filter(g => !(st && st.naki && g === '鳴き推奨'))), sh: x.shanten,
             riichi: mz && x.shanten === 0 && !already,
             acc: x.shanten === 0 ? (x.waits || []).map(w => w.tile) : x.accept.map(a => a.tile),
             accN: x.shanten === 0 ? (x.waits || []).reduce((a, b) => a + b.left, 0) : x.ukeire,
@@ -6030,7 +6101,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         const st = settings(), ws = MJA.waits(bh(S.hand), S.melds, st, riverTiles()) || [], rv = riverTiles().map(B);
         if (!ws.length) return null;
         advVal = { kind: 'draw', items: ws.map(w => { const r = !w.ron.error ? w.ron : w.ronRiichi && !w.ronRiichi.error ? w.ronRiichi : null;
-          return { tile: w.tile, plans: ['待ち'], sh: -1, tags: [rv.includes(w.tile) ? 'フリテン' : r ? (r === w.ron ? 'ロン' : 'リーチで') + ' ' + ptsShort(r) : '役なし'], info: `残り${w.left}枚` }; }) };
+          const ts = !w.tsumo.error ? w.tsumo : w.tsumoRiichi && !w.tsumoRiichi.error ? w.tsumoRiichi : null;
+          return { tile: w.tile, plans: ['待ち'], sh: -1, wait: true, left: w.left, furi: rv.includes(w.tile), needR: !!r && r !== w.ron, ronS: r ? fmt(r.pts.ron || r.pts.winnerTotal) : null, tsS: ts ? ptsShort(ts) : null,
+            tags: [rv.includes(w.tile) ? 'フリテン' : r ? (r === w.ron ? 'ロン' : 'リーチで') + ' ' + ptsShort(r) : '役なし'], info: `残り${w.left}枚` }; }) };
       } else if (false) {
         const h13 = bh(S.hand), s0 = MJA.shanten(h13, S.melds.length);
         const vis = MJA.visibleCounts(h13, S.melds, riverTiles().concat(S.doraInd.map(B)));
@@ -6075,7 +6148,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         ci = (ci + k + 1) % acc.length;
       }
       if (acc.every(z => z.st.n >= N)) { // 打牌ごとに、期待値の高いほうの打ち方（門前・鳴いて染め）
-        const m = new Map(); acc.forEach(z => { const p = m.get(z.x.discard); if (!p || z.st.pts > p.pts) m.set(z.x.discard, Object.assign({}, z.st, { naki: !!z.naki })); });
+        const m = new Map(); acc.forEach(z => { const p = m.get(z.x.discard); if (!p || z.st.pts > p.pts) m.set(z.x.discard, Object.assign({}, z.st, { naki: z.naki ? z.naki.suit + 1 : 0 })); });
         done(m, o); renderTable(); return; }
       setTimeout(step, 0);
     };
@@ -6114,20 +6187,22 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     box.classList.toggle('many', a.items.length >= 3); box.classList.toggle('pending', !!a.pending);
     if (a.pending) { const c = document.createElement('div'); c.className = 'tcalc'; c.innerHTML = '<i></i>プランを計算中…'; box.appendChild(c); }
     a.items.forEach((x, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'tap' + (i === 0 ? ' best' : '') + (i === advSel ? ' on' : '') + (few && x.acc && x.acc.length ? ' wide v2' : '');
-      b.innerHTML = (few && x.acc && x.acc.length ? '' : `<span class="r1"><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`)
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tap' + (i === 0 && !x.wait ? ' best' : '') + (few && x.acc && x.acc.length ? ' wide v2' : '') + (x.wait ? ' wt2' : '');
+      if (x.wait) b.innerHTML = `<i class="ti wti">${TileArt.svg(x.tile)}</i><span class="pm"><span class="kv"><small class="k">残り</small><b>${x.left}</b><i>枚</i>${x.furi ? '<em class="fu">フリテン</em>' : x.needR ? '<em class="nr">リーチで</em>' : ''}</span>`
+        + `<span class="kv"><small class="k">ロン</small><b>${x.ronS || '役なし'}</b>${x.ronS ? '<i>点</i>' : ''}</span><span class="kv"><small class="k">ツモ</small><b>${x.tsS || '役なし'}</b>${x.tsS ? '<i>点</i>' : ''}</span></span>`;
+      else b.innerHTML = (few && x.acc && x.acc.length ? '' : `<span class="r1"><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`)
         + (few && x.acc && x.acc.length
           ? `<i class="ti">${TileArt.svg(x.tile)}</i><span class="pm"><span class="pr1"><b class="sh">${shName(x.sh)}</b><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`
-            + `<span class="kv"><small class="k">上がり</small><b>${x.winP != null ? x.winP : '…'}</b><i>%</i></span>`
-            + `<span class="kv"><small class="k">点数</small><b>${x.ptsV != null ? x.ptsV : x.winP === 0 ? '−' : '…'}</b><i>点</i></span>`
+            + `<span class="kvr"><span class="kv"><small class="k">上がり</small><b>${x.winP != null ? x.winP : '…'}</b><i>%</i></span>`
+            + `<span class="kv"><small class="k k2">点数</small><b>${x.ptsV != null ? x.ptsV : x.winP === 0 ? '−' : '…'}</b><i>点</i></span></span>`
             + `<span class="r4"><span class="kv"><small class="k">${x.sh === 0 ? '待ち' : '受け入れ'}</small><b>${x.accN != null ? x.accN : x.acc.length}</b><i>枚</i></span><span class="mts">${miniTiles(x.acc.slice(0, 14))}</span></span></span>`
           : i === advSel && x.acc && x.acc.length // 選んだパネル：説明の代わりに受け入れ牌（テンパイなら待ち牌）の絵
           ? `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><span class="r3"><small>${x.sh === 0 ? '待ち' : '受け入れ'}</small>${miniTiles(x.acc.slice(0, 8))}</span></span>`
           : `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><b class="sh">${shName(x.sh)}</b><small>${x.info}</small></span>`);
       b.onclick = e => { e.stopPropagation(); closeMenu(); tSel = null;
-        if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（縦に大きくして、手牌のその牌を上へ）
+        if (a.kind === 'draw') { advSel = -1; S.win = x.tile; render(); return; } // 待ちのパネル：1回で決める
+        if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（受け入れ牌を全部見せ、手牌のその牌を上へ）
         advSel = -1;
-        if (a.kind === 'draw') { S.win = x.tile; render(); return; }
         advCut(x); render(); }; // 2回目：切る
       const w = document.createElement('div'); w.className = 'tapw' + (i === advSel ? ' on' : '');
       w.innerHTML = `<div class="tpl">${x.plans.map(pl => `<b style="background:${planCol(pl)}">${pl}</b>`).join('')}</div>`;
@@ -6421,7 +6496,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 上がりの画面の手牌：枠に入る中で一番大きく（1列）
   function fitFinTiles(sec, w) {
     if (!sec || !w) return;
-    requestAnimationFrame(() => { const n = w.querySelectorAll('.tile').length + w.querySelectorAll('.grp, .win, .winslot').length * 0.4 + 0.5;
+    requestAnimationFrame(() => { const n = w.querySelectorAll('.tile:not(.winslot)').length + (w.querySelector('.winslot') ? 0 : 1) + w.querySelectorAll('.grp').length * 0.4 + 0.9; // 上がり牌の枠の有無で大きさが変わらないように
       const lb = sec.querySelector('.lbl'), avW = sec.clientWidth - 20, avH = sec.clientHeight - (lb ? lb.offsetHeight : 0) - 46;
       const tw = Math.max(20, Math.min(avW / n - 2, avH * 34 / 46, 64)); sec.style.setProperty('--ftw', tw + 'px'); });
   }
@@ -6459,28 +6534,25 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (FN.ri === true && FN.ip === null) miss.push('一発');
       const need = k => miss.includes(k) ? ' need' : '';
       const yn = v => v === true ? 1 : v === false ? 0 : -1;
-      const YN = [[1, '有り', 'yes'], [0, '無し', 'no']];
+      const YN = [[0, '無し', 'no'], [1, '有り', 'yes']]; // 有りを右に
       const d = dealerSeat();
       const winds = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}">${'東南西北'[seatWind(i) - 27]}</div>`).join('');
       const tsRow = FN.showTs ? `<div class="row${need('ツモ／ロン')}"><span>ツモ／ロン</span>${seg([[1, 'ツモ', 'tsumo'], [0, 'ロン', 'ron']], FN.ts === null ? -1 : FN.ts ? 1 : 0, 'ts', 'tsr')}</div>` : '';
       F.innerHTML = `<h2>上がりの確認</h2>
         <div class="ftop">
         <div class="sec fa">
-          <div class="bainfo"><span class="baw" id="finBa"><button type="button" class="ba ${BA_CLS(S.bakaze)}">${'東南'[S.bakaze - 27]}場</button></span>
-            <div class="hbbox"><button type="button" data-hb="-1">－</button><div class="hbc"><span>${S.honba}<small>本場</small></span>${STICK100}</div><button type="button" data-hb="1">＋</button></div></div>
-          <div class="w3d" id="finW4"><div class="w3dp">${winds}<div class="mid"><b class="bc${S.bakaze}">${'東南'[S.bakaze - 27]}場</b><small>${S.honba}本場</small></div></div></div>
+          <div class="fa1"><div class="cell"><div class="ct">場</div><span class="baw" id="finBa"><button type="button" class="ba ${BA_CLS(S.bakaze)}">${'東南'[S.bakaze - 27]}場</button></span></div>
+            <div class="cell"><div class="ct">本場</div><div class="hbbox"><button type="button" data-hb="-1">－</button><div class="hbc"><span>${S.honba}<small>本場</small></span>${STICK100}</div><button type="button" data-hb="1">＋</button></div></div></div>
+          <div class="cell fa2"><div class="ct">自風</div><div class="jrow"><div class="w3d" id="finW4"><div class="w3dp">${winds}<div class="mid"><b class="bc${S.bakaze}">${'東南'[S.bakaze - 27]}場</b><small>${S.honba}本場</small></div></div></div>
+            <div class="jtx">あなたは<b>${'東南西北'[S.jikaze - 27]}家</b>${S.jikaze === 27 ? '（親）' : ''}です</div></div></div>
         </div>
-        <div class="sec fb">${tsRow}
-          <div class="pair">
-            ${mz ? `<div class="cell${need('リーチ')}"><div class="ct">リーチ</div><div class="rstick">${FN.ri === true ? STICK1000 : '<span class="emptystick"></span>'}</div>${seg(YN, yn(FN.ri), 'ri', 'yn')}</div>` : ''}
-            <div class="cell"><div class="ct">ドラ総数</div><div class="num big"><button type="button" data-dr="-1">－</button><span>${totalDora(S.hand.concat(S.win !== null ? [S.win] : []))}</span><button type="button" data-dr="1">＋</button></div></div>
-          </div>
-          ${FN.ri === true ? `<div class="row${need('一発')}"><span>一発</span>${seg(YN, yn(FN.ip), 'ip', 'yn')}</div>` : ''}
+        ${FN.showTs ? `<div class="sec fbox${need('ツモ／ロン')}"><div class="ct">ツモ／ロン</div><div class="fmid">${seg([[1, 'ツモ', 'tsumo'], [0, 'ロン', 'ron']], FN.ts === null ? -1 : FN.ts ? 1 : 0, 'ts', 'tsr')}</div></div>` : ''}
+        ${mz ? `<div class="sec fbox${need('リーチ')}"><div class="ct">リーチ</div><div class="rstick">${FN.ri === true ? STICK1000 : '<span class="emptystick"></span>'}</div>${seg(YN, yn(FN.ri), 'ri', 'yn')}
+          ${FN.ri === true ? `<div class="ipb${need('一発')}"><div class="ct">一発</div>${seg(YN, yn(FN.ip), 'ip', 'yn')}</div>` : ''}</div>` : ''}
+        <div class="sec fbox"><div class="ct">ドラ総数</div><div class="fmid"><div class="num big"><button type="button" data-dr="-1">－</button><span>${totalDora(S.hand.concat(S.win !== null ? [S.win] : []))}</span><button type="button" data-dr="1">＋</button></div></div></div>
+        <div class="sec fbox"><div class="ct">${S.tsumo ? '海底摸月' : '河底撈魚'}</div><div class="fmid">${seg(YN, S.haitei ? 1 : 0, 'ha', 'yn')}</div>
+          ${S.tsumo && hasKan() ? `<div class="ct">嶺上開花</div><div class="fmid">${seg(YN, S.rinshan ? 1 : 0, 'rs', 'yn')}</div>` : ''}</div>
         </div>
-        <div class="sec fc">${tsRow ? `<div class="ghost">${tsRow}</div>` : ''}
-          <div class="hcell"><div class="ct">${S.tsumo ? '海底摸月' : '河底撈魚'}</div>${seg(YN, S.haitei ? 1 : 0, 'ha', 'yn')}</div>
-          ${S.tsumo && hasKan() ? `<div class="hcell"><div class="ct">嶺上開花</div>${seg(YN, S.rinshan ? 1 : 0, 'rs', 'yn')}</div>` : ''}
-        </div></div>
         <div class="sec hsec${need('上がり牌')}"><div class="lbl">手牌の確認${wi ? '' : '　<small>（牌をタップすると上がり牌にします）</small>'}${S.win === null ? '<span class="pickmsg">上がり牌を選択してください</span>' : ''}</div><div class="tiles" id="finT"></div></div>
         <div class="nav"><button type="button" data-nav="close">戻る</button><button type="button" class="go" data-nav="2"${miss.length ? ' disabled' : ''}>次へ</button></div>`;
       // 手牌（タップで上がり牌に）＋上がり牌（タップで手牌に戻す）＋鳴き
@@ -6531,8 +6603,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
           arr += `<path d="M200 220 L200 282" fill="none" stroke="#8a96a3" stroke-width="5" stroke-linecap="round" marker-end="url(#ahg)"/>`; // 長さは前の1/3
         }
         seats += `<text x="200" y="330" fill="#9fe3c4" font-size="30" font-weight="900" text-anchor="middle">＋${fmt(p.winnerTotal)}</text>`
+          + (S.tsumo ? `<text x="200" y="358" fill="#cfd8e2" font-size="17" font-weight="800" text-anchor="middle">（${each}）</text>` : '')
           + (S.oya ? `<g transform="translate(${200 - 22 - fmt(p.winnerTotal).length * 9.5 - 18} 319)"><circle r="15" fill="#e0262d"/><text y="5.5" fill="#fff" font-size="15" font-weight="900" text-anchor="middle">親</text></g>` : '');
-        const vb = S.tsumo ? '-40 140 480 205' : '0 205 400 140';
+        const vb = S.tsumo ? '-40 140 480 230' : '0 205 400 140';
         body = `<div class="sec ysec"><ul class="yk">${r.yaku.map(y => `<li><span>${y[0] === '門前清自摸和' ? '門前清自摸和（ツモ）' : y[0]}</span><span>${r.yakuman ? '役満' : y[1] + '飜'}</span></li>`).join('')}</ul>
             <div class="totrow"><div class="hf">${r.yakuman ? '役満' : `${r.fu}符 ${r.han}飜`}</div><div class="ptw">${p.label ? `<div class="hf lbl2">${p.label}</div>` : ''}<div class="pt">${fmt(p.winnerTotal)}<small>点</small></div>${S.honba || S.kyotaku ? `<div class="sub">${S.honba ? `${S.honba}本場込み` : ''}${S.honba && S.kyotaku ? '・' : ''}${S.kyotaku ? `供託${fmt(S.kyotaku * 1000)}点込み` : ''}</div>` : ''}</div></div></div>
           ${S.tsumo ? `<div class="sec fsec"><svg class="flow" viewBox="${vb}"><defs><marker id="ahr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff4d4d"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a96a3"/></marker></defs>${arr}${seats}</svg></div>` : ''}`;
@@ -6595,12 +6668,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (a === 'c') { cut(k, i); render(); } else if (a === 'n') naku(k, i)(); else { delTile(k, i); render(); } });
     bar.hidden = false;
     requestAnimationFrame(() => { const r = lrect(el), R0 = lrect($('tbl')), tr = el.querySelector('.trec'); let top = tr ? Math.min(r.top, lrect(tr).top) : r.top - r.width * .25;
-      const h = document.createElement('div'); h.className = 'thint keep'; // リーチのときと同じく「もう一度タップで切る」
-      h.innerHTML = `<span class="u cuth" style="left:${r.left + r.width / 2}px;top:${top - 4}px">もう一度タップで切る</span>`; $('tbl').appendChild(h); clampHint(h);
-      top = lrect(h.querySelector('span')).top;
       const bw = bar.offsetWidth, bh = bar.offsetHeight, W = $('tbl').clientWidth;
-      bar.style.left = Math.max(4, Math.min(W - bw - 4, r.left - R0.left + r.width / 2 - bw / 2)) + 'px';
-      bar.style.top = Math.max(4, top - R0.top - bh - 6) + 'px'; });
+      const bl = Math.max(4, Math.min(W - bw - 4, r.left - R0.left + r.width / 2 - bw / 2)), bt = Math.max(4, top - R0.top - bh - 6);
+      bar.style.left = bl + 'px'; bar.style.top = bt + 'px';
+      const h = document.createElement('div'); h.className = 'thint keep cutw'; h.innerHTML = '<span class="cuth">もう一度タップで切る</span>'; $('tbl').appendChild(h); // ボタンの横に、案内文字と同じ見た目で
+      const sp = h.firstChild, sw = sp.offsetWidth; sp.style.top = (bt + bh / 2) + 'px';
+      sp.style.left = (bl + bw + 8 + sw <= W - 4 ? bl + bw + 8 : bl - 8 - sw) + 'px'; });
   }
   $('tUndo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(-1); };
   $('tRedo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(1); };
