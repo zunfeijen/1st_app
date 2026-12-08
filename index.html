@@ -1153,7 +1153,7 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 19:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 19:43</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1289,7 +1289,7 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/08 19:35</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/08 19:43</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6992,7 +6992,6 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     return { x, y, unit: d.debug.w0 / rect.width };
   }
   // 選んだ牌の枠のどの辺（角）に触れたか
-  const edgeX = (t, side, y) => (side === 'l' ? t.x : t.x + t.w) + (t.skew || 0) * Math.min(1, Math.max(0, (y - t.y) / t.h));
   // 枠の四隅 [左上x,y, 右上x,y, 右下x,y, 左下x,y]（台形の枠ならそのまま、そうでなければ長方形＋傾きから）
   const quadOf = t => t.q ? t.q.slice() : [t.x, t.y, t.x + t.w, t.y, t.x + t.w + (t.skew || 0), t.y + t.h, t.x + (t.skew || 0), t.y + t.h];
   // 四隅から、外接する位置・大きさと傾きを合わせ直す（他の処理は x,y,w,h,skew も使うため）
@@ -7008,14 +7007,19 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     for (let i = 0; i < 4; i++) { const dd = Math.hypot(x - q[i * 2], y - q[i * 2 + 1]); if (dd < bd) { bd = dd; bi = i; } }
     return bi;
   }
+  // 辺に触れたか：四隅の四角形の各辺（上・右・下・左）までの距離で判定（傾いた枠・台形の枠でも正しく当たる）
   function hitEdges(t, x, y, tol) {
-    const inY = y > t.y - tol && y < t.y + t.h + tol, inX = x > t.x - tol && x < t.x + t.w + (t.skew || 0) + tol;
-    const e = {};
-    const dl = Math.abs(x - edgeX(t, 'l', y)), dr = Math.abs(x - edgeX(t, 'r', y));
-    const dt = Math.abs(y - t.y), db = Math.abs(y - (t.y + t.h));
-    if (inY && Math.min(dl, dr) < tol) e[dl <= dr ? 'l' : 'r'] = 1; // 近いほうの辺
-    if (inX && Math.min(dt, db) < tol) e[dt <= db ? 't' : 'b'] = 1;
-    return Object.keys(e).length ? e : null;
+    const q = quadOf(t), names = ['t', 'r', 'b', 'l'];
+    let best = null, bd = tol;
+    for (let j = 0; j < 4; j++) {
+      const ax = q[j * 2], ay = q[j * 2 + 1], bx = q[(j * 2 + 2) % 8], by = q[(j * 2 + 3) % 8];
+      const ex = bx - ax, ey = by - ay, L2 = ex * ex + ey * ey || 1;
+      const u = ((x - ax) * ex + (y - ay) * ey) / L2;
+      if (u < -0.15 || u > 1.15) continue; // 辺の範囲の外
+      const cu = Math.max(0, Math.min(1, u)), dd = Math.hypot(x - (ax + ex * cu), y - (ay + ey * cu));
+      if (dd < bd) { bd = dd; best = names[j]; }
+    }
+    return best ? { [best]: 1 } : null;
   }
   // 左右の辺がくっついている隣の牌（切れ目を一緒に動かす）
   function neighbor(d, t, side) {
@@ -7029,8 +7033,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (!lastDetect || live || capturing) return;
     const p = toRot(e), d = lastDetect.d, t = d.tiles[fixIdx];
     // 角をつかんだら、その角だけを動かす（どんな形の四角形にもできる）。辺は今までどおり
-    const corner = t ? hitCorner(t, p.x, p.y, 22 * p.unit) : -1;
-    const edges = t ? (corner >= 0 ? { c: corner } : hitEdges(t, p.x, p.y, 18 * p.unit)) : null;
+    const corner = t ? hitCorner(t, p.x, p.y, 20 * p.unit) : -1;
+    const edges = t ? (corner >= 0 ? { c: corner } : hitEdges(t, p.x, p.y, 26 * p.unit)) : null;
     drag = { sx: e.clientX, sy: e.clientY, moved: false, edges, t, p0: p, q0: t ? quadOf(t) : null,
       orig: t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null,
       nl: edges && edges.l && !t.q ? neighbor(d, t, 'l') : null, nr: edges && edges.r && !t.q ? neighbor(d, t, 'r') : null };
