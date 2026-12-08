@@ -1138,10 +1138,22 @@ body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
 .tbl .tdecoimg{position:absolute;inset:0;pointer-events:none;z-index:2}
 .tbl .tdecoimg .tdi{position:absolute;display:block}
 .tbl.rvmode .tdecoimg{display:none}
+
+/* 開発者モード */
+body:not(.dev) .devonly{display:none!important}
+body:not(.dev) .camov .devb{display:none}
+.camov .cvbar.done .devb{background:linear-gradient(135deg,#2f855a,#1c5c3c);border-color:#2f855a}
+.camov .cvbar.done .devb:disabled{opacity:.6}
+.sheet .devrow{display:flex;justify-content:space-between;align-items:center;font-size:14px;border:1px dashed #ffd166}
+.sheet .devrow button{padding:6px 12px;border-radius:10px}
+.sheet #buildRow{cursor:default;user-select:none;-webkit-user-select:none}
+#toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);z-index:1000;padding:10px 18px;border-radius:20px;background:rgba(8,16,26,.92);color:#fff;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+#toast.on{opacity:1;transform:translateX(-50%)}
+body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translateX(50%)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 00:14</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 19:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1168,7 +1180,7 @@ body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
 <div class="camov" id="camov" aria-label="撮影">
   <div class="cvtop" id="cvTop"></div>
   <div class="cvbar shoot"><button type="button" class="cvback" id="cvBack">戻る</button><button type="button" class="cvshut" id="cvShut" aria-label="撮影"></button></div>
-  <div class="cvbar done"><button type="button" id="cvRetake">撮り直し</button><button type="button" id="cvEdit">牌の修正</button><button type="button" class="ok" id="cvOk">OK</button></div>
+  <div class="cvbar done"><button type="button" id="cvRetake">撮り直し</button><button type="button" id="cvEdit">牌の修正</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
 </div>
 <div class="fin" id="fin" hidden><div class="fp" id="finBody"></div></div>
 <div class="tabs" id="tabs">
@@ -1277,7 +1289,8 @@ body.th-japan{--bamboo:#c8402f;--bamboo2:#8a2418}
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow"><span>更新日時</span><b>2026/12/08 00:14</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/08 19:35</b></div>
+    <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
@@ -6928,6 +6941,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   $('cvBack').onclick = e => { e.stopPropagation(); camClose(); render(); };
   $('cvRetake').onclick = e => { e.stopPropagation(); camOpen(captureKind); };
   $('cvEdit').onclick = e => { e.stopPropagation(); camToHand(); S._justShot = false; const rv = captureKind === 'river'; camClose(); editMode = !rv; tSel = null; advSel = -1; render(); };
+  $('cvRight').onclick = async e => { e.stopPropagation(); const b = $('cvRight'); if (b.disabled) return; b.disabled = true; b.textContent = '保存中…';
+    try { await $('btnConfirm').onclick(); b.textContent = '保存しました'; } catch (err) { b.textContent = '保存できませんでした'; b.disabled = false; } };
   $('cvOk').onclick = e => { e.stopPropagation(); camToHand(); camClose(); editMode = false; tSel = null; $('tpick').hidden = true; render(); };
   window.addEventListener('resize', () => setTimeout(() => { fitStage(); renderTable(); }, 60));
   $('btnFile').onclick = () => { captureKind = 'hand'; stopLive(); stopCapture(); $('filePhoto').click(); };
@@ -7709,6 +7724,7 @@ self.onmessage = async ev => {
   // 読み取りが終わったら：手入力の欄を閉じ、結果が見えるところまで送る
   function afterRecognized(ok) {
     $('btnPhotoTxt').textContent = '撮り直す';
+    { const b = $('cvRight'); b.disabled = !lastDetect; b.textContent = '✅ 今の牌は正しい'; } // 開発者モード：読み取りが正しければ学習データに保存
     if (camov.classList.contains('on')) { camMode('done'); stage.classList.remove('pv'); fitStage(); setTimeout(fitStage, 50); }
     if (ok && tabNote) { camStatus($('camStatus').textContent + '　' + tabNote); tabNote = ''; }
     if (!ok) return;
@@ -7752,6 +7768,17 @@ self.onmessage = async ev => {
   // 設定シート
   new MutationObserver(() => { orient(); lockOri($('fin').hidden ? 'landscape' : 'portrait'); }).observe($('fin'), { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('pointerdown', () => lockOri($('fin').hidden ? 'landscape' : 'portrait'), { once: true });
+  // 開発者モード：設定の「更新日時」を7回続けてタップで切り替え（スマホの開発者向けオプションと同じ方式）
+  const setDev = on => { document.body.classList.toggle('dev', on); store.set('mj_dev', on); };
+  setDev(!!store.get('mj_dev', false));
+  ['roi', 'aiPanel'].forEach(id => { const c = $(id) && $(id).closest('.card'); if (c) c.classList.add('devonly'); }); // 認識の設定とAIの学習は開発者向け
+  { let n = 0, t0 = 0; $('buildRow').onclick = () => { const now = Date.now(); n = now - t0 < 1500 ? n + 1 : 1; t0 = now;
+      const on = document.body.classList.contains('dev');
+      if (n >= 7) { n = 0; setDev(!on); toast(on ? '開発者モードをOFFにしました' : '開発者モードをONにしました'); }
+      else if (n >= 3 && !on) toast(`あと${7 - n}回で開発者モード`); }; }
+  $('devOff').onclick = () => { setDev(false); toast('開発者モードをOFFにしました'); };
+  function toast(msg) { let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); }
   const openSheet = on => { $('settingsSheet').classList.toggle('open', on); $('settingsSheet').setAttribute('aria-hidden', on ? 'false' : 'true'); document.body.style.overflow = on ? 'hidden' : ''; updateMini(); };
   $('btnSettings').onclick = () => openSheet(true);
   $('sheetClose').onclick = () => openSheet(false);
