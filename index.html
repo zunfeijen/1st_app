@@ -1153,7 +1153,7 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 19:43</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/08 19:51</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1289,7 +1289,7 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/08 19:43</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/08 19:51</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -4934,7 +4934,19 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 赤5：手牌・上がり牌では 34 赤5萬・35 赤5筒・36 赤5索 として持ち、計算に渡すときは普通の5に戻す（赤ドラは別に数える）
   const AKA = [34, 35, 36], FIVE = [4, 13, 22];
   const B = t => t >= 34 ? FIVE[t - 34] : t, bh = a => a.map(B), isAka = t => t >= 34;
-  const bySort = (a, b) => B(a) - B(b) || a - b;
+  // 手牌の並べ方：撮影した写真で萬子・筒子・索子・字牌の左右の並びがはっきりしていれば、その順に並べる（S.suitOrder）
+  const suitOf = b => b < 27 ? (b / 9 | 0) : 3;
+  const sortKey = t => { const b = B(t), s = suitOf(b), o = S.suitOrder; return (o ? o.indexOf(s) : s) * 9 + (b < 27 ? b % 9 : b - 27); };
+  const bySort = (a, b) => sortKey(a) - sortKey(b) || a - b;
+  // 写真の牌（左から）のグループ順。どれかの種類が2か所以上に分かれていれば、はっきりしないので null（今まで通りの順）
+  function photoSuitOrder(items) {
+    const ss = (items || []).filter(t => t && t.tile != null && t.tile >= 0 && !t.back).slice()
+      .sort((a, b) => (a.x + a.w / 2) - (b.x + b.w / 2)).map(t => suitOf(B(t.tile)));
+    const runs = []; ss.forEach(x => { if (runs[runs.length - 1] !== x) runs.push(x); });
+    if (runs.length < 2 || new Set(runs).size !== runs.length) return null;
+    const o = runs.concat([0, 1, 2, 3].filter(x => !runs.includes(x)));
+    return o.join() === '0,1,2,3' ? null : o;
+  }
   const S = {
     tab: 'score',
     hand: [], win: null, melds: [], pend: [], river: [], mode: 'hand', doraInd: [], uraInd: [], akaRule: false,
@@ -6491,6 +6503,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (!countState(it).ok) { S.winHint = false; S.hand = []; S.win = null; S.melds = []; S.pend = []; S.mode = 'hand'; return false; }
     if (!live) S._justShot = true; // 撮影した手が上がりの形なら、卓の表示のあと最終確認へ
     const tid = t => S.akaRule && t.aka && FIVE.includes(t.tile) ? AKA[FIVE.indexOf(t.tile)] : t.tile;
+    S.suitOrder = photoSuitOrder(it.hand);
     const hand = it.hand.map(tid), melds = it.melds.filter(m => m.valid !== false).map(m => ({ type: m.type, tile: m.tile, ...(S.akaRule && m.items && m.items.some(t => t.aka) ? { aka: 1 } : {}) }));
     let win = it.win ? tid(it.win) : null;
     const need = 13 - 3 * melds.length;
@@ -6935,6 +6948,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const all = (it.hand || []).slice().sort((a, b) => a.x - b.x).map(tid).concat(it.win ? [tid(it.win)] : []).slice(0, 14);
     if (!all.length) return;
     S.groups = []; S.melds = []; S.pend = []; S._mgSig = '[]';
+    S.suitOrder = photoSuitOrder(it.hand);
     S.hand = all.slice(0, 13).sort(bySort); S.win = all.length > 13 ? all[13] : null;
   }
   $('cvShut').onclick = e => { e.stopPropagation(); if (capturing && video.videoWidth) captureFrame(); };
@@ -7822,7 +7836,7 @@ self.onmessage = async ev => {
     render();
   });
   $('reset').onclick = () => {
-    Object.assign(S, { hand: [], win: null, melds: [], pend: [], groups: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, honba: 0, otherRiichi: false, doraInd: [], uraInd: [],
+    Object.assign(S, { suitOrder: null, hand: [], win: null, melds: [], pend: [], groups: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, honba: 0, otherRiichi: false, doraInd: [], uraInd: [],
       riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false });
     endFix(); lastDetect = null; lastImg = null; S._liveKey = ''; history = []; showConfirm(false);
     stopCapture();
