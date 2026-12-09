@@ -1577,10 +1577,61 @@ body.th-xmas{--selc:#ffd54f}body.th-okinawa{--selc:#ff7f6e}body.th-china{--selc:
 .fin .ftop .fbox .seg button{white-space:nowrap}
 
 .fin .ftop .fag .baw .ba{white-space:nowrap}
+
+/* ===== v146 ===== */
+/* パネルの牌の字が斜めにならないように（i要素の斜体を消す） */
+.tbl .tadv .mt,.tbl .tadv .ti,.tbl .tadv i{font-style:normal}
+/* 選んだ牌：下の空きもタップできる */
+.tbl .thand .tile.sel::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(var(--hw) * .5)}
+/* 牌の一覧：？は東・白の下、右に説明 */
+.tbl.land .tpick:not(.side) .grid .qtile{grid-row:3;grid-column:11}
+.tbl.land .tpick:not(.side) .grid .qlab{grid-row:3;grid-column:12 / 15;align-self:center;justify-self:start;font-size:12px;color:#dfe7ef;line-height:1.3;padding-left:6px}
+.tbl.land .tpick:not(.side) .grid.aka .qlab{display:none}
+.tbl.land .tpick:not(.side) .grid > .tile:nth-child(35){grid-row:3;grid-column:12}
+.tbl.land .tpick:not(.side) .grid > .tile:nth-child(36){grid-row:3;grid-column:13}
+.tbl.land .tpick:not(.side) .grid > .tile:nth-child(37){grid-row:3;grid-column:14}
+.tbl .tpick .grid .qlab{display:none}
+.tbl.land .tpick:not(.side) .grid .qlab{display:block}
+/* 囲い：どちらも実線、色を分ける */
+.tbl .tpick .grid .tile.good{box-shadow:0 0 0 3px #ffb020;outline:none}
+.tbl .tpick .grid .tile.good2{box-shadow:0 0 0 3px #4cc3ff;outline:none}
+.tbl .tpick .tlegend .lg1{box-shadow:0 0 0 2px #ffb020;outline:none}
+.tbl .tpick .tlegend .lg2{box-shadow:0 0 0 2px #4cc3ff;outline:none}
+/* リーチボタン：金色＋後光 */
+.tbl .tagari .riichi.glow{position:relative;overflow:visible;background:linear-gradient(135deg,#ffe08a,#d4a017 55%,#a87908);color:#3a2600;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 0 0 2px #fff3c4,0 0 18px rgba(255,209,102,.8),0 4px 12px rgba(0,0,0,.4)}
+.tbl .tagari .riichi.glow > span{position:relative;z-index:2}
+.tbl .tagari .riichi.glow::before{content:'';position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.6) 0 8deg,rgba(255,226,140,0) 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:haloRotC 8s linear infinite}
+@keyframes haloRotC{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* 待ちの後光はパネルの中だけ */
+.tbl .tadv .tap.wt2{overflow:hidden}
+.tbl .tadv .tapw.on .tap.wt2 .halo::before{width:120px;height:120px;margin:-60px 0 0 -60px}
+/* 牌の出入りのアニメーション */
+.tbl .tile.tin{animation:tileIn .28s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes tileIn{from{opacity:0;transform:translateY(-35%) scale(.6)}to{opacity:1}}
+.tbl .triver .tile.tland{animation:tileLand .18s ease-out}
+@keyframes tileLand{from{filter:brightness(1.5)}to{filter:none}}
+.tbl .tfly{position:absolute;z-index:40;pointer-events:none;background:#fcfbf7;box-sizing:border-box;box-shadow:0 8px 16px rgba(0,0,0,.45);transform-origin:0 0}
+.tbl .tfly svg{width:100%;height:100%;display:block}
+/* スワイプ案内：上下の矢印は牌の中央、左右は牌に近づける（上下と同じすき間） */
+.tbl .tguide .gd{column-gap:3px;row-gap:3px}
+.tbl .tguide .gu,.tbl .tguide .gdn{position:relative;line-height:1}
+.tbl .tguide .gu b,.tbl .tguide .gdn b{font-weight:900}
+.tbl .tguide .gu em,.tbl .tguide .gdn em{font-style:normal;position:absolute;left:100%;top:0;margin-left:2px;white-space:nowrap}
+.tbl .tguide .gl,.tbl .tguide .gr{line-height:1}
+.tbl .tguide.mini .gtt{display:none}
+.tbl .tguide.mini .gd{grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;column-gap:2px;row-gap:1px}
+.tbl .tguide.mini .gu{grid-column:2;grid-row:1}.tbl .tguide.mini .gdn{grid-column:2;grid-row:3}
+.tbl .tguide.mini .gl{grid-column:1;grid-row:2;justify-self:end}.tbl .tguide.mini .gr{grid-column:3;grid-row:2;justify-self:start}
+.tbl .tguide.mini .gt{display:block;visibility:hidden;width:10px;height:6px;grid-column:2;grid-row:2}
+.tbl .tguide.mini .gu em,.tbl .tguide.mini .gdn em{margin-left:1px}
+/* 東場：枠の上下中央 */
+.tbl.land .thead .tinfo{align-items:center}
+.tbl .tinfo .row{align-items:center}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/09 02:24</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/09 21:39</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -1731,7 +1782,7 @@ body.th-xmas{--selc:#ffd54f}body.th-okinawa{--selc:#ff7f6e}body.th-china{--selc:
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/09 02:24</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/09 21:39</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -5850,7 +5901,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   orient();
   let pendGrp = null; // 鳴きの枠を足して、牌を選んでいる途中の塊
-  let advFold = !!store.get('mj_fold', false); // パネルを畳んでいるか
+  let advFold = !!store.get('mj_fold', false); // パネルを畳んでいるか（畳んでいてもプランの計算は続け、開いたらすぐ出す）
+  function applyFold() {
+    const fb = $('tFold'), adv = $('tAdv'), has = !!adv.childElementCount || advFold;
+    fb.hidden = !has || $('tbl').classList.contains('port');
+    adv.classList.toggle('folded', advFold); $('throw').classList.toggle('folded', advFold);
+    fb.innerHTML = advFold ? '▶<small>プラン</small>' : '◀<small>畳む</small>';
+    if (!advFold && adv.childElementCount) { const R0 = lrect($('tbl')), q = lrect(adv); if (q.height) fb.style.top = (q.top - R0.top + q.height / 2) + 'px'; } // パネルの上下中央
+  }
   let tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
   function tableLayout() {
     const tb = $('tbl'); if (!tb) return;
@@ -5902,7 +5960,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       tm.style.top = tm.style.left = '';
       const t0 = $('throw').querySelector(':scope > .tile, :scope > .slot');
       if (t0) { const r = lrect(t0), tw0 = tm.offsetWidth, th0 = tm.offsetHeight; let lim = r.top - hw * .25 - 3;
-        $('throw').querySelectorAll('.trec').forEach(t => { const q = lrect(t); if (q.left - R0.left < tw0 + 14) lim = Math.min(lim, q.top - 2); });
+        if (!advFold) $('throw').querySelectorAll('.trec').forEach(t => { const q = lrect(t); if (!q.width) return; if (q.left - R0.left < tw0 + 14) lim = Math.min(lim, q.top - 2); });
         const op = lrect(tm.offsetParent || tb); tm.style.left = (R0.left + 8 - op.left) + 'px'; tm.style.top = (lim - th0 - op.top) + 'px'; }
       // パネル：下端を手牌（三角）のすぐ上にそろえる。タップしたパネルは上へ大きく伸びる
       let pBot = lrect($('throw')).top - R0.top - 2 - hw * .3; // 選んだ牌が飛び出しても重ならない高さ（タップで動かない）
@@ -5925,9 +5983,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         if (!on && k < n) { all.slice(k).forEach(x => x.style.display = 'none'); const m = document.createElement('i'); m.className = 'more'; m.textContent = '…'; mts.appendChild(m); } // 入らない分は「…」（1回タップで全部）
         tp.style.setProperty('--mtw', Math.min(22, (aw2 - (k - 1) * 3 - 1) / k) + 'px'); });
       // パネルを畳むボタン（左端の上下中央）
-      const fb = $('tFold'), has = !!adv.childElementCount; fb.hidden = !has; adv.classList.toggle('folded', has && advFold); $('throw').classList.toggle('nofold', !advFold);
-      $('throw').classList.toggle('folded', has && advFold); fb.innerHTML = advFold ? '▶<small>プラン</small>' : '◀<small>畳む</small>';
-      fb.onclick = e => { e.stopPropagation(); advFold = !advFold; store.set('mj_fold', advFold); tableLayout(); };
+      applyFold();
     } else tb.style.setProperty('--advTop', (rvBot + rowH <= bot0 + 30 ? Math.max(rvBot, rvBot + (bot0 - rvBot - rowH) / 2) : Math.max(top0, top0 + (bot0 - top0 - rowH) / 2)) + 'px');
   }
   // ---- 鳴きの塊（卓で使う）：S.groups = [{tiles:[牌], side:横向きの位置(-1なし), ankan:暗槓}] ----
@@ -6157,7 +6213,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (S.win !== null && S.hand.length === need && S.groups.every(grpMeld)) { try { agari = MJA.shanten(bh(S.hand.concat([S.win])), S.melds.length) === -1; } catch (e) {} }
     const canR = !S.river.some(x => x.side) && n === need + 1 && S.groups.every(g => g.ankan) && riichiCands().size > 0;
     if (!canR) tblRiichi = false;
-    $('tAgari').innerHTML = (canR ? `<button type="button" class="riichi${tblRiichi ? ' on' : ''}" data-r="1">${tblRiichi ? 'やめる' : 'リーチ'}</button>` : '')
+    $('tAgari').innerHTML = (canR ? `<button type="button" class="riichi${tblRiichi ? ' on' : ' glow'}" data-r="1"><span>${tblRiichi ? 'やめる' : 'リーチ'}</span></button>` : '')
       + (agari ? '<button type="button" class="ron" data-t="0">ロン</button><button type="button" class="tsumo" data-t="1">ツモ</button>' : '');
     $('tAgari').querySelectorAll('[data-t]').forEach(b => b.onclick = e => { e.stopPropagation(); agariGo(b.dataset.t === '1'); });
     $('tAgari').querySelectorAll('[data-r]').forEach(b => b.onclick = e => { e.stopPropagation(); closeMenu(); tblRiichi = !tblRiichi; tSel = null; renderTable(); });
@@ -6173,12 +6229,23 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const over = [...Array(34).keys()].filter(b => usedCount(b) > 4);
     const msg = tot > lim ? `牌が${tot - lim}枚多すぎます（手牌と鳴きで${lim}枚まで）` : over.length ? `同じ牌が5枚以上あります（${over.map(b => NAMES[b]).join('・')}）` : '';
     $('tErr').hidden = !msg; $('tErr').textContent = msg;
-    $('tGuide').innerHTML = `<span class="gtt">スワイプ操作</span><span class="gd"><span class="gu">↑ 切る</span><span class="gm"><span class="gl">編集 ←</span><i class="gt">${TileArt.svg(31)}</i><span class="gr">→ 鳴く</span></span><span class="gdn">↓ 消去</span></span>`;
+    $('tGuide').innerHTML = `<span class="gtt">スワイプ操作</span><span class="gd"><span class="gu"><b>↑</b><em>切る</em></span><span class="gm"><span class="gl">編集 ←</span><i class="gt">${TileArt.svg(31)}</i><span class="gr">→ 鳴く</span></span><span class="gdn"><b>↓</b><em>消去</em></span></span>`;
     $('tGuide').classList.toggle('mini', !!store.get('mj_gmini', false));
     $('tmsg').innerHTML = `<span class="gtx">${editMode ? '編集したい牌を選んで、変更後の牌を選ぶ' : n < need + 1 ? `「＋」で牌を入れる（${n}/${need + 1}枚）` : '長押しで案内<br>2回タップで切る'}</span>`;
     if (false) $('tmsg').textContent = n < need + 1 ? `「＋」で牌を入れます（${n}/${need + 1}枚）` : '長押しで操作の案内・2回タップで切る';
     $('tUndo').disabled = hi <= 0; $('tRedo').disabled = hi >= hist.length - 1;
     renderAct(rc);
+    { // 牌が増えたら、その牌をふわっと出す
+      const cur = S.hand.concat(S.win !== null ? [S.win] : []);
+      if (prevHandIds) { const cnt = {}; prevHandIds.forEach(t => cnt[t] = (cnt[t] || 0) + 1);
+        const els = [...$('throw').querySelectorAll(':scope > .tile')]; const wt = $('throw').querySelector('.wwrap > .tile');
+        cur.forEach((t, j) => { if (cnt[t] > 0) cnt[t]--; else { const el = j < S.hand.length ? els[j] : wt; if (el) el.classList.add('tin'); } }); }
+      prevHandIds = cur;
+      const rvt = $('triver').querySelectorAll('.tile');
+      if (prevRiverLen >= 0 && S.river.length > prevRiverLen && !flyFrom && rvt.length) rvt[rvt.length - 1].classList.add('tin');
+      prevRiverLen = S.river.length;
+      if (flyFrom) { const f = flyFrom; flyFrom = null; requestAnimationFrame(() => requestAnimationFrame(() => flyTile(f))); }
+    }
     document.body.style.setProperty('--selc', S.bakaze === 28 ? '#ff8a3d' : '#3b8fe6'); // 選んだ牌の枠：東場は東場の色、南場は南場の色
     if (editMode) editPicker();
     else if (askTsumo) { askTsumo = false; if (S.win === null && S.hand.length === handNeed() && !S.river.some(x => x.side)) setTimeout(() => addMenu('tsumo'), 0); }
@@ -6544,7 +6611,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const gr = document.createElement('div'); gr.className = 'grid';
     [...Array(34).keys()].concat(S.akaRule ? AKA : []).forEach(t => { const el = tileEl(t, ok(t) ? '' : 'dis'); el.onclick = e => { e.stopPropagation(); onPick(t); }; gr.appendChild(el); });
     const q = document.createElement('button'); q.type = 'button'; q.className = 'qtile'; q.textContent = '？'; q.setAttribute('aria-label', 'ランダムな牌');
-    q.onclick = e => { e.stopPropagation(); if (q0.onQ) return q0.onQ(); const t = randTile(ok); if (t !== null) onPick(t); }; if (!q0.noQ) gr.appendChild(q);
+    q.onclick = e => { e.stopPropagation(); if (q0.onQ) return q0.onQ(); const t = randTile(ok); if (t !== null) onPick(t); };
+    if (!q0.noQ) { gr.appendChild(q); const ql = document.createElement('span'); ql.className = 'qlab'; ql.textContent = q0.onQ ? 'ランダムな牌で空枠を埋める' : 'ランダムな牌'; gr.appendChild(ql); }
+    gr.classList.toggle('aka', !!S.akaRule);
     pan.insertBefore(gr, pan.querySelector('.btns'));
     return () => gr.querySelectorAll('.tile').forEach((el, j) => el.classList.toggle('dis', !ok(j < 34 ? j : AKA[j - 34])));
   }
@@ -6562,7 +6631,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   const naku = (k, i) => () => { closeMenu(); const t = k === 'win' ? S.win : S.hand.splice(i, 1)[0]; if (k === 'win') S.win = null; joinGroup(t); render(); }; // 右へ：鳴きの塊へ
   function agariGo(tsumo) { openFin(tsumo); } // ロン・ツモ：最終確認へ
+  let flyFrom = null, prevHandIds = null, prevRiverLen = -1;
   function cut(k, i) { // 打牌：手牌（またはツモ牌）を河へ。ツモ牌は手牌に入り、ツモの枠は空く
+    try { const el = k === 'win' ? $('throw').querySelector('.wwrap > .tile') : $('throw').querySelectorAll(':scope > .tile')[i]; if (el) flyFrom = { r: lrect(el), R0: lrect($('tbl')), t: k === 'win' ? S.win : S.hand[i] }; } catch (e) {}
     let t;
     if (k === 'win') t = S.win; else { t = S.hand.splice(i, 1)[0]; if (S.win !== null) S.hand.push(S.win); }
     S.win = null; S.hand.sort(bySort);
@@ -6838,7 +6909,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   $('tpick').addEventListener('click', e => { if (e.target === $('tpick')) closeMenu(); }); // 一覧の外（卓の上）をタップ
   // 牌の一覧が出ているとき：一覧・＋の枠（編集モードでは手牌も）以外をタップしたら、一覧を閉じるだけ（押したボタンは働かない）
   let blockTap = false;
-  const tapOk = t => t.closest('#tpick') || t.closest('#throw .slot, #throw .mslot, #triver .slot, #tinfo .plus') || (editMode && t.closest('#throw .tile')) || ($('tbl').classList.contains('rvmode') && t.closest('#tHandBtn'));
+  const tapOk = t => t.closest('#tpick, #tFold') || t.closest('#throw .slot, #throw .mslot, #triver .slot, #tinfo .plus') || (editMode && t.closest('#throw .tile')) || ($('tbl').classList.contains('rvmode') && t.closest('#tHandBtn'));
   document.addEventListener('pointerdown', e => { blockTap = false;
     if ($('tpick').hidden || !e.target.closest('#tbl') || tapOk(e.target)) return;
     blockTap = true; e.stopPropagation(); e.preventDefault();
@@ -6885,6 +6956,18 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         cb.style.height = Math.max(18, $('tbl').clientHeight - (r.bottom - R0.top) - 4) + 'px'; cb.hidden = false;
         cb.onclick = e => { e.stopPropagation(); closeMenu(); tSel = null; advSel = -1; cut(k, i); render(); }; } });
   }
+  // 切った牌が河へ飛んでいく
+  function flyTile(f) {
+    const rv = $('triver').querySelectorAll('.tile'), dst = rv[rv.length - 1]; if (!dst) return;
+    const R0 = lrect($('tbl')), d = lrect(dst), s = f.r;
+    const c = document.createElement('div'); c.className = 'tfly'; c.innerHTML = TileArt.svg(f.t);
+    Object.assign(c.style, { left: (s.left - f.R0.left) + 'px', top: (s.top - f.R0.top) + 'px', width: s.width + 'px', height: s.height + 'px', padding: (s.width * .06) + 'px', borderRadius: (s.width * .125) + 'px' });
+    $('tbl').appendChild(c); dst.style.visibility = 'hidden';
+    const dx = (d.left - R0.left) - (s.left - f.R0.left), dy = (d.top - R0.top) - (s.top - f.R0.top), sc = d.width / s.width;
+    const a = c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(${(1 + sc) / 2})`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 1 }],
+      { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    a.onfinish = () => { c.remove(); dst.style.visibility = ''; dst.classList.add('tland'); };
+  }
   // 鳴きの牌を変える：チーはチーになる牌だけ、ポン・カンは塊の牌をまとめて変える
   function grpEdit(gi, ti) {
     const g = S.groups[gi], m = grpMeld(g) || {};
@@ -6894,6 +6977,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     tileGrid(pan, t => { g.tiles = g.tiles.map(() => t); tSel = null; $('tpick').hidden = true; render(); }, t => B(t) === B(g.tiles[0]) || usedCount(B(t)) + g.tiles.length <= 4, { noQ: true });
     pan.querySelector('.btns button').onclick = e => { e.stopPropagation(); closeMenu(); };
   }
+  $('tFold').onclick = e => { e.stopPropagation(); closeMenu(); advFold = !advFold; store.set('mj_fold', advFold); tableLayout(); };
   $('tGuide').onclick = e => { e.stopPropagation(); store.set('mj_gmini', !store.get('mj_gmini', false)); renderTable(); }; // 案内をタップ：小さく／元に
   $('tUndo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(-1); };
   $('tRedo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(1); };
