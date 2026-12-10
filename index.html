@@ -1859,7 +1859,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 02:12</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 02:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2019,7 +2019,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 02:12</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 02:17</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -7370,15 +7370,34 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       D.forEach(d => { d.el.addEventListener('pointerdown', down); d.el.addEventListener('click', e => e.stopPropagation()); });
     }
     // 卓の大きさが変わったら置き場所と範囲を決め直す
+    let lastBot = null, lay = null;
     function layout(Bw, BH, BC, seamBot) {
       build(); if (!wrap) return;
       const S = Math.max(16, BC * 0.06), cw = BC * 0.224, cy = BH * 0.03 + cw / 2, half = seamBot - cy;
       wrap.style.setProperty('--ds', S + 'px'); wrap.style.setProperty('--dk', S / (2 * H));
-      // 卓の左側（切れ目の外）で転がす：リセットで切れ目が開いても隠さなくてよい
-      const x0 = Bw * 0.06, x1 = Bw / 2 - half - S * .4, y0 = cy + half * .05, y1 = cy + half * .6; // 上の表示の下、パネルの上
+      lay = { Bw, BH, S, seamL: Bw / 2 - half }; cancelAnimationFrame(layout.t); layout.t = requestAnimationFrame(place); // パネルなどの位置が決まってから測る
+    }
+    // 画面上の点 → 卓の上の座標（卓は傾いているので、縦は探して求める）
+    function toLocal(sx, sy) {
+      const tb = $('tboard'), pr = document.createElement('i'); pr.style.cssText = 'position:absolute;width:0;height:0;left:0;top:0'; tb.appendChild(pr);
+      const at = (x, y) => { pr.style.left = x + 'px'; pr.style.top = y + 'px'; const r = pr.getBoundingClientRect(); return [r.left, r.top]; };
+      let lo = -lay.BH, hi = lay.BH * 2; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (at(lay.Bw / 2, m)[1] < sy) lo = m; else hi = m; }
+      const y = (lo + hi) / 2, a = at(0, y)[0], b = at(100, y)[0]; pr.remove(); return [(sx - a) / (b - a) * 100, y];
+    }
+    function place() {
+      if (!lay) return; const { S, seamL } = lay;
+      // 範囲：上は左上の表示の下端、下はパネル（選んでいない状態）の上端。左は卓の左端、右は切れ目
+      const info = $('tinfo').getBoundingClientRect(), pan = [...document.querySelectorAll('#tAdv .tapw:not(.on) .tap')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.left < info.right + 80);
+      let bot = pan.length ? Math.min(...pan.map(r => r.top)) : null; if (bot === null) bot = lastBot; if (bot === null) { const hr = $('throw').getBoundingClientRect(); bot = hr.top - 30; } lastBot = bot;
+      const top = info.bottom, mid = (top + bot) / 2;
+      const [, ly0] = toLocal(0, top), [, ly1] = toLocal(0, bot), [, lym] = toLocal(0, mid);
+      // サイコロ自身の高さ（画面では上に伸びる）の分だけ内側に
+      const x0 = S * .8, x1 = seamL - S * .8, y0 = Math.min(lym, ly0 + S * 1.5), y1 = Math.max(lym, ly1 - S * .8);
       box = { x0, x1, y0, y1, S, ob: { x0: -1e4, x1: -1e4, y0: -1e4, y1: -1e4 } };
-      const hx = x0 + (x1 - x0) * .36, hy = y0 + (y1 - y0) * .66; // 左上の表示にかからないよう、左下寄り
-      D.forEach((d, k) => { d.home = [hx + (k ? S * .85 : -S * .85), hy + (k ? S * .3 : -S * .2)]; if (d.rest && !d.thrown) { d.p = [d.home[0], d.home[1], S / 2]; } });
+      const hx = seamL / 2, hy = lym + S * .35; // 中心：卓の左端と切れ目の真ん中、上下は表示とパネルの真ん中（サイコロの見た目の中心が合うよう少し下げる）
+      D.forEach((d, k) => { d.home = [hx + (k ? S * .75 : -S * .75), hy + (k ? S * .25 : -S * .25)];
+        if (d.rest && !d.thrown) d.p = [d.home[0], d.home[1], S / 2];
+        else if (d.rest) { d.p[0] = Math.min(x1, Math.max(x0, d.p[0])); d.p[1] = Math.min(y1, Math.max(y0, d.p[1])); } });
       draw();
     }
     function draw() {
@@ -7403,7 +7422,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       D.forEach(d => {
         if (shaking) { // 振っている間：手の中で転がるように、円を描きながら弾んで回る
           const k = D.indexOf(d), ph = shT * 13, R0 = S * .45, mx = (D[0].home[0] + D[1].home[0]) / 2, my = (D[0].home[1] + D[1].home[1]) / 2; // 2個は同じ円を一緒に回る（ぶつからない間隔）
-          d.p = [mx + (k ? S * 1 : -S * 1) + Math.cos(ph) * R0, my + Math.sin(ph) * R0 * .55, S * (1.6 + .55 * Math.abs(Math.sin(shT * 19 + k * 1.3)))];
+          d.p = [mx + (k ? S * 1 : -S * 1) + Math.cos(ph) * R0, my + Math.sin(ph) * R0 * .55, S * (1.3 + .4 * Math.abs(Math.sin(shT * 19 + k * 1.3)))];
           d.w = [32 * Math.sin(shT * 5 + k), 32 * Math.cos(shT * 4.2 + k * 2), 18 * Math.sin(shT * 3.1 + k)];
         } else if (!d.rest) {
           d.age = (d.age || 0) + dt; if (d.age > 2.2) { const k = Math.exp(-(d.age - 2.2) * 4 * dt); d.v[0] *= k; d.v[1] *= k; d.w = d.w.map(x => x * k); } // 長く転がり続けないように、だんだん止める
