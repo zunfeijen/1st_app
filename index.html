@@ -1855,7 +1855,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tdice .dbody{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:scale3d(var(--dk),var(--dk),var(--dk))}
 .tbl .tdice .dp{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden;background:#fff}
 .tbl .tdice .dp svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tbl .tdice .dhit{position:absolute;left:0;top:0;width:calc(var(--ds) * 2);height:calc(var(--ds) * 2);cursor:pointer;touch-action:none}
+.tbl .tdice .dhit{position:absolute;left:0;top:0;width:calc(var(--ds) * 3);height:calc(var(--ds) * 3);cursor:pointer;touch-action:none}
 .tbl .tdice .dp > b{position:absolute;inset:0;background:#2a2620;opacity:0;pointer-events:none}
 /* ===== v155 ===== */
 /* 上がりの確認：◯家は囲いなし（押せる）、文字の下端をそろえる */
@@ -1889,7 +1889,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .fin .ftop .ykoff > :not(.yknote){opacity:.22;pointer-events:none}
 .fin .ftop .yknote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2;color:#ffd166;font-weight:900;font-size:15px;line-height:1.4;pointer-events:none}
 /* リー棒・100点棒が出てくる */
-.fin .ftop .rstick.pop .stick{animation:stickPop .6s cubic-bezier(.2,.8,.3,1.2)}
+.fin .ftop .rstick.pop .stick{animation:stickPop .3s cubic-bezier(.2,.8,.3,1.2)}
 @keyframes stickPop{0%{transform:translateX(60px) scaleX(.6);opacity:0;filter:brightness(2) drop-shadow(0 0 6px rgba(255,214,90,.9))}60%{transform:translateX(-4px);opacity:1}100%{transform:none;filter:none}}
 .fin .ftop .hbc .hbn{font-style:normal;display:inline-block}
 .fin .ftop .hbc.pop .hbn,.fin .ftop .hbc.pop .stick{animation:hbGrow .42s cubic-bezier(.3,1.5,.5,1)} /* 数字と点棒だけ少し大きくなる（色は変えない） */
@@ -1917,16 +1917,17 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tadv .tapw:not(.on) .tap.wide.v2 .mts{flex:1 1 0;min-width:0;clip-path:inset(-12px 0 -12px -12px)}
 /* 初期画面のリー棒：中央表示の一辺より少し短く、2倍の大きさで描いて縮める（くっきり） */
 .tbl .tstick{width:calc(var(--BC2) * .28 * .88);transform-origin:50% 0;transform:translate(-50%,0) translateZ(1px) scale(.5)}
-.tbl .tstick .sin{animation-delay:.22s;animation-fill-mode:backwards} /* 牌が流れてくるのより少し遅れて */
+.tbl .tstick .sin{animation-delay:.52s;animation-fill-mode:backwards} /* 牌が流れてくるのより少し遅れて */
 /* 上がりの確認のリー棒：行き過ぎてから戻る時間を半分に */
 @keyframes stickPop{0%{transform:translateX(60px) scaleX(.6);opacity:0;filter:brightness(2) drop-shadow(0 0 6px rgba(255,214,90,.9))}80%{transform:translateX(-2px);opacity:1}100%{transform:none;filter:none}}
 /* 左上の本場：数字を少し大きく、＋で弾む */
-.tbl .tinfo .hb .hbn{font-size:1.18em;display:inline-block;font-style:normal}
-.tbl .tinfo .hb .hbn.pop{animation:hbGrow .42s cubic-bezier(.3,1.5,.5,1)}
+.tbl .tpick .hbrow #tHb .hbn{font-size:1.35em;display:inline-block;font-style:normal;margin-right:2px} /* 本場の－＋：数字を大きく、＋で弾む */
+.tbl .tpick .hbrow #tHb .hbn.pop{animation:hbGrow .42s cubic-bezier(.3,1.5,.5,1)}
+/* 東場/南場：文字の上下中央（日本語の字の枠で中央に） */
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:46</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:58</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2086,7 +2087,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:46</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:58</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6439,7 +6440,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const isSel = (k, i) => tSel && tSel.k === k && tSel.i === i ? ' sel' : '';
     const del = (k, i) => () => { closeMenu(); animDel(k, i); };
     // 左上：場・本場・ドラ表示牌（「東場」「0本場」をタップで場と本場を選ぶ）
-    $('tinfo').innerHTML = `<div class="row"><span class="baw" id="tBaW"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button></span><button type="button" class="hb" id="tHbBtn"><span><b class="hbn${lastHb !== null && S.honba > lastHb ? ' pop' : ''}">${S.honba}</b>本場</span>${STICK100}</button></div><div class="row drow"><span class="dl">ドラ</span><div class="dts"></div></div>`;
+    $('tinfo').innerHTML = `<div class="row"><span class="baw" id="tBaW"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button></span><button type="button" class="hb" id="tHbBtn"><span>${S.honba}本場</span>${STICK100}</button></div><div class="row drow"><span class="dl">ドラ</span><div class="dts"></div></div>`;
     const drow = $('tinfo').querySelector('.dts');
     S.doraInd.forEach((t, i) => { const el = tileEl(MJA.doraOf(B(t)), isSel('dora', i).trim()); const dd = del('dora', i);
       swipeable(el, { tap: () => tileMenu('dora', i), down: dd, lab: { d: '消去' } }); /* ドラは下だけ */ drow.appendChild(el); });
@@ -6450,8 +6451,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
       + `<div class="mid" id="tMid"><b class="bc${S.bakaze}">${'東南西北'[S.bakaze - 27]}場</b><small>${S.honba}本場${S.kyotaku ? `・供託${S.kyotaku}` : ''}</small></div>`;
     if (lastBa !== null && lastBa !== S.bakaze) { const ob = lastBa; flipBa($('tBa'), `${'東南西北'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); }
-    lastBa = S.bakaze; lastHb = S.honba;
-    if (lastD !== null && lastD !== d) spinWinds($('tcenter')); lastD = d; // 自風が変わったら、各席の風の字が回って入れ替わる
+    lastBa = S.bakaze; lastHb = S.honba; centerInk($('tBa'));
     $('tRvClr').hidden = !S.river.length;
     renderDeco();
     $('tRvClr').onclick = e => { e.stopPropagation(); closeMenu(); S.river = []; tblNew = -1; render(); }; // 河の牌をすべて消す
@@ -7052,9 +7052,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   function baMenu(at) { // 本場を変える（左上の本場の真下に）
     const pan = menu(`
-      <div class="hbrow big"><button type="button" class="tbtn" data-h="-1">－</button><span id="tHb">${S.honba}本場</span><button type="button" class="tbtn" data-h="1">＋</button></div>`, at);
+      <div class="hbrow big"><button type="button" class="tbtn" data-h="-1">－</button><span id="tHb"><b class="hbn">${S.honba}</b>本場</span><button type="button" class="tbtn" data-h="1">＋</button></div>`, at);
     pan.querySelectorAll('[data-v]').forEach(b => b.onclick = e => { e.stopPropagation(); S.bakaze = +b.dataset.v; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); $('tpick').hidden = true; render(); });
-    pan.querySelectorAll('[data-h]').forEach(b => b.onclick = e => { e.stopPropagation(); S.honba = Math.max(0, S.honba + +b.dataset.h); $('tHb').textContent = `${S.honba}本場`; render(); });
+    pan.querySelectorAll('[data-h]').forEach(b => b.onclick = e => { e.stopPropagation(); S.honba = Math.max(0, S.honba + +b.dataset.h); $('tHb').innerHTML = `<b class="hbn${+b.dataset.h > 0 ? ' pop' : ''}">${S.honba}</b>本場`; render(); });
   }
 
   // ===== 上がりの最終確認（1：条件 → 2：役と点数・点棒の動き） =====
@@ -7153,6 +7153,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const fat = fa.querySelector('.fat'), ref = F.querySelector('.ftop .frd .ct, .ftop .fhai .ct');
     if (fat && ref) { fat.style.transform = ''; const d = ref.getBoundingClientRect().top - fat.getBoundingClientRect().top; if (Math.abs(d) > .5) fat.style.transform = `translateY(${d}px)`; } // 普段はCSSで同じ高さ。ずれたときだけ合わせる
     // ボタンの高さ位置：東場・本場の行はリーチの有無に、ドラ総数の－＋は海底の有無にそろえる
+    centerInk(fa.querySelector('.baw .ba'));
     const cyOf = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
     const align = (el, ref) => { if (!el || !ref) return; el.style.transform = ''; const d = cyOf(ref) - cyOf(el); el.style.transform = Math.abs(d) > .5 ? `translateY(${d}px)` : ''; };
     const riSeg = F.querySelector('.frd .fcell > .seg'), haSeg = F.querySelector('.fhai .fmid .seg');
@@ -7164,6 +7165,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const ptTier = (lab, r) => r && r.yakuman || /役満/.test(lab || '') ? 7 : /三倍満/.test(lab || '') ? 6 : /倍満/.test(lab || '') ? 5 : /跳満/.test(lab || '') ? 4 : /満貫/.test(lab || '') ? 3 : r && r.han >= 3 ? 2 : 1; // 満貫・跳満…の段で色を変える
   // 場が変わったとき：バスの行き先表示のように、文字の板が上から下へ回って入れ替わる
   let lastBa = null, lastHb = null, lastD = null;
+  // 字の形（インク）の上下中央に合わせる：端末のフォントで字の上下の余白を測って、ずれる分だけ上下の余白で直す
+  function centerInk(el) { if (!el || !el.offsetHeight) return; el.style.paddingTop = el.style.paddingBottom = ''; const cs = getComputedStyle(el), cv = centerInk.c || (centerInk.c = document.createElement('canvas').getContext('2d'));
+    cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText(el.textContent.trim()); if (!m.fontBoundingBoxAscent) return;
+    const fs = parseFloat(cs.fontSize), A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent, inkMid = (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2, boxMid = (D - A) / 2, sh = boxMid - inkMid; // 字の中心が行の中心より下なら正
+    const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0; if (Math.abs(sh) < .3) return;
+    el.style.paddingTop = Math.max(0, pt + sh) + 'px'; el.style.paddingBottom = Math.max(0, pb - sh) + 'px'; }
   function spinWinds(root) { if (!root) return; root.querySelectorAll(':scope .w').forEach((w, i) => { if (!w.animate) return;
     w.animate([{ rotate: '-180deg', scale: '.4', opacity: 0 }, { rotate: '15deg', scale: '1.12', opacity: 1, offset: .7 }, { rotate: '0deg', scale: '1', opacity: 1 }], { duration: 480, delay: i * 50, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'backwards' }); }); }
   function flipBa(el, oldHTML, oldCls) { // 外枠の形の穴の奥で、上から次の場の板が前の板を下へ押し出す
@@ -7175,7 +7182,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       Object.assign(c.style, { position: 'absolute', left: '0', top: y + 'px', width: W + 'px', height: Hh + 'px', margin: '0', pointerEvents: 'none', boxSizing: 'border-box', borderRadius: '0', boxShadow: 'none' }); win.appendChild(c); return c; };
     const nH = el.innerHTML, nC = el.className, a = mk(oldHTML, oldCls, 0), b = mk(nH, nC, -Hh); par.appendChild(win); el.style.visibility = 'hidden';
     const kf = [{ transform: 'translateY(0)' }, { transform: `translateY(${Hh}px)` }];
-    a.animate(kf, { duration: 600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); b.animate(kf, { duration: 600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = () => { win.remove(); el.style.visibility = ''; };
+    a.animate(kf, { duration: 600, easing: 'linear', fill: 'forwards' }); b.animate(kf, { duration: 600, easing: 'linear', fill: 'forwards' }).onfinish = () => { win.remove(); el.style.visibility = ''; };
   }
   function renderFin() {
     const F = $('finBody');
@@ -7325,7 +7332,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     else if (!editMode && tSel && (tSel.k === 'hand' || tSel.k === 'win' || /^grp/.test(tSel.k)) && !e.target.closest('#tAct, #tCut')) { tSel = null; advSel = -1; renderTable(); } }); // 選んだ手牌：他をタップで解除
   // 切れ目の下に見える、雀卓の中の機械（暗いのでうっすら）
   function holeMech(W, hc) { // 色は付けず、鋼の青灰色の濃淡だけで（暗がりの中にうっすら）
-    const c = W / 2, T = a => `rgba(170,190,210,${a})`, D = a => `rgba(110,128,148,${a})`, L = a => `rgba(215,228,240,${a})`;
+    const c = W / 2, T = a => `rgba(150,168,186,${a * .8})`, D = a => `rgba(100,116,134,${a})`, L = a => `rgba(170,186,202,${a * .6})`; // 一番明るい所も控えめに
     const gear = (x, y, r, n, cls, k) => { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n * .55, P = (t, q) => `${(x + Math.cos(t) * r * q).toFixed(1)} ${(y + Math.sin(t) * r * q).toFixed(1)}`;
       d += `M${P(a, 1)} L${P(a + .04, 1.2)} L${P(b - .04, 1.2)} L${P(b, 1)} `; }
       let sp = ''; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; sp += `M${x + Math.cos(a) * r * .32} ${y + Math.sin(a) * r * .32} L${x + Math.cos(a) * r * .86} ${y + Math.sin(a) * r * .86} `; }
@@ -7521,7 +7528,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (!box) return; const S = box.S;
       D.forEach(d => { const M = qmat(d.q);
         d.el.style.transform = `translate3d(${d.p[0] - S / 2}px,${d.p[1] - S / 2}px,${d.p[2]}px) matrix3d(${M[0][0]},${M[1][0]},${M[2][0]},0,${M[0][1]},${M[1][1]},${M[2][1]},0,${M[0][2]},${M[1][2]},${M[2][2]},0,0,0,0,1)`;
-        d.el._hit.style.transform = `translate3d(${d.p[0] - S}px,${d.p[1] - S}px,${d.p[2] + S / 2 + 1}px)`;
+        d.el._hit.style.transform = `translate3d(${d.p[0] - S * 1.5}px,${d.p[1] - S * 1.5}px,${d.p[2] + S / 2 + 1}px)`;
         d.el._sh.forEach((b, i) => { const A2 = PARTS[i].adj, l = A2.reduce((a, n) => a + Math.max(0, dot(mv(M, n), LIGHT)), 0) / A2.length; b.style.opacity = ((1 - l) * .3).toFixed(3); }); // 向きで陰をつける
         const h = Math.max(0, d.p[2] - S / 2), sc = 1 + h / (S * 3);
         d.sh.style.transform = `translate3d(${d.p[0] - S * .6}px,${d.p[1] - S * .6}px,1px) scale(${sc})`; d.sh.style.opacity = Math.max(.15, .5 - h / (S * 8)); });
