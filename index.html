@@ -1914,11 +1914,19 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tfold.press{animation:foldPress2 .32s ease-out}
 .tbl .tfold.al{top:var(--fbT)!important;height:var(--fbH)!important;transform:none!important}
 /* 受け入れ牌：入りきらないときも、パネルの端から少し内側で切る */
-.tbl .tadv .tapw:not(.on) .tap.wide.v2 .mts{clip-path:inset(-12px 6px -12px -12px)}
+.tbl .tadv .tapw:not(.on) .tap.wide.v2 .mts{flex:1 1 0;min-width:0;clip-path:inset(-12px 0 -12px -12px)}
+/* 初期画面のリー棒：中央表示の一辺より少し短く、2倍の大きさで描いて縮める（くっきり） */
+.tbl .tstick{width:calc(var(--BC2) * .28 * .88);transform-origin:50% 0;transform:translate(-50%,0) translateZ(1px) scale(.5)}
+.tbl .tstick .sin{animation-delay:.22s;animation-fill-mode:backwards} /* 牌が流れてくるのより少し遅れて */
+/* 上がりの確認のリー棒：行き過ぎてから戻る時間を半分に */
+@keyframes stickPop{0%{transform:translateX(60px) scaleX(.6);opacity:0;filter:brightness(2) drop-shadow(0 0 6px rgba(255,214,90,.9))}80%{transform:translateX(-2px);opacity:1}100%{transform:none;filter:none}}
+/* 左上の本場：数字を少し大きく、＋で弾む */
+.tbl .tinfo .hb .hbn{font-size:1.18em;display:inline-block;font-style:normal}
+.tbl .tinfo .hb .hbn.pop{animation:hbGrow .42s cubic-bezier(.3,1.5,.5,1)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:34</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:46</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2078,7 +2086,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:34</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:46</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6252,7 +6260,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     // パネル（プランごとの候補）は、上の段と手牌の段の間の真ん中に横並び
     const top0 = Math.max(lrect($('tinfo')).bottom, lrect($('tnav2')).bottom) - R0.top + 6, bot0 = lrect($('tbl').querySelector('.hwrap')).top - R0.top - 4;
     const rowH = $('tAdv').offsetHeight || 70;
-    tb.style.setProperty('--shotTop', ((lrect($('tnav2')).bottom - R0.top + bot0) / 2 - 40) + 'px'); // 撮影ボタン：上のボタンと手牌の段の間の上下中央
+    tb.style.setProperty('--shotTop', ((lrect($('tUndo')).bottom - R0.top + bot0) / 2 - 40) + 'px'); /* 案内の大小で動かないよう、戻るボタンの下端を基準に */ // 撮影ボタン：上のボタンと手牌の段の間の上下中央
     const rvBot = lrect($('triver')).bottom - R0.top + 6;
     const tm = $('tmsg'), adv = $('tAdv');
     if (!port) {
@@ -6279,7 +6287,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         const r4 = tp.querySelector('.r4'), mts = tp.querySelector('.mts'); if (!r4 || !mts) return;
         const on = tp.parentElement.classList.contains('on'), all = [...mts.querySelectorAll('.mt')]; let n = all.length;
         mts.querySelectorAll('.more').forEach(x => x.remove()); all.forEach(x => x.style.display = 'none'); // 中身を外して、使える幅だけを測る（前の大きさに引きずられないように）
-        const aw2 = (mts.clientWidth || (r4.clientWidth - r4.querySelector('small').offsetWidth - 6)) - 6; // パネルの端との間に少し隙間 all.forEach(x => x.style.display = ''); if (aw2 < 20) return; const ah = on ? mts.clientHeight : 1e9; // たたんでいる間は測らない
+        const aw2 = mts.clientWidth || (r4.clientWidth - r4.querySelector('small').offsetWidth - 6); /* 受け入れ牌の欄の幅（パネルの端とは内側の余白ぶん離れる） */ all.forEach(x => x.style.display = ''); if (aw2 < 20) return; const ah = on ? mts.clientHeight : 1e9; // たたんでいる間は測らない
         const fit = Math.floor((aw2 + 3) / 18), k = fit < n ? Math.max(1, fit - 1) : n;
         if (!on && k < n) { all.slice(k).forEach(x => x.style.display = 'none'); const m = document.createElement('i'); m.className = 'more'; m.textContent = '…'; mts.appendChild(m); } // 入らない分は「…」（1回タップで全部）
         tp.style.setProperty('--mtw', Math.min(22, (aw2 - (k - 1) * 3 - 1) / k) + 'px'); });
@@ -6431,7 +6439,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const isSel = (k, i) => tSel && tSel.k === k && tSel.i === i ? ' sel' : '';
     const del = (k, i) => () => { closeMenu(); animDel(k, i); };
     // 左上：場・本場・ドラ表示牌（「東場」「0本場」をタップで場と本場を選ぶ）
-    $('tinfo').innerHTML = `<div class="row"><span class="baw" id="tBaW"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button></span><button type="button" class="hb" id="tHbBtn"><span>${S.honba}本場</span>${STICK100}</button></div><div class="row drow"><span class="dl">ドラ</span><div class="dts"></div></div>`;
+    $('tinfo').innerHTML = `<div class="row"><span class="baw" id="tBaW"><button class="ba ${BA_CLS(S.bakaze)}" type="button" id="tBa">${'東南西北'[S.bakaze - 27]}場</button></span><button type="button" class="hb" id="tHbBtn"><span><b class="hbn${lastHb !== null && S.honba > lastHb ? ' pop' : ''}">${S.honba}</b>本場</span>${STICK100}</button></div><div class="row drow"><span class="dl">ドラ</span><div class="dts"></div></div>`;
     const drow = $('tinfo').querySelector('.dts');
     S.doraInd.forEach((t, i) => { const el = tileEl(MJA.doraOf(B(t)), isSel('dora', i).trim()); const dd = del('dora', i);
       swipeable(el, { tap: () => tileMenu('dora', i), down: dd, lab: { d: '消去' } }); /* ドラは下だけ */ drow.appendChild(el); });
@@ -6442,7 +6450,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
       + `<div class="mid" id="tMid"><b class="bc${S.bakaze}">${'東南西北'[S.bakaze - 27]}場</b><small>${S.honba}本場${S.kyotaku ? `・供託${S.kyotaku}` : ''}</small></div>`;
     if (lastBa !== null && lastBa !== S.bakaze) { const ob = lastBa; flipBa($('tBa'), `${'東南西北'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); }
-    lastBa = S.bakaze;
+    lastBa = S.bakaze; lastHb = S.honba;
+    if (lastD !== null && lastD !== d) spinWinds($('tcenter')); lastD = d; // 自風が変わったら、各席の風の字が回って入れ替わる
     $('tRvClr').hidden = !S.river.length;
     renderDeco();
     $('tRvClr').onclick = e => { e.stopPropagation(); closeMenu(); S.river = []; tblNew = -1; render(); }; // 河の牌をすべて消す
@@ -7154,7 +7163,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   // 合計点数の後光：点数が高いほど色が変わる
   const ptTier = (lab, r) => r && r.yakuman || /役満/.test(lab || '') ? 7 : /三倍満/.test(lab || '') ? 6 : /倍満/.test(lab || '') ? 5 : /跳満/.test(lab || '') ? 4 : /満貫/.test(lab || '') ? 3 : r && r.han >= 3 ? 2 : 1; // 満貫・跳満…の段で色を変える
   // 場が変わったとき：バスの行き先表示のように、文字の板が上から下へ回って入れ替わる
-  let lastBa = null;
+  let lastBa = null, lastHb = null, lastD = null;
+  function spinWinds(root) { if (!root) return; root.querySelectorAll(':scope .w').forEach((w, i) => { if (!w.animate) return;
+    w.animate([{ rotate: '-180deg', scale: '.4', opacity: 0 }, { rotate: '15deg', scale: '1.12', opacity: 1, offset: .7 }, { rotate: '0deg', scale: '1', opacity: 1 }], { duration: 480, delay: i * 50, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'backwards' }); }); }
   function flipBa(el, oldHTML, oldCls) { // 外枠の形の穴の奥で、上から次の場の板が前の板を下へ押し出す
     if (!el || !el.animate || !el.parentElement) return; const par = el.parentElement, W = el.offsetWidth, Hh = el.offsetHeight; if (!W || !Hh) return;
     if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
@@ -7163,8 +7174,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const mk = (html, cls, y) => { const c = el.cloneNode(false); c.removeAttribute('id'); c.className = cls; c.innerHTML = html; c.tabIndex = -1;
       Object.assign(c.style, { position: 'absolute', left: '0', top: y + 'px', width: W + 'px', height: Hh + 'px', margin: '0', pointerEvents: 'none', boxSizing: 'border-box', borderRadius: '0', boxShadow: 'none' }); win.appendChild(c); return c; };
     const nH = el.innerHTML, nC = el.className, a = mk(oldHTML, oldCls, 0), b = mk(nH, nC, -Hh); par.appendChild(win); el.style.visibility = 'hidden';
-    const kf = [{ transform: 'translateY(0)' }, { transform: `translateY(${Hh * 1.03}px)`, offset: .78 }, { transform: `translateY(${Hh * .99}px)`, offset: .9 }, { transform: `translateY(${Hh}px)` }];
-    a.animate(kf, { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }); b.animate(kf, { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = () => { win.remove(); el.style.visibility = ''; };
+    const kf = [{ transform: 'translateY(0)' }, { transform: `translateY(${Hh}px)` }];
+    a.animate(kf, { duration: 600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); b.animate(kf, { duration: 600, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = () => { win.remove(); el.style.visibility = ''; };
   }
   function renderFin() {
     const F = $('finBody');
@@ -7219,7 +7230,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       fitFinTiles(F.querySelector('.hsec'), w); FN.drBump = FN.haPop = FN.riPop = FN.hbPop = false; finAlign(); requestAnimationFrame(finAlign);
       const on = (sel, fn) => F.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(+b.dataset[Object.keys(b.dataset)[0]]); render(); renderFin(); });
       $('finBa').onclick = () => { const ob = S.bakaze; S.bakaze = S.bakaze === 27 ? 28 : 27; render(); renderFin(); flipBa($('finBa').querySelector('.ba'), `${'東南'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); };
-      $('finW4').onclick = () => { rotDealer(); render(); renderFin(); };
+      $('finW4').onclick = () => { rotDealer(); render(); renderFin(); spinWinds($('finW4')); };
       $('finJw').onclick = () => $('finW4').click(); // 「◯家」を押しても中央の表示が回って自風が変わる
       on('[data-hb]', v => { FN.hbPop = v > 0; S.honba = Math.max(0, S.honba + v); });
       on('[data-ts]', v => { FN.ts = v === 1; S.tsumo = FN.ts; if (!S.tsumo) S.rinshan = false; });
@@ -7435,7 +7446,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const rq = () => qnorm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
     let D = [], box = null, raf = 0, last = 0, shaking = false, holdT = null, wrap = null, shT = 0;
     // 形：角を丸めず面取りした立方体（平らな面6・面取りの帯12・角の三角8）。100の大きさで作って縮める。中身は見えない
-    const H = 50, CH = 2.6, A = H - CH, sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, k) => a.map(x => x * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => mul(a, 1 / (Math.hypot(...a) || 1));
+    const H = 50, CH = 4, A = H - CH, sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, k) => a.map(x => x * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => mul(a, 1 / (Math.hypot(...a) || 1));
     const LIGHT = unit([-.35, -.55, .76]); // 光は左奥の上から
     function part(p0, p1, p2, cls, inner, tri) { // p0→p1 を横、p0→p2 を縦にした板（外向きになるよう並びを直す）
       let n = cross(sub(p1, p0), sub(p2, p0)); const c = mul(add(add(p0, p1), p2), 1 / 3); if (dot(n, c) < 0) { [p1, p2] = [p2, p1]; n = mul(n, -1); }
@@ -7481,7 +7492,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     let lay = null;
     function layout(Bw, BH, BC, seamBot) {
       build(); if (!wrap) return;
-      const S = Math.max(16, BC * 0.06), cw = BC * 0.224, cy = BH * 0.03 + cw / 2, half = seamBot - cy;
+      const S = Math.max(13, BC * 0.048), cw = BC * 0.224, cy = BH * 0.03 + cw / 2, half = seamBot - cy;
       wrap.style.setProperty('--ds', S + 'px'); wrap.style.setProperty('--dk', S / (2 * H));
       lay = { Bw, BH, S, seamL: Bw / 2 - half, seamBot }; cancelAnimationFrame(layout.t); layout.t = requestAnimationFrame(place); // パネルなどの位置が決まってから測る
     }
