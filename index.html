@@ -1891,21 +1891,23 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* リー棒・100点棒が出てくる */
 .fin .ftop .rstick.pop .stick{animation:stickPop .6s cubic-bezier(.2,.8,.3,1.2)}
 @keyframes stickPop{0%{transform:translateX(60px) scaleX(.6);opacity:0;filter:brightness(2) drop-shadow(0 0 6px rgba(255,214,90,.9))}60%{transform:translateX(-4px);opacity:1}100%{transform:none;filter:none}}
-.fin .ftop .hbc.pop .stick{animation:stickPop .5s cubic-bezier(.2,.8,.3,1.2)}
-.fin .ftop .hbc.pop span{animation:drBump .45s cubic-bezier(.3,1.6,.5,1)}
+.fin .ftop .hbc .hbn{font-style:normal;display:inline-block}
+.fin .ftop .hbc.pop .hbn,.fin .ftop .hbc.pop .stick{animation:hbGrow .42s cubic-bezier(.3,1.5,.5,1)} /* 数字と点棒だけ少し大きくなる（色は変えない） */
+@keyframes hbGrow{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes stkBump{0%{transform:scale(1)}35%{transform:scale(1.15);filter:brightness(1.15) drop-shadow(0 0 5px rgba(255,209,102,.8))}100%{transform:scale(1)}}
 /* 役と点数：光沢の間隔を短く、ツモの親の点数は親の印と同じ赤 */
 .fin .ysec .ptw .pt{animation:ptGloss 2s ease-in-out infinite}
 @keyframes ptGloss{0%,20%{background-position:100% 0}70%,100%{background-position:0 0}}
 /* 捨て牌の囲い：選んだときも、直前に置いた目印も、手牌と同じ東場/南場の色 */
 .tbl .triver .tile.sel{outline-color:var(--selc)}
-.tbl .triver .tile.new{outline-color:color-mix(in srgb,var(--selc) 55%,transparent)}
-.tbl .thole .mech{opacity:.8}
+.tbl .triver .tile.new{outline-color:var(--selc)}
+.tbl .thole .mech{opacity:.55;filter:saturate(.75) brightness(.8)} /* 暗がりなので色は控えめ */
 .tbl .thole .mech .led{animation:ledBlink 1.1s steps(2,jump-none) infinite;filter:drop-shadow(0 0 3px currentColor)}
 @keyframes ledBlink{0%{opacity:.25}100%{opacity:.95}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:10</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:22</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2065,7 +2067,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:10</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:22</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6423,7 +6425,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     // 中央：各席の自風（その席の向きに）。タップした席が東（親）になる。真ん中の「東場」で場を選ぶ
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
       + `<div class="mid" id="tMid"><b class="bc${S.bakaze}">${'東南西北'[S.bakaze - 27]}場</b><small>${S.honba}本場${S.kyotaku ? `・供託${S.kyotaku}` : ''}</small></div>`;
-    if (lastBa !== null && lastBa !== S.bakaze) { const ob = lastBa; flipBa($('tBa'), `${'東南西北'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); flipBa($('tMid').querySelector('b'), `${'東南西北'[ob - 27]}場`, `bc${ob}`); }
+    if (lastBa !== null && lastBa !== S.bakaze) { const ob = lastBa; flipBa($('tBa'), `${'東南西北'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); }
     lastBa = S.bakaze;
     $('tRvClr').hidden = !S.river.length;
     renderDeco();
@@ -7137,12 +7139,19 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   const ptTier = (lab, r) => r && r.yakuman || /役満/.test(lab || '') ? 7 : /三倍満/.test(lab || '') ? 6 : /倍満/.test(lab || '') ? 5 : /跳満/.test(lab || '') ? 4 : /満貫/.test(lab || '') ? 3 : r && r.han >= 3 ? 2 : 1; // 満貫・跳満…の段で色を変える
   // 場が変わったとき：バスの行き先表示のように、文字の板が上から下へ回って入れ替わる
   let lastBa = null;
-  function flipBa(el, oldHTML, oldCls) {
-    if (!el || !el.animate) return; const nH = el.innerHTML, nC = el.className; el.innerHTML = oldHTML; el.className = oldCls;
-    const P = 'perspective(260px) ';
-    el.animate([{ transform: P + 'rotateX(0)' }, { transform: P + 'rotateX(-90deg)', filter: 'brightness(.55)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => {
-      el.innerHTML = nH; el.className = nC;
-      el.animate([{ transform: P + 'rotateX(90deg)', filter: 'brightness(.55)' }, { transform: P + 'rotateX(-14deg)', offset: .65 }, { transform: P + 'rotateX(5deg)', offset: .85 }, { transform: P + 'rotateX(0)' }], { duration: 340, easing: 'ease-out' }); };
+  function flipBa(el, oldHTML, oldCls) { // 反転フラップ式：上半分の板が下へ倒れて、新しい文字の上半分が現れ、倒れた板の裏が新しい下半分になる
+    if (!el || !el.animate || !el.parentElement) return; const par = el.parentElement, W = el.offsetWidth, Hh = el.offsetHeight; if (!W || !Hh) return;
+    if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+    const mk = (html, cls, clip) => { const c = el.cloneNode(false); c.removeAttribute('id'); c.className = cls; c.innerHTML = html; c.tabIndex = -1;
+      Object.assign(c.style, { position: 'absolute', left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: W + 'px', height: Hh + 'px', margin: '0', clipPath: clip, pointerEvents: 'none', zIndex: 2, boxSizing: 'border-box' }); par.appendChild(c); return c; };
+    const nH = el.innerHTML, nC = el.className, TOP = 'inset(0 0 50% 0)', BOT = 'inset(50% 0 0 0)', P = 'perspective(320px) ';
+    const parts = [mk(nH, nC, TOP), mk(oldHTML, oldCls, BOT), mk(oldHTML, oldCls, TOP), mk(nH, nC, BOT)], [, , fa, fb] = parts;
+    const gap = document.createElement('i'); Object.assign(gap.style, { position: 'absolute', left: el.offsetLeft + 'px', top: (el.offsetTop + Hh / 2 - .75) + 'px', width: W + 'px', height: '1.5px', background: 'rgba(0,0,0,.45)', zIndex: 4, pointerEvents: 'none' }); par.appendChild(gap);
+    fb.style.visibility = 'hidden'; fa.style.zIndex = 3; fb.style.zIndex = 3; el.style.visibility = 'hidden';
+    const end = () => { parts.forEach(x => x.remove()); gap.remove(); el.style.visibility = ''; };
+    fa.animate([{ transform: P + 'rotateX(0)', filter: 'brightness(1)' }, { transform: P + 'rotateX(-90deg)', filter: 'brightness(.45)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+      fa.style.visibility = 'hidden'; fb.style.visibility = '';
+      fb.animate([{ transform: P + 'rotateX(90deg)', filter: 'brightness(1.5)' }, { transform: P + 'rotateX(0)', filter: 'brightness(1)', offset: .7 }, { transform: P + 'rotateX(12deg)', offset: .85 }, { transform: P + 'rotateX(0)' }], { duration: 260, easing: 'ease-in' }).onfinish = end; };
   }
   function renderFin() {
     const F = $('finBody');
@@ -7173,7 +7182,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         <div class="sec fa">
           <div class="ct fat">場・本場・自風</div>
           <div class="farow"><span class="baw" id="finBa"><button type="button" class="ba ${BA_CLS(S.bakaze)}">${'東南'[S.bakaze - 27]}場</button></span>
-            <div class="hbbox"><button type="button" data-hb="-1">－</button><div class="hbc${FN.hbPop ? ' pop' : ''}"><span>${S.honba}<small>本場</small></span>${STICK100}</div><button type="button" data-hb="1">＋</button></div></div>
+            <div class="hbbox"><button type="button" data-hb="-1">－</button><div class="hbc${FN.hbPop ? ' pop' : ''}"><span><em class="hbn">${S.honba}</em><small>本場</small></span>${STICK100}</div><button type="button" data-hb="1">＋</button></div></div>
           <div class="farow jrow"><div class="w3d" id="finW4"><div class="w3dp">${winds}<div class="mid"><b class="bc${S.bakaze}">${'東南'[S.bakaze - 27]}場</b><small>${S.honba}本場</small></div></div></div>
             <div class="jtx">あなたは<button type="button" class="jwb jw${S.jikaze}" id="finJw">${'東南西北'[S.jikaze - 27]}家</button>です</div></div>
         </div>
@@ -7196,7 +7205,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       grpTiles(w);
       fitFinTiles(F.querySelector('.hsec'), w); FN.drBump = FN.haPop = FN.riPop = FN.hbPop = false; finAlign(); requestAnimationFrame(finAlign);
       const on = (sel, fn) => F.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(+b.dataset[Object.keys(b.dataset)[0]]); render(); renderFin(); });
-      $('finBa').onclick = () => { const ob = S.bakaze; S.bakaze = S.bakaze === 27 ? 28 : 27; render(); renderFin(); flipBa($('finBa').querySelector('.ba'), `${'東南'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); flipBa($('finW4').querySelector('.mid b'), `${'東南'[ob - 27]}場`, `bc${ob}`); };
+      $('finBa').onclick = () => { const ob = S.bakaze; S.bakaze = S.bakaze === 27 ? 28 : 27; render(); renderFin(); flipBa($('finBa').querySelector('.ba'), `${'東南'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); };
       $('finW4').onclick = () => { rotDealer(); render(); renderFin(); };
       $('finJw').onclick = () => $('finW4').click(); // 「◯家」を押しても中央の表示が回って自風が変わる
       on('[data-hb]', v => { FN.hbPop = v > 0; S.honba = Math.max(0, S.honba + v); });
@@ -7579,7 +7588,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     $('throw').classList.toggle('folded', fold); // 三角の表示／非表示を先に始める
     const fb = $('tFold'); fb.classList.remove('press'); void fb.offsetWidth; fb.classList.add('press'); // ボタンを押した手ごたえ
     // パネルはボタンの後ろへ入る／後ろから出てくる（ボタンの右端より左は見せない）
-    const kf = (q, out) => { const bR = lrect(fb).right, sh = q.right - bR, c0 = bR - q.left, A = { transform: 'none', clipPath: `inset(-60px -60px -60px ${c0}px)` }, B = { transform: `translateX(${-sh}px)`, clipPath: `inset(-60px -60px -60px ${c0 + sh}px)` }; return out ? [A, B] : [B, A]; };
+    const kf = (q, out) => { const sh = q.right - R0.left, A = { transform: 'none' }, B = { transform: `translateX(${-sh}px)` }; return out ? [A, B] : [B, A]; }; // 画面の左端へ入る／左端から出る（ボタンの後ろを通る）
     if (fold && adv.animate && adv.childElementCount) { const q = lrect(adv); adv.animate(kf(q, true), { duration: 130, easing: 'ease-in' }).onfinish = set; return; } // 三角を消すのと同時に動かす
     setTimeout(() => { set(); if (!fold && adv.animate && adv.childElementCount) { const q = lrect(adv); adv.animate(kf(q, false), { duration: 150, easing: 'ease-out' }); } }, 70); };
   $('tGuide').onclick = e => { e.stopPropagation(); store.set('mj_gmini', !store.get('mj_gmini', false)); renderTable(); }; // 案内をタップ：小さく／元に
