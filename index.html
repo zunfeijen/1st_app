@@ -1880,10 +1880,32 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .fin .ptw.hl1{--lc:#c4d3e2}.fin .ptw.hl2{--lc:#8fe6bd}.fin .ptw.hl3{--lc:#ffd166}.fin .ptw.hl4{--lc:#ffa05a}.fin .ptw.hl5{--lc:#ff7a8e}.fin .ptw.hl6{--lc:#cfa4ff}
 .fin .ptw.hl7 .lbl2{background:linear-gradient(90deg,#ff6b6b,#ffd166,#6ee7b7,#7cb8ff,#c58bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fin .ptw.hl7 .lbl2::before{background:radial-gradient(closest-side,rgba(255,255,255,.5) 0%,transparent 100%),repeating-conic-gradient(from var(--ha),#ff5d5d 0deg 5deg,transparent 5deg 10deg,#ffd166 10deg 15deg,transparent 15deg 20deg,#6ee7b7 20deg 25deg,transparent 25deg 30deg,#7cb8ff 30deg 35deg,transparent 35deg 40deg,#c58bff 40deg 45deg,transparent 45deg 50deg)}
+/* 上がりの確認：東場は初期画面と同じ文字の大きさ、ボタンの高さはリーチの有無と同じ */
+.fin .ftop .fa .baw .ba{font-size:22px;height:38px;line-height:1;padding:0 12px}
+.fin .ftop .hbbox button,.fin .ftop .fbox .num.big button{height:38px;width:38px}
+.fin .ftop .fhai .seg button{height:38px}
+/* 役満のときは入力不要 */
+.fin .ftop .ykoff{position:relative}
+.fin .ftop .ykoff > :not(.yknote){opacity:.22;pointer-events:none}
+.fin .ftop .yknote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2;color:#ffd166;font-weight:900;font-size:15px;line-height:1.4;pointer-events:none}
+/* リー棒・100点棒が出てくる */
+.fin .ftop .rstick.pop .stick{animation:stickPop .6s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes stickPop{0%{transform:translateX(60px) scaleX(.6);opacity:0;filter:brightness(2) drop-shadow(0 0 6px rgba(255,214,90,.9))}60%{transform:translateX(-4px);opacity:1}100%{transform:none;filter:none}}
+.fin .ftop .hbc.pop .stick{animation:stickPop .5s cubic-bezier(.2,.8,.3,1.2)}
+.fin .ftop .hbc.pop span{animation:drBump .45s cubic-bezier(.3,1.6,.5,1)}
+/* 役と点数：光沢の間隔を短く、ツモの親の点数は親の印と同じ赤 */
+.fin .ysec .ptw .pt{animation:ptGloss 2s ease-in-out infinite}
+@keyframes ptGloss{0%,20%{background-position:100% 0}70%,100%{background-position:0 0}}
+/* 捨て牌の囲い：選んだときも、直前に置いた目印も、手牌と同じ東場/南場の色 */
+.tbl .triver .tile.sel{outline-color:var(--selc)}
+.tbl .triver .tile.new{outline-color:color-mix(in srgb,var(--selc) 55%,transparent)}
+.tbl .thole .mech{opacity:.8}
+.tbl .thole .mech .led{animation:ledBlink 1.1s steps(2,jump-none) infinite;filter:drop-shadow(0 0 3px currentColor)}
+@keyframes ledBlink{0%{opacity:.25}100%{opacity:.95}}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 02:44</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/11 03:10</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2043,7 +2065,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 02:44</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/11 03:10</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6401,6 +6423,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     // 中央：各席の自風（その席の向きに）。タップした席が東（親）になる。真ん中の「東場」で場を選ぶ
     $('tcenter').innerHTML = [0, 1, 2, 3].map(i => `<div class="w w${i}${i === d ? ' oya' : ''}" data-s="${i}">${'東南西北'[seatWind(i) - 27]}</div>`).join('')
       + `<div class="mid" id="tMid"><b class="bc${S.bakaze}">${'東南西北'[S.bakaze - 27]}場</b><small>${S.honba}本場${S.kyotaku ? `・供託${S.kyotaku}` : ''}</small></div>`;
+    if (lastBa !== null && lastBa !== S.bakaze) { const ob = lastBa; flipBa($('tBa'), `${'東南西北'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); flipBa($('tMid').querySelector('b'), `${'東南西北'[ob - 27]}場`, `bc${ob}`); }
+    lastBa = S.bakaze;
     $('tRvClr').hidden = !S.river.length;
     renderDeco();
     $('tRvClr').onclick = e => { e.stopPropagation(); closeMenu(); S.river = []; tblNew = -1; render(); }; // 河の牌をすべて消す
@@ -7101,10 +7125,25 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const F = $('fin'); if (!F || !finOpen) return; const fa = F.querySelector('.ftop .fa'); if (!fa) return;
     const fat = fa.querySelector('.fat'), ref = F.querySelector('.ftop .frd .ct, .ftop .fhai .ct');
     if (fat && ref) { fat.style.transform = ''; const d = ref.getBoundingClientRect().top - fat.getBoundingClientRect().top; if (Math.abs(d) > .5) fat.style.transform = `translateY(${d}px)`; } // 普段はCSSで同じ高さ。ずれたときだけ合わせる
+    // ボタンの高さ位置：東場・本場の行はリーチの有無に、ドラ総数の－＋は海底の有無にそろえる
+    const cyOf = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+    const align = (el, ref) => { if (!el || !ref) return; el.style.transform = ''; const d = cyOf(ref) - cyOf(el); el.style.transform = Math.abs(d) > .5 ? `translateY(${d}px)` : ''; };
+    const riSeg = F.querySelector('.frd .fcell > .seg'), haSeg = F.querySelector('.fhai .fmid .seg');
+    const row = fa.querySelector('.farow:not(.jrow)'); if (row) { row.style.transform = ''; const ba = row.querySelector('.ba'), rf = riSeg; if (ba && rf) { const d = cyOf(rf) - cyOf(ba); row.style.transform = Math.abs(d) > .5 ? `translateY(${d}px)` : ''; } }
+    const dn = F.querySelector('.frd .num.big'); if (dn && haSeg) align(dn, haSeg);
   }
   addEventListener('resize', () => finAlign());
   // 合計点数の後光：点数が高いほど色が変わる
   const ptTier = (lab, r) => r && r.yakuman || /役満/.test(lab || '') ? 7 : /三倍満/.test(lab || '') ? 6 : /倍満/.test(lab || '') ? 5 : /跳満/.test(lab || '') ? 4 : /満貫/.test(lab || '') ? 3 : r && r.han >= 3 ? 2 : 1; // 満貫・跳満…の段で色を変える
+  // 場が変わったとき：バスの行き先表示のように、文字の板が上から下へ回って入れ替わる
+  let lastBa = null;
+  function flipBa(el, oldHTML, oldCls) {
+    if (!el || !el.animate) return; const nH = el.innerHTML, nC = el.className; el.innerHTML = oldHTML; el.className = oldCls;
+    const P = 'perspective(260px) ';
+    el.animate([{ transform: P + 'rotateX(0)' }, { transform: P + 'rotateX(-90deg)', filter: 'brightness(.55)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => {
+      el.innerHTML = nH; el.className = nC;
+      el.animate([{ transform: P + 'rotateX(90deg)', filter: 'brightness(.55)' }, { transform: P + 'rotateX(-14deg)', offset: .65 }, { transform: P + 'rotateX(5deg)', offset: .85 }, { transform: P + 'rotateX(0)' }], { duration: 340, easing: 'ease-out' }); };
+  }
   function renderFin() {
     const F = $('finBody');
     if (finStep === 1) {
@@ -7115,11 +7154,13 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       if (wi && S.win === null) { S.win = S.hand.pop(); FN.autoWin = true; }
       else if (!wi && FN.autoWin) { if (S.win !== null) { S.hand.push(S.win); S.win = null; S.hand.sort(bySort); } FN.autoWin = false; }
       if (FN.ri !== true) FN.ip = FN.ri === false ? false : null;
+      // 役満が決まっているときは、リーチ・一発・ドラ・海底は点数に関係しないので聞かない
+      const ykm = S.win !== null && (() => { try { const r0 = MJ.calc({ ...S, riichi: false, ippatsu: false, doubleRiichi: false, haitei: false, rinshan: false, hand: bh(S.hand), win: B(S.win), melds: S.melds, dora: 0, aka: 0 }); return !!(r0 && r0.yakuman); } catch (e) { return false; } })();
       const miss = [];
       if (S.win === null) miss.push('上がり牌');
       if (FN.showTs && FN.ts === null) miss.push('ツモ／ロン');
-      if (mz && FN.ri === null) miss.push('リーチ');
-      if (FN.ri === true && FN.ip === null) miss.push('一発');
+      if (mz && FN.ri === null && !ykm) miss.push('リーチ');
+      if (FN.ri === true && FN.ip === null && !ykm) miss.push('一発');
       const need = k => miss.includes(k) ? ' need' : '';
       const yn = v => v === true ? 1 : v === false ? 0 : -1;
       const YN = [[0, '無し', 'no'], [1, '有り', 'yes']]; // 有りを右に
@@ -7132,15 +7173,15 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         <div class="sec fa">
           <div class="ct fat">場・本場・自風</div>
           <div class="farow"><span class="baw" id="finBa"><button type="button" class="ba ${BA_CLS(S.bakaze)}">${'東南'[S.bakaze - 27]}場</button></span>
-            <div class="hbbox"><button type="button" data-hb="-1">－</button><div class="hbc"><span>${S.honba}<small>本場</small></span>${STICK100}</div><button type="button" data-hb="1">＋</button></div></div>
+            <div class="hbbox"><button type="button" data-hb="-1">－</button><div class="hbc${FN.hbPop ? ' pop' : ''}"><span>${S.honba}<small>本場</small></span>${STICK100}</div><button type="button" data-hb="1">＋</button></div></div>
           <div class="farow jrow"><div class="w3d" id="finW4"><div class="w3dp">${winds}<div class="mid"><b class="bc${S.bakaze}">${'東南'[S.bakaze - 27]}場</b><small>${S.honba}本場</small></div></div></div>
             <div class="jtx">あなたは<button type="button" class="jwb jw${S.jikaze}" id="finJw">${'東南西北'[S.jikaze - 27]}家</button>です</div></div>
         </div>
         ${FN.showTs ? `<div class="sec fbox${need('ツモ／ロン')}"><div class="ct">ツモ／ロン</div><div class="fmid">${seg([[1, 'ツモ', 'tsumo'], [0, 'ロン', 'ron']], FN.ts === null ? -1 : FN.ts ? 1 : 0, 'ts', 'tsr')}</div></div>` : ''}
-        <div class="sec frd">${mz ? `<div class="fbox fcell${need('リーチ')}"><div class="ct">リーチ</div><div class="rstick">${FN.ri === true ? STICK1000 : '<span class="emptystick"></span>'}</div>${seg(YN, yn(FN.ri), 'ri', 'yn')}
+        <div class="sec frd${ykm ? ' ykoff' : ''}">${ykm ? '<div class="yknote">役満のため入力不要</div>' : ''}${mz ? `<div class="fbox fcell${need('リーチ')}"><div class="ct">リーチ</div><div class="rstick${FN.riPop ? ' pop' : ''}">${FN.ri === true ? STICK1000 : '<span class="emptystick"></span>'}</div>${seg(YN, yn(FN.ri), 'ri', 'yn')}
           <div class="ipb${need('一発')}${FN.ri === true ? '' : ' off'}"><div class="ct">一発</div>${seg(YN, FN.ri === true ? yn(FN.ip) : -1, 'ip', 'yn')}</div></div>` : ''}
         <div class="fbox fcell"><div class="ct">ドラ総数</div><div class="fmid"><div class="num big"><button type="button" data-dr="-1">－</button><span${FN.drBump ? ' class="bump"' : ''}>${totalDora(S.hand.concat(S.win !== null ? [S.win] : []))}</span><button type="button" data-dr="1">＋</button></div></div></div></div>
-        <div class="sec fbox fhai"><div class="ct">${S.tsumo ? '海底摸月' : '河底撈魚'}</div><div class="fish${S.haitei ? ' on' : ''}${FN.haPop ? ' pop' : ''}">${FISH}</div><div class="fmid">${seg(YN, S.haitei ? 1 : 0, 'ha', 'yn')}</div>
+        <div class="sec fbox fhai${ykm ? ' ykoff' : ''}">${ykm ? '<div class="yknote">役満のため<br>入力不要</div>' : ''}<div class="ct">${S.tsumo ? '海底摸月' : '河底撈魚'}</div><div class="fish${S.haitei ? ' on' : ''}${FN.haPop ? ' pop' : ''}">${FISH}</div><div class="fmid">${seg(YN, S.haitei ? 1 : 0, 'ha', 'yn')}</div>
           ${S.tsumo && hasKan() ? `<div class="ct">嶺上開花</div><div class="fmid">${seg(YN, S.rinshan ? 1 : 0, 'rs', 'yn')}</div>` : ''}</div>
         </div>
         <div class="sec hsec${need('上がり牌')}"><div class="lbl">手牌の確認${wi ? '' : '　<small>（牌をタップすると上がり牌にします）</small>'}${S.win === null ? '<span class="pickmsg">上がり牌を選択してください</span>' : ''}</div><div class="tiles" id="finT"></div></div>
@@ -7153,14 +7194,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       else if (S.win !== null) { const el = finTile(S.win, 'win'); el.onclick = () => { S.hand.push(S.win); S.win = null; S.hand.sort(bySort); render(); renderFin(); }; w.appendChild(el); }
       else { const e = document.createElement('span'); e.className = 'tile winslot'; e.innerHTML = '<span class="tlab w">上がり牌</span>'; w.appendChild(e); }
       grpTiles(w);
-      fitFinTiles(F.querySelector('.hsec'), w); FN.drBump = FN.haPop = false; finAlign(); requestAnimationFrame(finAlign);
+      fitFinTiles(F.querySelector('.hsec'), w); FN.drBump = FN.haPop = FN.riPop = FN.hbPop = false; finAlign(); requestAnimationFrame(finAlign);
       const on = (sel, fn) => F.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(+b.dataset[Object.keys(b.dataset)[0]]); render(); renderFin(); });
-      $('finBa').onclick = () => { S.bakaze = S.bakaze === 27 ? 28 : 27; render(); renderFin(); };
+      $('finBa').onclick = () => { const ob = S.bakaze; S.bakaze = S.bakaze === 27 ? 28 : 27; render(); renderFin(); flipBa($('finBa').querySelector('.ba'), `${'東南'[ob - 27]}場`, `ba ${BA_CLS(ob)}`); flipBa($('finW4').querySelector('.mid b'), `${'東南'[ob - 27]}場`, `bc${ob}`); };
       $('finW4').onclick = () => { rotDealer(); render(); renderFin(); };
       $('finJw').onclick = () => $('finW4').click(); // 「◯家」を押しても中央の表示が回って自風が変わる
-      on('[data-hb]', v => { S.honba = Math.max(0, S.honba + v); });
+      on('[data-hb]', v => { FN.hbPop = v > 0; S.honba = Math.max(0, S.honba + v); });
       on('[data-ts]', v => { FN.ts = v === 1; S.tsumo = FN.ts; if (!S.tsumo) S.rinshan = false; });
-      on('[data-ri]', v => { FN.ri = v === 1; S.riichi = FN.ri; S.doubleRiichi = false; if (!FN.ri) { S.ippatsu = false; FN.ip = false; } else FN.ip = null; });
+      on('[data-ri]', v => { FN.riPop = v === 1 && FN.ri !== true; FN.ri = v === 1; S.riichi = FN.ri; S.doubleRiichi = false; if (!FN.ri) { S.ippatsu = false; FN.ip = false; } else FN.ip = null; });
       on('[data-ip]', v => { if (FN.ri !== true) return; FN.ip = v === 1; S.ippatsu = FN.ip; }); // リーチ有りのときだけ選べる
       on('[data-dr]', v => { FN.drBump = v > 0; if (totalDora(S.hand.concat(S.win !== null ? [S.win] : [])) + v >= 0) S.dora += v; });
       on('[data-ha]', v => { FN.haPop = v === 1 && !S.haitei; S.haitei = v === 1; if (S.haitei) S.rinshan = false; });
@@ -7189,7 +7230,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
               + [0, .65].map(o => `<path class="pf" style="animation-delay:${.6 + n * .2 + o}s" pathLength="100" d="${paths[i]}" fill="none" stroke="${red ? '#ffd0cc' : '#e8eef5'}" stroke-width="${red ? 3 : 2.4}" stroke-linecap="round"/>`).join(''); }); // 光は2つずつ流れる
           const L = { 2: [200, 176], 3: [76, 220], 1: [324, 220] };
           [1, 2, 3].forEach(i => { const [x, y] = L[i], big = i === d; // 払う人：点数だけ（親は大きく濃い赤）
-            seats += `<text x="${x}" y="${y}" fill="#ffb3ad" font-size="${big ? 30 : 20}" font-weight="900" text-anchor="middle">−${fmt(pay[i])}</text>`
+            seats += `<text x="${x}" y="${y}" fill="${big ? '#e0262d' : '#ffb3ad'}" font-size="${big ? 30 : 20}" font-weight="900" text-anchor="middle">−${fmt(pay[i])}</text>`
               + (big ? `<g transform="translate(${x - (fmt(pay[i]).length + 1) * 8.6 - 18} ${y - 10})"><circle r="14" fill="#e0262d"/><text y="5" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">親</text></g>` : ''); }); // 親の印は点数の左
         } else { // ロン：対面から自分へ
           arr += `<path d="M200 220 L200 282" fill="none" stroke="#8a96a3" stroke-width="5" stroke-linecap="round" marker-end="url(#ahg)"/>`; // 長さは前の1/3
@@ -7238,37 +7279,48 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     if (editMode) { editMode = false; tSel = null; } // 編集モード：手牌と一覧以外をタップしたら操作モードへ
     $('tpick').hidden = true; tSel = null; renderTable(); }, true);
   ['pointerup', 'click'].forEach(ev => document.addEventListener(ev, e => { if (!blockTap) return; e.stopPropagation(); e.preventDefault(); if (ev === 'click') blockTap = false; }, true));
+  // 捨て牌・ドラを選んでいるとき：どこか他を押したら選択を外す（牌の上で止められる押下も含めて）。直前に置いた牌の目印も、次に何か押したら消す
+  document.addEventListener('pointerdown', e => {
+    if (tblNew >= 0) { tblNew = -1; document.querySelectorAll('#triver .tile.new').forEach(x => x.classList.remove('new')); }
+    selAtDown = !editMode && tSel && (tSel.k === 'river' || tSel.k === 'dora') && !$('tpick').contains(e.target) && !e.target.closest('#triver .tile.sel, #tinfo .tile.sel') ? tSel : null;
+  }, true);
+  let selAtDown = null;
+  ['click', 'pointerup'].forEach(ev => document.addEventListener(ev, () => { const was = selAtDown; if (!was) return; setTimeout(() => { if (selAtDown === was) selAtDown = null; if (tSel === was) closeMenu(); }, 0); }, true)); // 押した先の処理が先に動いてから外す
   document.addEventListener('click', e => { if (!editMode && !$('tpick').hidden && !$('tpick').contains(e.target)) closeMenu();
     if (advSel >= 0 && !e.target.closest('#tAdv')) { advSel = -1; renderTable(); } // パネルの選択：他をタップで解除
     if (tblRiichi && !e.target.closest('#tAgari')) { tblRiichi = false; tSel = null; renderTable(); } // リーチの打牌中に他をタップ：やめる
     else if (!editMode && tSel && (tSel.k === 'hand' || tSel.k === 'win' || /^grp/.test(tSel.k)) && !e.target.closest('#tAct, #tCut')) { tSel = null; advSel = -1; renderTable(); } }); // 選んだ手牌：他をタップで解除
   // 切れ目の下に見える、雀卓の中の機械（暗いのでうっすら）
-  function holeMech(W, hc) {
-    const c = W / 2, ln = (a = .22) => `stroke="rgba(175,195,215,${a})" fill="none"`, f = (a = .1) => `fill="rgba(175,195,215,${a})"`;
-    const gear = (x, y, r, n, cls) => { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n * .55, P = (t, k) => `${(x + Math.cos(t) * r * k).toFixed(1)} ${(y + Math.sin(t) * r * k).toFixed(1)}`;
+  function holeMech(W, hc) { // 暗いので全体はうっすら。真鍮の歯車・鋼のレール・銅の配線・緑の基板・点滅する小さなランプ
+    const c = W / 2, BR = 'rgba(214,170,80,', ST = 'rgba(150,175,200,', CU = 'rgba(205,110,60,';
+    const gear = (x, y, r, n, cls, col) => { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n * .55, P = (t, k) => `${(x + Math.cos(t) * r * k).toFixed(1)} ${(y + Math.sin(t) * r * k).toFixed(1)}`;
       d += `M${P(a, 1)} L${P(a + .04, 1.2)} L${P(b - .04, 1.2)} L${P(b, 1)} `; }
       let sp = ''; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; sp += `M${x + Math.cos(a) * r * .32} ${y + Math.sin(a) * r * .32} L${x + Math.cos(a) * r * .86} ${y + Math.sin(a) * r * .86} `; }
-      return `<g class="${cls}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" ${ln(.26)} stroke-width="1.4"/><path d="${d}" ${ln(.24)} stroke-width="1.1"/><path d="${sp}" ${ln(.18)} stroke-width="${r * .12}"/><circle cx="${x}" cy="${y}" r="${r * .3}" ${ln(.3)} stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="${r * .1}" ${f(.35)}/></g>`; };
-    let g = `<defs><radialGradient id="hmGlow"><stop offset="0" stop-color="rgba(255,170,80,.16)"/><stop offset=".6" stop-color="rgba(255,140,60,.05)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
-      <linearGradient id="hmShaft" x1="0" x2="1"><stop offset="0" stop-color="rgba(160,180,200,.05)"/><stop offset=".5" stop-color="rgba(190,210,230,.2)"/><stop offset="1" stop-color="rgba(160,180,200,.05)"/></linearGradient></defs>`;
-    g += `<rect width="${W}" height="${W}" fill="url(#hmGlow)"/>`; // 奥のうっすらとした明かり
-    // 牌を混ぜる円盤：溝と、その上を回る牌の影
-    let tl = ''; for (let i = 0; i < 18; i++) { const a = i / 18 * 360; tl += `<rect x="${c - 4}" y="${c - hc * 1.72}" width="8" height="11" rx="1.5" ${f(.13)} transform="rotate(${a} ${c} ${c})"/>`; }
-    g += `<g class="disk" style="transform-origin:${c}px ${c}px"><circle cx="${c}" cy="${c}" r="${hc * 1.9}" ${ln(.2)} stroke-width="1.2"/><circle cx="${c}" cy="${c}" r="${hc * 1.58}" ${ln(.24)} stroke-width="3" stroke-dasharray="5 4"/>${tl}`;
-    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g += `<line x1="${c + Math.cos(a) * hc * 1.15}" y1="${c + Math.sin(a) * hc * 1.15}" x2="${c + Math.cos(a) * hc * 1.5}" y2="${c + Math.sin(a) * hc * 1.5}" ${ln(.16)} stroke-width="1"/>`; }
+      return `<g class="${cls}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r * 1.05}" fill="${col}.10)"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}.5)" stroke-width="1.6"/><path d="${d}" fill="${col}.22)" stroke="${col}.45)" stroke-width="1"/><path d="${sp}" stroke="${col}.32)" stroke-width="${r * .12}"/><circle cx="${x}" cy="${y}" r="${r * .3}" fill="${col}.18)" stroke="${col}.55)" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="${r * .1}" fill="${ST}.7)"/></g>`; };
+    let g = `<defs><radialGradient id="hmGlow"><stop offset="0" stop-color="rgba(255,160,70,.22)"/><stop offset=".55" stop-color="rgba(255,120,50,.07)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+      <linearGradient id="hmShaft" x1="0" x2="1"><stop offset="0" stop-color="${ST}.08)"/><stop offset=".5" stop-color="${ST}.4)"/><stop offset="1" stop-color="${ST}.08)"/></linearGradient>
+      <radialGradient id="hmDisk"><stop offset=".55" stop-color="rgba(40,70,60,.0)"/><stop offset=".7" stop-color="rgba(46,96,78,.32)"/><stop offset="1" stop-color="rgba(20,40,34,.1)"/></radialGradient></defs>`;
+    g += `<rect width="${W}" height="${W}" fill="url(#hmGlow)"/>`;
+    // 基板（緑）と配線パターン
+    [[.04, .04], [.66, .04], [.04, .66], [.66, .66]].forEach(([x, y]) => { g += `<rect x="${W * x}" y="${W * y}" width="${W * .3}" height="${W * .3}" rx="4" fill="rgba(30,90,60,.22)" stroke="rgba(90,170,120,.25)" stroke-width="1"/>`;
+      for (let k = 0; k < 4; k++) g += `<path d="M${W * (x + .03)} ${W * (y + .05 + k * .06)} h${W * .12} l${W * .03} ${W * .03} h${W * .1}" fill="none" stroke="rgba(120,200,150,.28)" stroke-width="1"/>`; });
+    // 牌を混ぜる円盤：溝と、その上を回る牌
+    let tl = ''; for (let i = 0; i < 18; i++) { const a = i / 18 * 360; tl += `<rect x="${c - 4}" y="${c - hc * 1.72}" width="8" height="11" rx="1.5" fill="rgba(240,232,210,.22)" stroke="rgba(201,138,43,.35)" stroke-width=".8" transform="rotate(${a} ${c} ${c})"/>`; }
+    g += `<g class="disk" style="transform-origin:${c}px ${c}px"><circle cx="${c}" cy="${c}" r="${hc * 1.9}" fill="url(#hmDisk)" stroke="${ST}.35)" stroke-width="1.4"/><circle cx="${c}" cy="${c}" r="${hc * 1.58}" fill="none" stroke="${BR}.45)" stroke-width="3" stroke-dasharray="5 4"/>${tl}`;
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g += `<line x1="${c + Math.cos(a) * hc * 1.15}" y1="${c + Math.sin(a) * hc * 1.15}" x2="${c + Math.cos(a) * hc * 1.5}" y2="${c + Math.sin(a) * hc * 1.5}" stroke="${ST}.3)" stroke-width="1.2"/>`; }
     g += `</g>`;
-    // 四方の昇降機：レールと鎖
+    // 四方の昇降機：鋼のレールと真鍮の鎖
     [[.07, 'v'], [.93, 'v'], [.07, 'h'], [.93, 'h']].forEach(([k, o]) => { const x = W * k, L0 = W * .22, L1 = W * .78;
-      const r = o === 'v' ? `<rect x="${x - 7}" y="${L0}" width="14" height="${L1 - L0}" rx="3" fill="url(#hmShaft)" ${ln(.2)} stroke-width="1"/><line x1="${x}" y1="${L0}" x2="${x}" y2="${L1}" class="chain" ${ln(.3)} stroke-width="2.4" stroke-dasharray="3 3"/>`
-        : `<rect x="${L0}" y="${x - 7}" width="${L1 - L0}" height="14" rx="3" fill="url(#hmShaft)" ${ln(.2)} stroke-width="1"/><line x1="${L0}" y1="${x}" x2="${L1}" y2="${x}" class="chain" ${ln(.3)} stroke-width="2.4" stroke-dasharray="3 3"/>`;
-      g += r; });
-    // 角の歯車（大小がかみ合う）と軸
+      g += o === 'v' ? `<rect x="${x - 7}" y="${L0}" width="14" height="${L1 - L0}" rx="3" fill="url(#hmShaft)" stroke="${ST}.35)" stroke-width="1"/><line x1="${x}" y1="${L0}" x2="${x}" y2="${L1}" class="chain" stroke="${BR}.6)" stroke-width="2.4" stroke-dasharray="3 3"/>`
+        : `<rect x="${L0}" y="${x - 7}" width="${L1 - L0}" height="14" rx="3" fill="url(#hmShaft)" stroke="${ST}.35)" stroke-width="1"/><line x1="${L0}" y1="${x}" x2="${L1}" y2="${x}" class="chain" stroke="${BR}.6)" stroke-width="2.4" stroke-dasharray="3 3"/>`; });
+    // 角の歯車（真鍮の大・鋼の小がかみ合う）と軸
     [[.15, .15], [.85, .15], [.15, .85], [.85, .85]].forEach(([x, y], k) => { const R1 = W * .07, R2 = W * .042, dx = (x < .5 ? 1 : -1), dy = (y < .5 ? 1 : -1);
-      g += gear(W * x, W * y, R1, 14, 'gr' + (k % 2 ? ' rv' : '')) + gear(W * x + dx * (R1 + R2) * .78, W * y + dy * (R1 + R2) * .62, R2, 9, 'gr' + (k % 2 ? '' : ' rv') + ' fast');
+      g += gear(W * x, W * y, R1, 14, 'gr' + (k % 2 ? ' rv' : ''), BR) + gear(W * x + dx * (R1 + R2) * .78, W * y + dy * (R1 + R2) * .62, R2, 9, 'gr' + (k % 2 ? '' : ' rv') + ' fast', ST);
       g += `<line x1="${W * x}" y1="${W * y}" x2="${c + (W * x - c) * .45}" y2="${c + (W * y - c) * .45}" stroke="url(#hmShaft)" stroke-width="6"/>`; });
-    // ボルトと配線
-    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g += `<circle cx="${c + Math.cos(a) * hc * 2.05}" cy="${c + Math.sin(a) * hc * 2.05}" r="1.6" ${f(.3)}/>`; }
-    g += `<path d="M${W * .3} ${W * .96} C ${W * .35} ${W * .8}, ${W * .65} ${W * .85}, ${W * .7} ${W * .96}" ${ln(.14)} stroke-width="2"/><path d="M${W * .04} ${W * .35} C ${W * .2} ${W * .4}, ${W * .15} ${W * .6}, ${W * .04} ${W * .65}" ${ln(.12)} stroke-width="1.6"/>`;
+    // ボルト（真鍮）・銅の配線・小さなランプ
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g += `<circle cx="${c + Math.cos(a) * hc * 2.05}" cy="${c + Math.sin(a) * hc * 2.05}" r="1.8" fill="${BR}.6)"/>`; }
+    g += `<path d="M${W * .3} ${W * .96} C ${W * .35} ${W * .8}, ${W * .65} ${W * .85}, ${W * .7} ${W * .96}" fill="none" stroke="${CU}.45)" stroke-width="2.2"/><path d="M${W * .04} ${W * .35} C ${W * .2} ${W * .4}, ${W * .15} ${W * .6}, ${W * .04} ${W * .65}" fill="none" stroke="rgba(200,60,60,.4)" stroke-width="1.8"/><path d="M${W * .96} ${W * .3} C ${W * .8} ${W * .38}, ${W * .86} ${W * .62}, ${W * .96} ${W * .7}" fill="none" stroke="rgba(70,130,210,.4)" stroke-width="1.8"/>`;
+    [[.2, .06, '#ff4d4d', 0], [.26, .06, '#5dff8a', .4], [.74, .94, '#5dff8a', .8], [.8, .94, '#ffb020', .2], [.06, .8, '#5dc8ff', .6]].forEach(([x, y, col, dl]) => { g += `<circle class="led" style="animation-delay:${dl}s" cx="${W * x}" cy="${W * y}" r="2.4" fill="${col}"/>`; });
     return `<svg class="mech" viewBox="0 0 ${W} ${W}" aria-hidden="true">${g}</svg>`;
   }
   $('tReset').onclick = e => { e.stopPropagation(); closeMenu(); // リセット：プランを消し、中央の周りの切れ目が開いて牌が落ちてから空にする
@@ -7357,7 +7409,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const rq = () => qnorm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
     let D = [], box = null, raf = 0, last = 0, shaking = false, holdT = null, wrap = null, shT = 0;
     // 形：角を丸めず面取りした立方体（平らな面6・面取りの帯12・角の三角8）。100の大きさで作って縮める。中身は見えない
-    const H = 50, CH = 0, A = H - CH, sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, k) => a.map(x => x * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => mul(a, 1 / (Math.hypot(...a) || 1));
+    const H = 50, CH = 2.6, A = H - CH, sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, k) => a.map(x => x * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => mul(a, 1 / (Math.hypot(...a) || 1));
     const LIGHT = unit([-.35, -.55, .76]); // 光は左奥の上から
     function part(p0, p1, p2, cls, inner, tri) { // p0→p1 を横、p0→p2 を縦にした板（外向きになるよう並びを直す）
       let n = cross(sub(p1, p0), sub(p2, p0)); const c = mul(add(add(p0, p1), p2), 1 / 3); if (dot(n, c) < 0) { [p1, p2] = [p2, p1]; n = mul(n, -1); }
@@ -7372,13 +7424,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       return `<svg viewBox="0 0 60 60" aria-hidden="true"><g filter="url(#dcarve)">${pips}</g></svg>`;
     }
     const PARTS = (() => { const out = [], ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-      FACES.forEach(f => { const n = f.n, k = n.findIndex(x => x), u = ax[(k + 1) % 3], w = ax[(k + 2) % 3], c = mul(n, H); // 平らな面
-        out.push(part(add(c, add(mul(u, -A), mul(w, -A))), add(c, add(mul(u, A), mul(w, -A))), add(c, add(mul(u, -A), mul(w, A))), 'fc', faceArt(f.v))); });
+      FACES.forEach(f => { const n = f.n, k = n.findIndex(x => x), u = ax[(k + 1) % 3], w = ax[(k + 2) % 3], c = mul(n, H), c2 = mul(n, A - .4); // 平らな面
+        out.push(Object.assign(part(add(c2, add(mul(u, -A), mul(w, -A))), add(c2, add(mul(u, A), mul(w, -A))), add(c2, add(mul(u, -A), mul(w, A))), 'core'), { adj: [n] })); // 内側の芯（継ぎ目の細い隙間を白で埋める）
+        out.push(Object.assign(part(add(c, add(mul(u, -A), mul(w, -A))), add(c, add(mul(u, A), mul(w, -A))), add(c, add(mul(u, -A), mul(w, A))), 'fc', faceArt(f.v)), { adj: [n] })); });
       if (CH > 0) for (let k = 0; k < 3; k++) { const a = ax[k], b = ax[(k + 1) % 3], c = ax[(k + 2) % 3]; // 面取りの帯（軸aに沿う）
         for (const sb of [-1, 1]) for (const sc of [-1, 1]) { const q0 = add(mul(b, sb * H), mul(c, sc * A)), q1 = add(mul(b, sb * A), mul(c, sc * H));
-          out.push(part(add(q0, mul(a, -A)), add(q0, mul(a, A)), add(q1, mul(a, -A)), 'ed')); } }
+          out.push(Object.assign(part(add(q0, mul(a, -A)), add(q0, mul(a, A)), add(q1, mul(a, -A)), 'ed'), { adj: [mul(b, sb), mul(c, sc)] })); } } // 角の丸み：陰は両隣の面の中間（辺が線に見えない）
       if (CH > 0) for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) // 角の三角
-        out.push(part([sx * H, sy * A, sz * A], [sx * A, sy * H, sz * A], [sx * A, sy * A, sz * H], 'cn', '', true));
+        out.push(Object.assign(part([sx * H, sy * A, sz * A], [sx * A, sy * H, sz * A], [sx * A, sy * A, sz * H], 'cn', '', true), { adj: [[sx, 0, 0], [0, sy, 0], [0, 0, sz]] }));
       return out; })();
     function build() {
       const tb = $('tboard'); if (!tb || $('tDice')) return;
@@ -7432,7 +7485,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       D.forEach(d => { const M = qmat(d.q);
         d.el.style.transform = `translate3d(${d.p[0] - S / 2}px,${d.p[1] - S / 2}px,${d.p[2]}px) matrix3d(${M[0][0]},${M[1][0]},${M[2][0]},0,${M[0][1]},${M[1][1]},${M[2][1]},0,${M[0][2]},${M[1][2]},${M[2][2]},0,0,0,0,1)`;
         d.el._hit.style.transform = `translate3d(${d.p[0] - S}px,${d.p[1] - S}px,${d.p[2] + S / 2 + 1}px)`;
-        d.el._sh.forEach((b, i) => { const l = Math.max(0, dot(mv(M, PARTS[i].n), LIGHT)); b.style.opacity = ((1 - l) * .3).toFixed(3); }); // 向きで陰をつける
+        d.el._sh.forEach((b, i) => { const A2 = PARTS[i].adj, l = A2.reduce((a, n) => a + Math.max(0, dot(mv(M, n), LIGHT)), 0) / A2.length; b.style.opacity = ((1 - l) * .3).toFixed(3); }); // 向きで陰をつける
         const h = Math.max(0, d.p[2] - S / 2), sc = 1 + h / (S * 3);
         d.sh.style.transform = `translate3d(${d.p[0] - S * .6}px,${d.p[1] - S * .6}px,1px) scale(${sc})`; d.sh.style.opacity = Math.max(.15, .5 - h / (S * 8)); });
     }
