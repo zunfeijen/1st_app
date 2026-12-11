@@ -2038,16 +2038,17 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .fin .ftop .fbox .rstick .stick{position:absolute;left:50%;top:50%;margin:-4px 0 0 -32px}
 .fin .ftop .fa > .jrow{gap:2.5px} /* 中央表示と説明文の間を半分に */
 .tbl .tpick .kic i{font-style:normal} /* 牌の字が斜めにならない */
-.fin .ftop .fbox .emptystick{width:62px;height:7px;box-sizing:border-box;border-width:1px} /* 点線は細く、リー棒より少しだけ小さく */
+.fin .ftop .fbox .emptystick{width:60px;height:6px;box-sizing:border-box;border-width:1px;border-radius:3px} /* 点線は細く、リー棒より少しだけ小さく */
 .tbl .tfly.carve > svg > *:not([fill="#fcfbf7"]):not([stroke="#fcfbf7"]){filter:url(#carve)}
 /* 上がりの確認・役と点数の牌：縁取りなし */
 .fin #finT .tile,.fin .tile{border:none}
 /* ドラ牌：パネルの牌と同じ作りで、厚みは下側（白と茶の比率もパネルと同じ）。厚みを含めて囲いの上下中央に */
 .tbl .tinfo .dts .tile{border:none;background:#fcfbf7;border-radius:5px;padding:3px;position:relative;top:-2.5px;box-shadow:0 3px 0 #e6e0cf,0 5px 0 #d4a246,0 3px 8px rgba(0,0,0,.5)}
+.tbl .thand .tile > svg > [fill="#1c1c1c"],.tbl .tfly.carve > svg > [fill="#1c1c1c"]{filter:url(#carveK)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/12 02:05</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/12 02:28</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2083,6 +2084,17 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
       <feOffset in="SourceAlpha" dy="-.7" result="lip0"/>
       <feComposite in="lip0" in2="SourceAlpha" operator="out" result="lip1"/>
       <feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="lip1" operator="in" result="lip"/>
+      <feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shadow"/></feMerge>
+    </filter>
+    <!-- 黒い字（東南西北・萬子の数字）の彫り：壁を明るめの灰色にして溝が見えるように -->
+    <filter id="carveK" filterUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="100" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dy="-2.4" result="dn"/>
+      <feGaussianBlur in="dn" stdDeviation=".5" result="dnb"/>
+      <feComposite in="SourceAlpha" in2="dnb" operator="out" result="botIn"/>
+      <feFlood flood-color="#9a948c" flood-opacity=".95"/><feComposite in2="botIn" operator="in" result="shadow"/>
+      <feOffset in="SourceAlpha" dy="-.8" result="lip0"/>
+      <feComposite in="lip0" in2="SourceAlpha" operator="out" result="lip1"/>
+      <feFlood flood-color="#fff" flood-opacity="1"/><feComposite in2="lip1" operator="in" result="lip"/>
       <feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shadow"/></feMerge>
     </filter>
     <!-- サイコロの彫り（面は60×60） -->
@@ -2207,7 +2219,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/12 02:05</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/12 02:28</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -7286,7 +7298,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     // ボタンの高さ位置：東場・本場の行はリーチの有無に、ドラ総数の－＋は海底の有無にそろえる
     centerInk(fa.querySelector('.baw .ba'));
     { const jr = fa.querySelector('.jrow'), wv = jr && jr.querySelector('.w3dp'), tx = jr && jr.querySelector('.jtx'); // 中央表示の見えている左端と説明文の右端の外側の空きを同じに
-      if (jr && wv && tx) { jr.style.translate = ''; const f = fa.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(tx); const L = wv.getBoundingClientRect().left - f.left, Rr = f.right - rg.getBoundingClientRect().right; jr.style.translate = `${(Rr - L) / 2}px 0`; } }
+      if (jr && wv && tx) { jr.style.translate = ''; const f = fa.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(tx); const L = wv.getBoundingClientRect().left - f.left, Rr = f.right - rg.getBoundingClientRect().right; const k = fa.offsetWidth / (f.width || 1); jr.style.translate = `${(Rr - L) / 2 * k}px 0`; } } /* 開くアニメで縮んでいても正しく測る */
     const cyOf = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
     const align = (el, ref) => { if (!el || !ref) return; el.style.transform = ''; const d = cyOf(ref) - cyOf(el); el.style.transform = Math.abs(d) > .5 ? `translateY(${d}px)` : ''; };
     const riSeg = F.querySelector('.frd .fcell > .seg'), haSeg = F.querySelector('.fhai .fmid .seg');
@@ -7294,6 +7306,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const dn = F.querySelector('.frd .num.big'); if (dn) dn.style.transform = ''; if (dn && haSeg && !F.querySelector('.fhai [data-rs]')) align(dn, haSeg); // 嶺上開花が出ているときは普段の位置
   }
   addEventListener('resize', () => finAlign());
+  if (document.fonts) { document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => finAlign()); document.fonts.ready.then(() => finAlign()); } /* 字体が後から読み込まれて幅が変わっても合わせ直す */
   // 合計点数の後光：点数が高いほど色が変わる
   const ptTier = (lab, r) => r && r.yakuman || /役満/.test(lab || '') ? 7 : /三倍満/.test(lab || '') ? 6 : /倍満/.test(lab || '') ? 5 : /跳満/.test(lab || '') ? 4 : /満貫/.test(lab || '') ? 3 : r && r.han >= 3 ? 2 : 1; // 満貫・跳満…の段で色を変える
   // 場が変わったとき：バスの行き先表示のように、文字の板が上から下へ回って入れ替わる
@@ -7545,7 +7558,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .75}px,${dy * .75}px) scale(${(1 + s2) / 2}) rotate(${(j % 2 ? 1 : -1) * 20}deg)`, opacity: 1, offset: .7 },
         { transform: `translate(${dx}px,${dy}px) scale(${s2 * .5}) rotate(${(j % 2 ? 1 : -1) * 40}deg)`, opacity: .9, filter: 'brightness(.35)' }], { duration: 650, delay: 180 + Math.min(j * 22, 420), easing: 'cubic-bezier(.45,.05,.7,1)', fill: 'forwards' })
         .onfinish = () => { c.remove(); done(); }; });
-    function close() { lay.remove(); river.forEach(el => el.getAnimations().forEach(x => x.cancel())); fin(); hole.classList.remove('open'); setTimeout(() => hole.remove(), 360); }
+    function close() { lay.remove(); river.forEach(el => el.getAnimations().forEach(x => x.cancel())); fin(); hole.classList.remove('open'); document.querySelectorAll('#throw .slot, #triver .slot').forEach(x => x.animate && x.animate([{ opacity: 0 }, { opacity: 0, offset: 140 / 340 }, { opacity: 1 }], { duration: 340 })); /* ＋の枠は0.2秒でフェードインし、切れ目が閉じ終わるのと同時に出そろう */ setTimeout(() => hole.remove(), 360); }
   };
   // 別の牌を押し始めたら、前に選んでいた牌の選択を外す（見た目だけすぐ外し、状態も消す）
   const dropSel = (k, i) => () => { if (editMode || !tSel || (tSel.k === k && tSel.i === i)) return;
