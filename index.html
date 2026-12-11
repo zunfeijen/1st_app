@@ -1998,10 +1998,22 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .thand .mg .tile:not(.back):not(.side){box-shadow:0 calc(var(--hw) * .65 * -.17) 0 var(--face2),0 calc(var(--hw) * .65 * -.23) 0 var(--bamboo),0 4px 5px -3px rgba(0,0,0,.45)}
 .tbl .thand .mg .tile.back{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 calc(var(--hw) * .65 * -.06) 0 #c8963a,0 calc(var(--hw) * .65 * -.23) 0 var(--face2),0 4px 5px -3px rgba(0,0,0,.45)}
 .tbl .thand .mg .tile.side{box-shadow:calc(var(--hw) * .65 * -.17) 0 0 var(--face2),calc(var(--hw) * .65 * -.23) 0 0 var(--bamboo),4px 0 8px rgba(0,0,0,.35)}
+/* 展開ボタン：外枠なし */
+.tbl .tfold.unf{border:none}
+/* カンの形：絵はボタンの外（下）、牌の間は0。暗槓の牌の厚みは背の色が面側、白が外側 */
+.tbl .tpick.kanpan .tbtn{flex-direction:row;gap:0;padding:10px 16px}
+.tbl .tpick .kopt{display:flex;flex-direction:column;align-items:center;gap:7px}
+.tbl .tpick .kic{gap:0}
+.tbl .tpick .kic i{border-radius:1.5px}
+.tbl .tpick .kic i.bk{box-shadow:0 -1px 0 #c8963a,0 -2.5px 0 #f1eee6}
+/* 中央表示：厚みは半分、側面は上面と同じ灰色 */
+.tbl .tcenter{filter:drop-shadow(0 6px 0 #2b2f35) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+/* パネル：受け入れ牌の厚みが上の点数に重ならないように */
+.tbl .tadv .tap.wide.v2 .r4 .mts{padding-top:calc(var(--mtw,17px) * .2)}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/12 00:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/12 01:00</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2161,7 +2173,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/12 00:47</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/12 01:00</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6287,7 +6299,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     fb.innerHTML = advFold ? '▶<small>展開</small>' : '◀<small>たたむ</small>'; fb.classList.toggle('unf', advFold);
     cancelAnimationFrame(applyFold.t); applyFold.t = requestAnimationFrame(() => { // 選んでいないパネルと上下をそろえる（たたんでいる間は最後の位置のまま）
       const R0 = lrect($('tbl')), rs = [...adv.querySelectorAll('.tapw:not(.on) .tap')].map(e => lrect(e)).filter(r => r.height > 0);
-      if (rs.length && !advFold) { const t = Math.min(...rs.map(r => r.top)) - R0.top, b = Math.max(...rs.map(r => r.bottom)) - R0.top; fb.style.setProperty('--fbT', t + 'px'); fb.style.setProperty('--fbH', (b - t) + 'px'); fb.classList.add('al'); } });
+      const ti = lrect($('tinfo')); fb.style.setProperty('--fbT', (ti.bottom - R0.top + 8) + 'px'); fb.style.setProperty('--fbH', '84px'); fb.classList.add('al'); }); // 左上の表示の下に置く
 
   }
   let tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
@@ -6925,7 +6937,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   function kanAsk(gi, ti) { // カンの形を聞く（明槓なら ti の牌を横向き）
     const g = S.groups[gi]; if (!g) return;
     const ic = k => `<span class="kic">${[0, 1, 2, 3].map(j => `<i class="${k === 'an' ? (j === 0 || j === 3 ? 'bk' : '') : (j === 0 ? 'sd' : '')}"></i>`).join('')}</span>`; // 形の小さな絵
-    const pan = menu(`<div class="hd">カンの形を選んでください</div><div class="btns"><button type="button" class="tbtn" data-a="side">明槓${ic('mn')}</button><button type="button" class="tbtn" data-a="an">暗槓${ic('an')}</button></div>`); $('tpick').classList.add('kanpan');
+    const pan = menu(`<div class="hd">カンの形を選んでください</div><div class="btns"><div class="kopt"><button type="button" class="tbtn" data-a="side">明槓</button>${ic('mn')}</div><div class="kopt"><button type="button" class="tbtn" data-a="an">暗槓</button>${ic('an')}</div></div>`); $('tpick').classList.add('kanpan'); // 形の絵はボタンの下（外）に
     pan.querySelector('[data-a="side"]').onclick = e => { e.stopPropagation(); g.side = ti; g.ankan = false; $('tpick').hidden = true; render(); };
     pan.querySelector('[data-a="an"]').onclick = e => { e.stopPropagation(); g.side = -1; g.ankan = true; $('tpick').hidden = true; render(); };
   }
