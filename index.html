@@ -2048,7 +2048,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/12 21:52</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/13 03:49</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2219,7 +2219,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/12 21:52</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/13 03:49</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -2969,7 +2969,7 @@ const MJS = (() => {
     const { st, MJ, MJA, doraInd, extraDora, turns, hazard, yakuhai, doras } = o;
     const melds = o.melds.slice(); let menzen = o.menzen;
     const suitOf = t => t >= 27 ? 3 : Math.floor(t / 9);
-    const flush = t => suitOf(t) === 3 || suitOf(t) === naki.suit; // 染め手に使う牌
+    const flush = t => (!naki.pure && suitOf(t) === 3) || suitOf(t) === naki.suit; // 染め手に使う牌（pure：清一色狙いで字牌も切る）
     const pool = o.pool.slice(); let poolN = pool.reduce((a, b) => a + b, 0);
     const draw = () => { if (poolN <= 0) return -1; let k = Math.floor(R() * poolN); for (let t = 0; t < 34; t++) { if (k < pool[t]) { pool[t]--; poolN--; return t; } k -= pool[t]; } return -1; };
     let hand = hand13.slice(), riichi = !!o.riichi, waitsSet = null, river = myRiver.slice();
@@ -3007,7 +3007,7 @@ const MJS = (() => {
       for (let k = 0; k < 3; k++) {
         const x = draw(); if (x < 0) break;
         if (canRon && waitsSet.includes(x)) { const p = score(x, false); if (p) { res.win = 1; res.pts = p; res.ron = true; return res; } }
-        if (naki && !riichi && !waitsSet && flush(x)) { // ポン（誰からでも）・チー（上家＝最初の1人から）で向聴が進むなら鳴く
+        if (naki && !naki.noCall && !riichi && !waitsSet && flush(x)) { // ポン（誰からでも）・チー（上家＝最初の1人から）で向聴が進むなら鳴く
           const s0 = MJA.shanten(hand, melds.length);
           const tryCall = (rm, m) => { const h = hand.slice(); for (const y of rm) { const i = h.indexOf(y); if (i < 0) return false; h.splice(i, 1); }
             let bd = null, bsv = 99; for (const d of new Set(h)) { const r = h.slice(); r.splice(r.indexOf(d), 1); const sv = MJA.shanten(r, melds.length + 1) + (flush(d) ? 0 : -0.5); if (sv < bsv) { bsv = sv; bd = d; } }
@@ -3046,7 +3046,15 @@ const MJS = (() => {
     const meldOk = melds.every(m => m.tile >= 27 || Math.floor(m.tile / 9) === best);
     return meldOk && c[best] + c[3] >= 9 && c[best] >= 5 ? best : -1;
   }
-  return { evaluate, danger, flushSuit };
+  // 清一色を狙えるか：1色の数牌が多い（字牌も切っていく門前の打ち方を試す）
+  function pureSuit(hand13, melds) {
+    if (melds.some(m => m.type !== 'ankan' || m.tile >= 27)) return -1;
+    const c = [0, 0, 0]; hand13.forEach(t => { if (t < 27) c[Math.floor(t / 9)]++; });
+    const all = hand13.concat(...melds.map(m => [m.tile, m.tile, m.tile])); const c2 = [0, 0, 0]; all.forEach(t => { if (t < 27) c2[Math.floor(t / 9)]++; });
+    let best = 0; for (let k = 1; k < 3; k++) if (c2[k] > c2[best]) best = k;
+    return c2[best] >= 9 && all.length - c2[best] <= 4 ? best : -1;
+  }
+  return { evaluate, danger, flushSuit, pureSuit };
 })();
 
 
@@ -6727,7 +6735,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   let advKey = '', advVal = null, advSel = -1;
   const PLANS = ['おすすめ', '速攻', '好形', '高打点']; // プレイヤーが選べるのはこの3つ（＋指定なし）
   let plan = store.get('mj_plan', 'おすすめ'); if (!PLANS.includes(plan)) plan = 'おすすめ';
-  const TAGC = { '鳴いて染め': '#6b46c1', '鳴いて萬子染め': '#6b46c1', '鳴いて筒子染め': '#6b46c1', '鳴いて索子染め': '#6b46c1', '速攻': '#2b6cb0', '高打点': '#c0262d', '好形': '#2f855a', '手なり': '#4a5568', '鳴き推奨': '#6b46c1', '染め（混一色）': '#dd6b20', '清一色': '#b45309', 'タンヤオ': '#38a169',
+  const TAGC = { '鳴いて染め': '#6b46c1', '鳴いて萬子染め': '#6b46c1', '鳴いて筒子染め': '#6b46c1', '鳴いて索子染め': '#6b46c1', '速攻': '#2b6cb0', '高打点': '#c0262d', '好形': '#2f855a', '手なり': '#4a5568', '鳴き推奨': '#6b46c1', '染め（混一色）': '#dd6b20', '清一色': '#b45309', '鳴いて清一色': '#b45309', 'タンヤオ': '#38a169',
     '七対子': '#d53f8c', '三色': '#0987a0', '一気通貫': '#805ad5', '役牌': '#b7791f', '対々和': '#4a5568', 'リーチ': '#f0a020', '上がり': '#c0262d', 'テンパイ': '#2b6cb0', '向聴が進む': '#4a5568' };
   const tagEm = t => `<em${t === 'リーチ' ? ' class="rtag"' : ''} style="background:${TAGC[t] || '#2b6cb0'}${t === 'リーチ' || t === '役牌' ? ';color:#1d1d1d' : ''}">${t}</em>`;
   const YAOCHU = b => b >= 27 || b % 9 === 0 || b % 9 === 8;
@@ -6796,7 +6804,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         const mz = S.groups.every(g => g.ankan), already = S.river.some(r => r.side);
         const pct = (a, b) => Math.round(a / Math.max(1, b) * 100);
         const mkItems = (pk, stats) => pk.map(({ x, plans }) => { const st = stats && stats.get(x.discard);
-          return { tile: x.discard, plans, tags: (st && st.naki ? [`鳴いて${['萬子', '筒子', '索子'][st.naki - 1] || ''}染め`] : []).concat(tagOf({ x, plans }).filter(g => !(st && st.naki && g === '鳴き推奨'))), sh: x.shanten,
+          return { tile: x.discard, plans, tags: (st && st.pure ? [st.pure === 2 ? '鳴いて清一色' : '清一色'] : st && st.naki ? [`鳴いて${['萬子', '筒子', '索子'][st.naki - 1] || ''}染め`] : []).concat(tagOf({ x, plans }).filter(g => !(st && st.naki && g === '鳴き推奨') && !(st && st.pure && (g === '清一色' || g === '染め（混一色）')))), sh: x.shanten,
             riichi: mz && x.shanten === 0 && !already,
             acc: x.shanten === 0 ? (x.waits || []).map(w => w.tile) : x.accept.map(a => a.tile),
             accN: x.shanten === 0 ? (x.waits || []).reduce((a, b) => a + b.left, 0) : x.ukeire,
@@ -6812,7 +6820,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
           const ev = x => st(x).pts / st(x).n;
           const arg = (f, xs = cands) => xs.reduce((a, b) => f(b) > f(a) + 1e-9 ? b : a);
           const maxW = Math.max(...cands.map(wr));
-          const choice = [['おすすめ', arg(ev)], ['速攻', arg(x => st(x).fast / st(x).n + 0.01 * st(x).tenpai / st(x).n)], ['好形', arg(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai))],
+          const minSc = Math.min(...cands.map(x => x.shanten)); // 向聴を戻す打牌は、期待値がはっきり高い（15%超）ときだけおすすめにする
+          const choice = [['おすすめ', arg(x => ev(x) / (x.shanten > minSc ? 1.15 : 1))], ['速攻', arg(x => st(x).fast / st(x).n + 0.01 * st(x).tenpai / st(x).n)], ['好形', arg(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai))],
             ['高打点', arg(x => st(x).win ? st(x).pts / st(x).win : 0, cands.filter(x => wr(x) >= maxW * 0.55))]];
           const pk = []; choice.forEach(([pl, x]) => { const p = pk.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else pk.push({ x, plans: [pl] }); });
           advVal = { kind: 'cut', items: mkItems(pk, stats) };
@@ -6855,7 +6864,8 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const N = 240, CH = 30, acc = [];
     const nst = () => ({ tenpai: 0, fast: 0, win: 0, pts: 0, good: 0, n: 0, called: 0 });
     cands.forEach(x => { const r = bh(h14); r.splice(r.indexOf(x.discard), 1); acc.push({ x, r, naki: null, st: nst() });
-      const fs = MJS.flushSuit(r, S.melds); if (fs >= 0) acc.push({ x, r, naki: { suit: fs }, st: nst() }); }); // 染め手が見えるなら、鳴いて染める打ち方も試す
+      const fs = MJS.flushSuit(r, S.melds); if (fs >= 0) acc.push({ x, r, naki: { suit: fs }, st: nst() });
+      const ps = MJS.pureSuit(r, S.melds); if (ps >= 0) { acc.push({ x, r, naki: { suit: ps, pure: true, noCall: true }, st: nst() }); acc.push({ x, r, naki: { suit: ps, pure: true }, st: nst() }); } }); // 1色が多いなら、字牌も切って清一色を狙う打ち方（門前・鳴き）も試す // 染め手が見えるなら、鳴いて染める打ち方も試す
     let ci = 0;
     const step = () => {
       if (tok !== simTok || advKey !== key) return;
@@ -6868,7 +6878,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         ci = (ci + k + 1) % acc.length;
       }
       if (acc.every(z => z.st.n >= N)) { // 打牌ごとに、期待値の高いほうの打ち方（門前・鳴いて染め）
-        const m = new Map(); acc.forEach(z => { const p = m.get(z.x.discard); if (!p || z.st.pts > p.pts) m.set(z.x.discard, Object.assign({}, z.st, { naki: z.naki ? z.naki.suit + 1 : 0 })); });
+        const m = new Map(); acc.forEach(z => { const p = m.get(z.x.discard); if (!p || z.st.pts > p.pts) m.set(z.x.discard, Object.assign({}, z.st, { naki: z.naki ? z.naki.suit + 1 : 0, pure: z.naki && z.naki.pure ? (z.naki.noCall ? 1 : 2) : 0 })); });
         done(m, o); renderTable(); return; }
       setTimeout(step, 0);
     };
