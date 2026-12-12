@@ -2049,7 +2049,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/13 03:53</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/13 04:04</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2220,7 +2220,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/13 03:53</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/13 04:04</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -2991,11 +2991,12 @@ const MJS = (() => {
       else {
         const h14 = hand.concat([t]), c = new Array(34).fill(0); h14.forEach(x => c[x]++);
         let best = null, bs = 99, bk = 1e9;
-        const off = naki ? [...new Set(h14)].filter(x => !flush(x)) : [];
+        const fz = naki && naki.force !== undefined && turn === 1 && h14.includes(naki.force) ? [naki.force] : null; /* force：次の巡で必ずその牌を切る（先に別の牌を切ってから、という順番の比較用） */
+        const off = fz || (naki && naki.suit !== undefined ? [...new Set(h14)].filter(x => !flush(x)) : []);
         for (const d of new Set(off.length ? off : h14)) {
           const r = h14.slice(); r.splice(r.indexOf(d), 1);
           const s = MJA.shanten(r, melds.length);
-          if (s > bs) continue;
+          if (s > bs && !fz) continue;
           let k = keepScore(d, c, doras, yakuhai);
           if (s === 0) { let left = 0; for (let w = 0; w < 34; w++) if (pool[w] && MJA.shanten(r.concat([w]), melds.length) === -1) left += pool[w]; k = -left * 10 + k; } // テンパイなら待ちの多い形
           if (s < bs || k < bk) { bs = s; bk = k; best = { d, r }; }
@@ -3008,7 +3009,7 @@ const MJS = (() => {
       for (let k = 0; k < 3; k++) {
         const x = draw(); if (x < 0) break;
         if (canRon && waitsSet.includes(x)) { const p = score(x, false); if (p) { res.win = 1; res.pts = p; res.ron = true; return res; } }
-        if (naki && !naki.noCall && !riichi && !waitsSet && flush(x)) { // ポン（誰からでも）・チー（上家＝最初の1人から）で向聴が進むなら鳴く
+        if (naki && naki.suit !== undefined && !naki.noCall && !riichi && !waitsSet && flush(x)) { // ポン（誰からでも）・チー（上家＝最初の1人から）で向聴が進むなら鳴く
           const s0 = MJA.shanten(hand, melds.length);
           const tryCall = (rm, m) => { const h = hand.slice(); for (const y of rm) { const i = h.indexOf(y); if (i < 0) return false; h.splice(i, 1); }
             let bd = null, bsv = 99; for (const d of new Set(h)) { const r = h.slice(); r.splice(r.indexOf(d), 1); const sv = MJA.shanten(r, melds.length + 1) + (flush(d) ? 0 : -0.5); if (sv < bsv) { bsv = sv; bd = d; } }
@@ -3028,13 +3029,13 @@ const MJS = (() => {
   }
   // 候補ごとの集計。opts.cands：[{discard, hand13}]
   function evaluate(opts, cand, n, seed0) {
-    const st = { tenpai: 0, fast: 0, win: 0, pts: 0, good: 0, n: 0, called: 0 };
+    const st = { tenpai: 0, fast: 0, win: 0, pts: 0, pts2: 0, good: 0, n: 0, called: 0 };
     for (let i = 0; i < n; i++) {
       const R = rng(seed0 + i * 7919);
       const r = playout(opts, cand.hand13, opts.river.concat([cand.discard]), R, cand.naki || null);
       st.n++;
       if (r.tenpaiAt >= 0) { st.tenpai++; if (r.tenpaiAt <= opts.fastTurns) st.fast++; if (r.good) st.good++; }
-      if (r.win) { st.win++; st.pts += r.pts; }
+      if (r.win) { st.win++; st.pts += r.pts; st.pts2 += r.pts * r.pts; } /* pts2：ばらつき（標準誤差）を出すため */
       if (r.called) st.called++;
     }
     return st;
@@ -6821,8 +6822,12 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
           const ev = x => st(x).pts / st(x).n;
           const arg = (f, xs = cands) => xs.reduce((a, b) => f(b) > f(a) + 1e-9 ? b : a);
           const maxW = Math.max(...cands.map(wr));
-          const minSc = Math.min(...cands.map(x => x.shanten)); // 向聴を戻す打牌は、期待値がはっきり高い（15%超）ときだけおすすめにする
-          const choice = [['おすすめ', arg(x => ev(x) / (x.shanten > minSc ? 1.15 : 1))], ['速攻', arg(x => st(x).fast / st(x).n + 0.01 * st(x).tenpai / st(x).n)], ['好形', arg(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai))],
+          // 受け入れ最大の打牌を基準にし、ほかの打牌は先読みのばらつき（標準誤差）を超えて上回るときだけ選ぶ。向聴を戻す打牌は期待値が30%（テンパイを崩すなら60%）を超えて高いときだけ
+          const minSc = Math.min(...cands.map(x => x.shanten)), base = cands.filter(x => x.shanten === minSc).reduce((a, b) => b.ukeire > a.ukeire ? b : a);
+          const se = x => { const s = st(x), m = s.pts / s.n; return Math.sqrt(Math.max(0, s.pts2 / s.n - m * m) / s.n); }, pf = x => st(x).fast / st(x).n;
+          const keepBase = (f, g) => { const w = arg(f); return w === base || f(w) - f(base) > g(w, base) ? w : base; };
+          const choice = [['おすすめ', keepBase(x => ev(x) / (x.shanten > minSc ? (minSc === 0 ? 1.6 : 1.3) : 1), (w, b) => Math.hypot(se(w), se(b)))],
+            ['速攻', keepBase(x => pf(x) + 0.01 * st(x).tenpai / st(x).n, (w, b) => Math.sqrt((pf(w) * (1 - pf(w)) + pf(b) * (1 - pf(b))) / st(w).n))], ['好形', arg(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai))],
             ['高打点', arg(x => st(x).win ? st(x).pts / st(x).win : 0, cands.filter(x => wr(x) >= maxW * 0.55))]];
           const pk = []; choice.forEach(([pl, x]) => { const p = pk.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else pk.push({ x, plans: [pl] }); });
           advVal = { kind: 'cut', items: mkItems(pk, stats) };
@@ -6859,12 +6864,14 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     const turns = Math.max(2, Math.min(17, 17 - rv.length)), yakuhai = [...new Set([31, 32, 33, S.bakaze, S.jikaze])];
     const o = { melds: S.melds, st: { bakaze: S.bakaze, jikaze: S.jikaze, oya: S.oya, honba: S.honba, kyotaku: S.kyotaku, kuitan: S.kuitan !== false }, MJ, MJA,
       doraInd: ind, extraDora: (S.dora || 0) + akaCount(), menzen: S.melds.every(m => m.type === 'ankan'), riichi: false, turns,
-      hazard: t => (S.otherRiichi ? 0.07 : 0.02) + 0.005 * (rv.length + t), // 他家が先に上がる見込み（巡目が進むほど高い）
+      hazard: t => (S.otherRiichi ? 0.06 : 0) + Math.min(0.14, Math.max(0.005, 0.012 * (rv.length + t - 4))), // 他家が先に上がる・流局の見込み（序盤はほぼ0、10巡目で1巡7%ほど）
       yakuhai, doras: ind.map(MJA.doraOf), pool, river: rv, fastTurns: Math.min(6, turns), vis };
     let seed = 7; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const N = 240, CH = 30, acc = [];
-    const nst = () => ({ tenpai: 0, fast: 0, win: 0, pts: 0, good: 0, n: 0, called: 0 });
+    const nst = () => ({ tenpai: 0, fast: 0, win: 0, pts: 0, pts2: 0, good: 0, n: 0, called: 0 });
+    const minC = Math.min(...cands.map(x => x.shanten)), base = cands.filter(x => x.shanten === minC).reduce((a, b) => b.ukeire > a.ukeire ? b : a);
     cands.forEach(x => { const r = bh(h14); r.splice(r.indexOf(x.discard), 1); acc.push({ x, r, naki: null, st: nst() });
+      if (x === base) cands.forEach(y => { if (y !== x && r.includes(y.discard)) acc.push({ x, r, naki: { force: y.discard }, st: nst() }); }); // 受け入れ最大の打牌は「次の巡で別の候補を切る」打ち方も試す（切る順番だけの差で負けないように）
       const fs = MJS.flushSuit(r, S.melds); if (fs >= 0) acc.push({ x, r, naki: { suit: fs }, st: nst() });
       const ps = MJS.pureSuit(r, S.melds); if (ps >= 0) { acc.push({ x, r, naki: { suit: ps, pure: true, noCall: true }, st: nst() }); acc.push({ x, r, naki: { suit: ps, pure: true }, st: nst() }); } }); // 1色が多いなら、字牌も切って清一色を狙う打ち方（門前・鳴き）も試す // 染め手が見えるなら、鳴いて染める打ち方も試す
     let ci = 0;
@@ -6879,7 +6886,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
         ci = (ci + k + 1) % acc.length;
       }
       if (acc.every(z => z.st.n >= N)) { // 打牌ごとに、期待値の高いほうの打ち方（門前・鳴いて染め）
-        const m = new Map(); acc.forEach(z => { const p = m.get(z.x.discard); if (!p || z.st.pts > p.pts) m.set(z.x.discard, Object.assign({}, z.st, { naki: z.naki ? z.naki.suit + 1 : 0, pure: z.naki && z.naki.pure ? (z.naki.noCall ? 1 : 2) : 0 })); });
+        const m = new Map(); acc.forEach(z => { const p = m.get(z.x.discard); if (!p || z.st.pts > p.pts) m.set(z.x.discard, Object.assign({}, z.st, { naki: z.naki && z.naki.suit !== undefined ? z.naki.suit + 1 : 0, pure: z.naki && z.naki.pure ? (z.naki.noCall ? 1 : 2) : 0 })); });
         done(m, o); renderTable(); return; }
       setTimeout(step, 0);
     };
