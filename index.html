@@ -2115,7 +2115,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 01:16</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 01:40</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2332,7 +2332,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 01:16</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 01:40</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -7135,7 +7135,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         + `<span class="kv"><small class="k kr">ロン</small><b>${x.ronS || '役なし'}</b>${x.ronS ? '<i>点</i>' : ''}</span><span class="kv"><small class="k kt">ツモ</small><b>${x.tsS || '役なし'}</b>${x.tsS ? '<i>点</i>' : ''}</span></span>`;
       else b.innerHTML = (few && x.acc && x.acc.length ? '' : `<span class="r1"><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`)
         + (few && x.acc && x.acc.length
-          ? `<i class="ti">${TileArt.svg(x.tile)}</i>${x.alts && x.alts.length ? `<span class="alts"><small>または</small>${x.alts.map(t => `<i class="ti2" data-alt="${t}">${TileArt.svg(t)}</i>`).join('')}</span>` : ''}<span class="pm"><span class="pr1"><b class="sh">${shName(x.sh)}</b><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`
+          ? `<i class="ti" data-t="${x.tile}">${TileArt.svg(x.tile)}</i>${x.alts && x.alts.length ? `<span class="alts"><small>または</small>${x.alts.map(t => `<i class="ti2" data-alt="${t}">${TileArt.svg(t)}</i>`).join('')}</span>` : ''}<span class="pm"><span class="pr1"><b class="sh">${shName(x.sh)}</b><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`
             + `<span class="kvr"><span class="kv"><small class="k">上がり</small><b>${x.winP != null ? x.winP : '…'}</b><i>%</i></span>`
             + `<span class="kv"><small class="k k2">点数</small><b>${x.ptsV != null ? x.ptsV : x.winP === 0 ? '−' : '…'}</b><i>点</i></span></span>`
             + `<span class="r4"><span class="kv"><small class="k">${x.sh === 0 ? '待ち' : '受け入れ'}</small><b>${x.accN != null ? x.accN : x.acc.length}</b><i>枚</i></span><span class="mts">${miniTiles(x.acc.slice(0, 14))}</span></span>${i === advSel && x.alts && x.alts.length ? `<span class="r5"><button type="button" class="swapb">⇄ 牌入れ替え</button></span>` : ''}</span>`
@@ -7149,14 +7149,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       { let px = null, py = 0; b.style.touchAction = 'none'; /* 左スワイプでたたむ、上スワイプで選ぶ（2回タップと同じ） */
         b.addEventListener('pointerdown', e => { if (e.target.closest('[data-alt]')) { px = null; return; } px = e.clientX; py = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); /* 「または」の牌は普通に押せるように */
         b.addEventListener('pointerup', e => { if (px === null) return; const dx = e.clientX - px, dy = e.clientY - py; px = null;
-          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) { b.dataset.sw = 1; closeMenu(); if (x.altItems && x.altItems.length) { swapAlt(dx < 0 ? 1 : -1); advSel = i; renderTable(); } } // 左右スワイプ：「または」の牌と入れ替える（左と右で逆向き）
+          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) { b.dataset.sw = 1; closeMenu(); if (x.altItems && x.altItems.length) { swapAnim(i, () => { swapAlt(dx < 0 ? -1 : 1); advSel = i; }); } } // 左スワイプ：時計回り、右スワイプ：反時計回りに入れ替える
           else if (Math.abs(dy) > Math.abs(dx) && dy < -40) { b.dataset.sw = 1; closeMenu(); tSel = null; fire(); } });
         b.addEventListener('pointercancel', () => { px = null; }); }
       b.querySelectorAll('[data-alt]').forEach((ai, k) => ai.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; // 「または」の牌：大きい牌と入れ替える（そのパネルを選んだ状態に。もう一度押せば切る）
-        const z = x.altItems && x.altItems[k]; if (!z) return; ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
-        x.alts = x.altItems.map(y => y.tile); advSel = i; renderTable(); }));
+        const z = x.altItems && x.altItems[k]; if (!z) return; swapAnim(i, () => { ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
+        x.alts = x.altItems.map(y => y.tile); advSel = i; }); }));
       { const sb = b.querySelector('.swapb'); if (sb) { sb.addEventListener('pointerdown', e => e.stopPropagation()); sb.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; const z = x.altItems && x.altItems[0]; if (!z) return; // 「牌入れ替え」：大きい牌と「または」の牌を入れ替える（選んだまま）
-        swapAlt(1); renderTable(); }); } }
+        swapAnim(i, () => swapAlt(-1)); }); } } // ボタン：時計回り（大きい牌→上の小さい牌→下の小さい牌→大きい牌）
       b.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-alt]')) return; if (b.dataset.sw) { delete b.dataset.sw; return; } closeMenu(); tSel = null;
         if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（受け入れ牌を全部見せる・待ちは光る）
         advSel = -1;
@@ -7179,6 +7179,15 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         let el = null; for (let j = tiles.length - 1; j >= 0; j--) { const b = j < S.hand.length ? B(S.hand[j]) : B(S.win); if (b === t && !tiles[j].querySelector('.trec')) { el = tiles[j]; break; } }
         if (!el) return; const l = document.createElement('span'); l.className = 'trec alt'; l.innerHTML = (x.plans || ['おすすめ']).slice().sort((a, b) => (b === 'おすすめ') - (a === 'おすすめ')).map((pl, q) => triSvg(pl).replace('class="tri"', `class="tri" style="z-index:${9 - q}"`)).join(''); el.appendChild(l); }));
     }
+  }
+  // パネルの中の牌の入れ替え：入れ替える前の位置から、新しい位置へ滑らせる（大きさも変える）
+  function swapAnim(i, change) {
+    const pos = new Map(), box = $('tAdv'), pan = () => box.querySelectorAll('.tapw')[i];
+    const grab = p => p ? [...p.querySelectorAll('.ti[data-t], .ti2[data-alt]')].map(e => [+(e.dataset.t ?? e.dataset.alt), e.getBoundingClientRect()]) : [];
+    grab(pan()).forEach(([t, r]) => pos.set(t, r));
+    change(); renderTable();
+    requestAnimationFrame(() => grab(pan()).forEach(([t, r]) => { const o = pos.get(t); if (!o || !r.width) return; const el = pan().querySelector(`.ti[data-t="${t}"], .ti2[data-alt="${t}"]`); if (!el || !el.animate) return;
+      el.style.transformOrigin = '0 0'; el.animate([{ transform: `translate(${o.left - r.left}px,${o.top - r.top}px) scale(${o.width / r.width},${o.height / r.height})` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,.7,.3,1)' }); }));
   }
   function setRiichiSig() { S.riichiSig = { h: JSON.stringify(S.hand), g: JSON.stringify(S.groups.map(x => x.tiles)), r: riverTiles() }; }
   function declareRiichi() { const x = S.river[S.river.length - 1]; if (x) x.side = 'r'; S.riichi = true; S.hand.sort(bySort); setRiichiSig(); }
@@ -8060,6 +8069,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   $('tUndo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(-1); };
   $('tRedo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(1); };
   $('tDevHand').onclick = e => { e.stopPropagation(); closeMenu(); $('tpick').hidden = true; tSel = null; advSel = -1; // 開発者：手牌の一覧の「？」と同じ（空いている枠をランダムに埋める。埋まっていれば配り直す）
+    S.river = []; tblNew = -1; // 河は全部消す
     if (handN() >= handNeed() + 1) { S.hand = []; S.win = null; }
     while (handN() < handNeed() + 1) { const t = randTile(avail); if (t === null) break; if (S.hand.length < handNeed()) { S.hand.push(t); S.hand.sort(bySort); } else S.win = t; }
     render(); };
