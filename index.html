@@ -2049,7 +2049,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/13 04:04</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/13 18:50</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2220,7 +2220,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="sheetbody">
     <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/13 04:04</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/13 18:50</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
     <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button></div></div>
     <div class="card">
@@ -6823,11 +6823,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
           const arg = (f, xs = cands) => xs.reduce((a, b) => f(b) > f(a) + 1e-9 ? b : a);
           const maxW = Math.max(...cands.map(wr));
           // 受け入れ最大の打牌を基準にし、ほかの打牌は先読みのばらつき（標準誤差）を超えて上回るときだけ選ぶ。向聴を戻す打牌は期待値が30%（テンパイを崩すなら60%）を超えて高いときだけ
-          const minSc = Math.min(...cands.map(x => x.shanten)), base = cands.filter(x => x.shanten === minSc).reduce((a, b) => b.ukeire > a.ukeire ? b : a);
+          const minSc = Math.min(...cands.map(x => x.shanten)), base = baseOf(cands, minSc);
           const se = x => { const s = st(x), m = s.pts / s.n; return Math.sqrt(Math.max(0, s.pts2 / s.n - m * m) / s.n); }, pf = x => st(x).fast / st(x).n;
           const keepBase = (f, g) => { const w = arg(f); return w === base || f(w) - f(base) > g(w, base) ? w : base; };
           const choice = [['おすすめ', keepBase(x => ev(x) / (x.shanten > minSc ? (minSc === 0 ? 1.6 : 1.3) : 1), (w, b) => Math.hypot(se(w), se(b)))],
-            ['速攻', keepBase(x => pf(x) + 0.01 * st(x).tenpai / st(x).n, (w, b) => Math.sqrt((pf(w) * (1 - pf(w)) + pf(b) * (1 - pf(b))) / st(w).n))], ['好形', arg(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai))],
+            ['速攻', keepBase(x => pf(x) + 0.01 * st(x).tenpai / st(x).n, (w, b) => Math.sqrt((pf(w) * (1 - pf(w)) + pf(b) * (1 - pf(b))) / st(w).n))], ['好形', keepBase(x => wr(x) + 0.05 * st(x).good / Math.max(1, st(x).tenpai), (w, b) => Math.sqrt((wr(w) * (1 - wr(w)) + wr(b) * (1 - wr(b))) / st(w).n))],
             ['高打点', arg(x => st(x).win ? st(x).pts / st(x).win : 0, cands.filter(x => wr(x) >= maxW * 0.55))]];
           const pk = []; choice.forEach(([pl, x]) => { const p = pk.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else pk.push({ x, plans: [pl] }); });
           advVal = { kind: 'cut', items: mkItems(pk, stats) };
@@ -6857,6 +6857,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
   }
   // 先読みを少しずつ（画面を止めないように）進める。終わったら done(集計) を呼んで卓を描き直す
   let simTok = 0;
+  /* 基準の打牌：向聴が最小で受け入れ最大。並んだら、残しても伸びにくい牌（端の数牌・字牌、ドラでない牌）を切る */
+  function tilePot(t) { const doras = (effInd() || []).map(MJA.doraOf); let p; if (t >= 27) p = [31, 32, 33, S.bakaze, S.jikaze].includes(t) ? 2 : 1; else { const n = t % 9; p = Math.min(n, 2) + Math.min(8 - n, 2) + 1; } return p + (doras.includes(t) ? 3 : 0); }
+  function baseOf(cands, minS) { return cands.filter(x => x.shanten === minS).reduce((a, b) => b.ukeire > a.ukeire || (b.ukeire === a.ukeire && tilePot(b.discard) < tilePot(a.discard)) ? b : a); }
   function runSim(key, h14, cands, done) {
     const tok = ++simTok;
     const rv = riverTiles().map(B), ind = effInd().map(B);
@@ -6869,9 +6872,9 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     let seed = 7; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const N = 240, CH = 30, acc = [];
     const nst = () => ({ tenpai: 0, fast: 0, win: 0, pts: 0, pts2: 0, good: 0, n: 0, called: 0 });
-    const minC = Math.min(...cands.map(x => x.shanten)), base = cands.filter(x => x.shanten === minC).reduce((a, b) => b.ukeire > a.ukeire ? b : a);
+    const minC = Math.min(...cands.map(x => x.shanten)), base = baseOf(cands, minC);
     cands.forEach(x => { const r = bh(h14); r.splice(r.indexOf(x.discard), 1); acc.push({ x, r, naki: null, st: nst() });
-      if (x === base) cands.forEach(y => { if (y !== x && r.includes(y.discard)) acc.push({ x, r, naki: { force: y.discard }, st: nst() }); }); // 受け入れ最大の打牌は「次の巡で別の候補を切る」打ち方も試す（切る順番だけの差で負けないように）
+      if (x === base) cands.filter(y => y !== x).slice(0, 4).forEach(y => { if (r.includes(y.discard)) acc.push({ x, r, naki: { force: y.discard }, st: nst() }); }); // 受け入れ最大の打牌は「次の巡で別の候補を切る」打ち方も試す（切る順番だけの差で負けないように）
       const fs = MJS.flushSuit(r, S.melds); if (fs >= 0) acc.push({ x, r, naki: { suit: fs }, st: nst() });
       const ps = MJS.pureSuit(r, S.melds); if (ps >= 0) { acc.push({ x, r, naki: { suit: ps, pure: true, noCall: true }, st: nst() }); acc.push({ x, r, naki: { suit: ps, pure: true }, st: nst() }); } }); // 1色が多いなら、字牌も切って清一色を狙う打ち方（門前・鳴き）も試す // 染め手が見えるなら、鳴いて染める打ち方も試す
     let ci = 0;
