@@ -2052,10 +2052,40 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tadv .tap.wide.v2 .alts .ti2 svg{width:100%;height:100%;display:block}
 .tbl .tadv .tap.wide.v2 .alts .ti2.on{outline:2px solid #f6c344;outline-offset:1px}
 .tbl .trec.alt{opacity:.55}
+/* 設定：卓の画面の中に収まるカード（スマホの設定画面ふう） */
+.sheet .sheetbody{left:50%;right:auto;top:50%;bottom:auto;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0 0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(14,22,32,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.55);
+  transform:translate(-50%,-46%) scale(.96);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.sheet.open .sheetbody{transform:translate(-50%,-50%);opacity:1}
+.sheet .sheethead::before{display:none}
+.sheet .card.buildrow,.sheet .card.devrow{margin:12px 12px 0;border-top:0}
+.sheet .sheethead{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 14px;margin:0 0 4px;background:rgba(14,22,32,.96);border-bottom:1px solid rgba(255,255,255,.08);font-size:16px}
+.sheet .sheethead b{font-size:16px;font-weight:800;color:#fff}
+.sheet .sheethead #sheetClose{justify-self:end;background:none;border:0;color:#6fb7ff;font-weight:800;font-size:15px;padding:4px 2px;box-shadow:none}
+.sheet .card{margin:12px 12px 0;padding:0;border-radius:12px;background:rgba(255,255,255,.06);border:0;box-shadow:none;overflow:hidden}
+.sheet .card > .label{padding:10px 14px 4px;margin:0;font-size:12px;color:#9fb0c2;font-weight:700}
+.sheet .srow,.sheet .buildrow,.sheet .devrow,.sheet .camopt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 14px;font-size:15px;color:#fff;border-top:1px solid rgba(255,255,255,.07);margin:0}
+.sheet .card > .srow:first-of-type,.sheet .card > .camopt:first-child{border-top:0}
+.sheet .sl{display:flex;flex-direction:column;gap:2px;font-weight:700}
+.sheet .sl small{font-size:11px;color:#9fb0c2;font-weight:600}
+.sheet .seg{display:inline-flex;padding:2px;border-radius:9px;background:rgba(255,255,255,.1);flex:none}
+.sheet .seg button{min-width:58px;padding:6px 12px;border:0;border-radius:7px;background:transparent;color:#c9d6e3;font-weight:800;font-size:14px;box-shadow:none}
+.sheet .seg button.on{background:#fff;color:#14202c;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sheet .thchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:6px 12px 12px}
+.sheet .thchips .thc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 8px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.05);color:#e6edf3;font-size:11.5px;font-weight:700;line-height:1.2;box-shadow:none}
+.sheet .thchips .thc i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.sheet .thchips .thc.on{border-color:#f6c344;background:rgba(246,195,68,.12)}
+.sheet .camopt select{max-width:58%;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;border:0;font-size:14px}
+.sheet .card details{padding:0}
+.sheet .card details > summary{list-style:none;min-height:46px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font-size:15px;font-weight:700;color:#fff;background:none;border:0;box-shadow:none;margin:0}
+.sheet .card details > summary::after{content:'›';font-size:20px;color:#9fb0c2;transition:transform .2s}
+.sheet .card details[open] > summary::after{transform:rotate(90deg)}
+.sheet .card details > :not(summary){margin-left:14px;margin-right:14px}
+.sheet .buildrow b{color:#9fb0c2;font-weight:700}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/13 23:40</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 00:24</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2224,11 +2254,11 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 <div class="sheet" id="settingsSheet" aria-hidden="true">
   <div class="sheetbg" id="sheetBg"></div>
   <div class="sheetbody">
-    <div class="sheethead"><b>設定</b><button id="sheetClose">閉じる</button></div>
+    <div class="sheethead"><span></span><b>設定</b><button id="sheetClose">完了</button></div>
+    <div class="card srules"><div class="label"><span>ルール</span></div><div class="srow"><span class="sl">赤ドラ<small>赤5萬・5筒・5索 各1枚</small></span><span class="seg" data-k="aka"><button type="button" data-v="1">あり</button><button type="button" data-v="0">なし</button></span></div><div class="srow"><span class="sl">喰いタン<small>鳴いてもタンヤオがつく</small></span><span class="seg" data-k="kuitan"><button type="button" data-v="1">あり</button><button type="button" data-v="0">なし</button></span></div><button id="akaBtn" type="button" hidden></button><button id="kuitanBtn" type="button" hidden></button></div>
     <div class="card"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/13 23:40</b></div>
     <div class="card devonly devrow"><span>🛠 開発者モード：ON</span><button type="button" id="devOff">OFFにする</button></div>
-    <div class="card"><div class="label"><span>ルール</span></div><div class="chips"><button id="akaBtn" type="button">赤ドラあり（赤5萬・5筒・5索 各1枚）</button><button id="kuitanBtn" type="button">喰いタンあり（鳴いてもタンヤオ）</button></div></div>
+    
     <div class="card">
   <label class="camopt"><span>認識する範囲</span>
     <select id="roi"><option value="0">画面全体</option><option value="0.33">下 2/3（上部の小物を無視）</option><option value="0.5">下半分</option></select></label>
@@ -2271,6 +2301,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 00:24</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6195,6 +6226,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     Object.keys(ok).forEach(k => { if (!ok[k]) S[k] = false; });
     if (!S.riichi && !S.doubleRiichi) S.ippatsu = false;
     $('akaBtn').classList.toggle('on', !!S.akaRule); $('kuitanBtn').classList.toggle('on', S.kuitan !== false);
+    document.querySelectorAll('.srules .seg').forEach(g => { const on = g.dataset.k === 'aka' ? !!S.akaRule : S.kuitan !== false; g.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === on)); }); // あり／なしの切り替え
     document.querySelectorAll('#chips button').forEach(b => {
       b.classList.toggle('on', S[b.dataset.k]); b.disabled = !ok[b.dataset.k];
       if (b.dataset.k === 'tenchi') b.textContent = S.oya ? '天和' : '地和';
@@ -6861,6 +6893,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
             winP: st ? pct(st.win, st.n) : null, ptsV: st && st.win ? fmt(Math.round(st.pts / st.win / 100) * 100) : null,
             info: st ? `上がり${pct(st.win, st.n)}%・${st.win ? fmt(Math.round(st.pts / st.win / 100) * 100) : '−'}点`
               : (x.shanten === 0 ? `待ち${(x.waits || []).reduce((a, b) => a + b.left, 0)}枚` : `受け入れ${x.ukeire}枚`) }; });
+        if (picks.length === 1) picks[0].plans = ['おすすめ'];
         advVal = { kind: 'cut', items: mkItems(picks), pending: true };
         // 先読み（モンテカルロ）：候補ごとにテンパイ率・上がり率・平均打点・好形率を数え、プランを選び直す
         // 先読みする候補：向聴が最小の打牌は受け入れの多い順（同じなら先に切りたい牌から）に6つ、向聴を戻す打牌は2つまで
@@ -6885,7 +6918,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
           const recX = keepBase(x => ev(x) / (x.shanten > minSc ? (minSc === 0 ? 1.6 : 1.3) : 1), (w, b) => pse(w, b, v => v)), recT = lastT;
           // どちらを切っても同じくらいの打牌（同じ向聴・同じ受け入れ枚数・期待値の差が誤差以内）。両方とも孤立牌なら理論の順番で決まるので並べない
           const ph = potHand; const altsOf = x => recT.filter(y => y !== x && y.shanten === x.shanten && y.ukeire === x.ukeire && Math.abs(ev(y) - ev(x)) <= pse(y, x, v => v)
-            && (tilePot(x.discard, ph) === tilePot(y.discard, ph) || tilePot(x.discard, ph) >= 10 || tilePot(y.discard, ph) >= 10)).slice(0, 2).map(y => y.discard);
+            && (tilePot(x.discard, ph) === tilePot(y.discard, ph) || tilePot(x.discard, ph) >= 10 || tilePot(y.discard, ph) >= 10)).slice(0, 2);
           // 高打点：おすすめを基準に、上がったときの平均点がはっきり高い打牌（上がり率がおすすめの55%以上、向聴を戻すなら平均点3割増し）
           const avg = x => st(x).win ? st(x).pts / st(x).win : 0, seA = x => { const s = st(x); if (s.win < 2) return 1e9; const m = s.pts / s.win; return Math.sqrt(Math.max(0, s.pts2 / s.win - m * m) / s.win); };
           const hiXs = cands.filter(x => wr(x) >= wr(recX) * 0.85 && ev(x) >= ev(recX) - 2 * pse(x, recX, v => v)); // 上がり率はおすすめの85%以上、期待値がはっきり下がらないこと
@@ -6895,7 +6928,10 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
             ['高打点', (() => { const f = x => avg(x) / (x.shanten > recX.shanten ? 1.3 : 1); /* おすすめより平均点が15%以上、しかも誤差の2倍を超えて高い打牌だけ。その中から理論上の順番で */
               const T = hiXs.filter(x => x !== recX && f(x) >= avg(recX) * 1.15 && f(x) - avg(recX) > 2 * Math.hypot(seA(x), seA(recX))); return T.length ? ord.find(x => T.includes(x)) : recX; })()]];
           const pk = []; choice.forEach(([pl, x]) => { const p = pk.find(q => q.x.discard === x.discard); if (p) p.plans.push(pl); else pk.push({ x, plans: [pl] }); });
-          advVal = { kind: 'cut', items: mkItems(pk, stats) }; advVal.items.forEach((it, i) => { if (pk[i].plans.includes('おすすめ')) it.alts = altsOf(pk[i].x); });
+          if (pk.length === 1) pk[0].plans = ['おすすめ']; // どのプランも同じ打牌なら「おすすめ」だけ
+          advVal = { kind: 'cut', items: mkItems(pk, stats) };
+          advVal.items.forEach((it, i) => { if (!pk[i].plans.includes('おすすめ')) return; const ys = altsOf(pk[i].x); if (!ys.length) return;
+            it.altItems = mkItems(ys.map(y => ({ x: y, plans: pk[i].plans })), stats); it.alts = ys.map(y => y.discard); });
         });
       } else if (n === need && S.win === null && MJA.shanten(bh(S.hand), S.melds.length) === 0) { // テンパイ：待ち牌のパネル
         const st = settings(), ws = MJA.waits(bh(S.hand), S.melds, st, riverTiles()) || [], rv = riverTiles().map(B);
@@ -7073,15 +7109,15 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
           : `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><b class="sh">${shName(x.sh)}</b><small>${x.info}</small></span>`);
       const fire = () => { advSel = -1; if (a.kind === 'draw') { S.win = x.tile; render(); return; } advCut(x); render(); };
       { let px = null, py = 0; b.style.touchAction = 'none'; /* 左スワイプでたたむ、上スワイプで選ぶ（2回タップと同じ） */
-        b.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+        b.addEventListener('pointerdown', e => { if (e.target.closest('[data-alt]')) { px = null; return; } px = e.clientX; py = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); /* 「または」の牌は普通に押せるように */
         b.addEventListener('pointerup', e => { if (px === null) return; const dx = e.clientX - px, dy = e.clientY - py; px = null;
           if (Math.abs(dx) > Math.abs(dy) && dx < -40) { b.dataset.sw = 1; closeMenu(); $('tFold').click(); }
           else if (Math.abs(dy) > Math.abs(dx) && dy < -40) { b.dataset.sw = 1; closeMenu(); tSel = null; fire(); } });
         b.addEventListener('pointercancel', () => { px = null; }); }
-      b.querySelectorAll('[data-alt]').forEach(ai => ai.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; const t = +ai.dataset.alt; // 「または」の牌：1回目で選ぶ、2回目でその牌を切る
-        if (advSel === i && altSel === t) { advSel = -1; altSel = -1; advCut(Object.assign({}, x, { tile: t })); render(); return; } advSel = i; altSel = t; renderTable(); }));
-      if (i === advSel && altSel >= 0) b.querySelectorAll('[data-alt]').forEach(ai => ai.classList.toggle('on', +ai.dataset.alt === altSel));
-      b.onclick = e => { e.stopPropagation(); if (b.dataset.sw) { delete b.dataset.sw; return; } closeMenu(); tSel = null; altSel = -1;
+      b.querySelectorAll('[data-alt]').forEach((ai, k) => ai.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; // 「または」の牌：大きい牌と入れ替える（そのパネルを選んだ状態に。もう一度押せば切る）
+        const z = x.altItems && x.altItems[k]; if (!z) return; ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
+        x.alts = x.altItems.map(y => y.tile); advSel = i; renderTable(); }));
+      b.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-alt]')) return; if (b.dataset.sw) { delete b.dataset.sw; return; } closeMenu(); tSel = null;
         if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（受け入れ牌を全部見せる・待ちは光る）
         advSel = -1;
         if (a.kind === 'draw') { S.win = x.tile; render(); return; } // 待ちのパネル：2回目で上がり牌に
@@ -7098,10 +7134,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         if (!el) for (let j = S.hand.length - 1; j >= 0; j--) if (B(S.hand[j]) === x.tile && !tiles[j].querySelector('.trec')) { el = tiles[j]; break; }
         if (el) { const l = document.createElement('span'); l.className = 'trec' + (i === 0 ? ' best' : ''); const pls = (x.plans && x.plans.length ? x.plans : ['おすすめ']).slice().sort((a, b) => (b === 'おすすめ') - (a === 'おすすめ')); l.innerHTML = pls.map((pl, q) => triSvg(pl).replace('class="tri"', `class="tri" style="z-index:${9 - q}"`)).join(''); /* おすすめを左（一番手前）に */ el.appendChild(l); if (i === advSel) el.classList.add('up', 'sel');
           const j = tiles.indexOf(el); recMap.set(j < S.hand.length ? 'hand' + j : 'win0', i); } });
-      a.items.forEach(x => (x.alts || []).forEach(t => { // 同じくらいの別の候補にも、薄い印
-        const tiles = [...$('throw').querySelectorAll(':scope > .tile')]; { const wt = $('throw').querySelector('.wwrap > .tile'); if (wt) tiles.push(wt); }
-        const el = tiles.slice().reverse().find((e, k) => { const j = tiles.length - 1 - k; const b = j < S.hand.length ? B(S.hand[j]) : B(S.win); return b === t && !e.querySelector('.trec'); });
-        if (!el) return; const l = document.createElement('span'); l.className = 'trec alt'; l.innerHTML = (x.plans || ['おすすめ']).slice().sort((a, b) => (b === 'おすすめ') - (a === 'おすすめ')).map((pl, q) => triSvg(pl).replace('class="tri"', `class="tri" style="z-index:${9 - q}"`)).join(''); el.appendChild(l); }));
     }
   }
   function setRiichiSig() { S.riichiSig = { h: JSON.stringify(S.hand), g: JSON.stringify(S.groups.map(x => x.tiles)), r: riverTiles() }; }
@@ -9480,6 +9512,7 @@ self.onmessage = async ev => {
     minus.onclick = () => { S[k] = Math.max(0, S[k] - 1); render(); };
     plus.onclick = () => { S[k] = Math.min(k === 'kyotaku' ? 20 : 30, S[k] + 1); render(); };
   });
+  document.querySelectorAll('.srules .seg button').forEach(b => b.onclick = () => { const g = b.parentElement.dataset.k, want = b.dataset.v === '1', cur = g === 'aka' ? !!S.akaRule : S.kuitan !== false; if (want !== cur) $(g === 'aka' ? 'akaBtn' : 'kuitanBtn').click(); });
   $('kuitanBtn').onclick = () => { S.kuitan = S.kuitan === false; store.set('mj_kuitan', S.kuitan); render(); }; // 喰いタンあり／なし（保存する）
   // 赤ドラあり／なし（保存する）。なしにしたら手牌の赤5は普通の5に戻す
   $('akaBtn').onclick = () => {
