@@ -2085,10 +2085,12 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .sheet.fit .sheetbody{top:var(--sT);max-height:var(--sH);transform:translate(-50%,8px) scale(.97)}
 .sheet.fit.open .sheetbody{transform:translate(-50%,0)}
 .tbl .tfold.unf{width:68px!important} /* たたんでいるときの展開ボタンは横幅2倍 */
+.tbl .tadv .tap.wide.v2 .r5{display:flex;justify-content:flex-end;margin-top:4px}
+.tbl .tadv .tap.wide.v2 .swapb{padding:5px 12px;border-radius:999px;border:1px solid rgba(246,195,68,.7);background:rgba(246,195,68,.14);color:#ffd166;font-weight:800;font-size:12px;box-shadow:none}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 00:39</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 00:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2304,7 +2306,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 00:39</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 00:47</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6474,7 +6476,7 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
       // 案内文：手牌の上面のすぐ上（三角にかぶるときは三角の上）
       tm.style.top = tm.style.left = '';
       const t0 = $('throw').querySelector(':scope > .tile, :scope > .slot');
-      if (t0) { const r = lrect(t0), tw0 = tm.offsetWidth, th0 = tm.offsetHeight; let lim = r.top - hw * .25 - 3 + (t0.classList.contains('sel') || t0.classList.contains('up') ? hw * .45 : 0); // 持ち上がった牌に合わせて動かない
+      if (t0) { const th = $('throw'), tr = lrect(th), k0 = th.offsetHeight ? tr.height / th.offsetHeight : 1, r = { top: tr.top + (t0.offsetParent === th ? t0.offsetTop : 0) * k0 }, tw0 = tm.offsetWidth, th0 = tm.offsetHeight; /* 牌が入ってくる動きの途中でも動かないよう、手牌の段の位置から測る */ let lim = r.top - hw * .25 - 3 + (t0.classList.contains('sel') || t0.classList.contains('up') ? hw * .45 : 0); // 持ち上がった牌に合わせて動かない
         if (false) $('throw').querySelectorAll('.trec').forEach(t => { const q = lrect(t); if (!q.width) return; if (q.left - R0.left < tw0 + 14) lim = Math.min(lim, q.top - 2); });
         const op = lrect(tm.offsetParent || tb); tm.style.left = (R0.left + 8 - op.left) + 'px'; tm.style.top = (lim - th0 - op.top) + 'px'; }
       // パネル：下端を手牌（三角）のすぐ上にそろえる。タップしたパネルは上へ大きく伸びる
@@ -7108,7 +7110,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
           ? `<i class="ti">${TileArt.svg(x.tile)}</i>${x.alts && x.alts.length ? `<span class="alts"><small>または</small>${x.alts.map(t => `<i class="ti2" data-alt="${t}">${TileArt.svg(t)}</i>`).join('')}</span>` : ''}<span class="pm"><span class="pr1"><b class="sh">${shName(x.sh)}</b><span class="tg">${x.riichi ? tagEm('リーチ') : ''}${x.tags.slice(0, 2).map(tagEm).join('')}</span></span>`
             + `<span class="kvr"><span class="kv"><small class="k">上がり</small><b>${x.winP != null ? x.winP : '…'}</b><i>%</i></span>`
             + `<span class="kv"><small class="k k2">点数</small><b>${x.ptsV != null ? x.ptsV : x.winP === 0 ? '−' : '…'}</b><i>点</i></span></span>`
-            + `<span class="r4"><span class="kv"><small class="k">${x.sh === 0 ? '待ち' : '受け入れ'}</small><b>${x.accN != null ? x.accN : x.acc.length}</b><i>枚</i></span><span class="mts">${miniTiles(x.acc.slice(0, 14))}</span></span></span>`
+            + `<span class="r4"><span class="kv"><small class="k">${x.sh === 0 ? '待ち' : '受け入れ'}</small><b>${x.accN != null ? x.accN : x.acc.length}</b><i>枚</i></span><span class="mts">${miniTiles(x.acc.slice(0, 14))}</span></span>${i === advSel && x.alts && x.alts.length ? `<span class="r5"><button type="button" class="swapb">⇄ 牌入れ替え</button></span>` : ''}</span>`
           : i === advSel && x.acc && x.acc.length // 選んだパネル：説明の代わりに受け入れ牌（テンパイなら待ち牌）の絵
           ? `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><span class="r3"><small>${x.sh === 0 ? '待ち' : '受け入れ'}</small>${miniTiles(x.acc.slice(0, 8))}</span></span>`
           : `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><b class="sh">${shName(x.sh)}</b><small>${x.info}</small></span>`);
@@ -7122,6 +7124,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       b.querySelectorAll('[data-alt]').forEach((ai, k) => ai.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; // 「または」の牌：大きい牌と入れ替える（そのパネルを選んだ状態に。もう一度押せば切る）
         const z = x.altItems && x.altItems[k]; if (!z) return; ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
         x.alts = x.altItems.map(y => y.tile); advSel = i; renderTable(); }));
+      { const sb = b.querySelector('.swapb'); if (sb) { sb.addEventListener('pointerdown', e => e.stopPropagation()); sb.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; const z = x.altItems && x.altItems[0]; if (!z) return; // 「牌入れ替え」：大きい牌と「または」の牌を入れ替える（選んだまま）
+        ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; }); x.altItems.push(x.altItems.shift()); x.alts = x.altItems.map(y => y.tile); renderTable(); }); } }
       b.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-alt]')) return; if (b.dataset.sw) { delete b.dataset.sw; return; } closeMenu(); tSel = null;
         if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（受け入れ牌を全部見せる・待ちは光る）
         advSel = -1;
