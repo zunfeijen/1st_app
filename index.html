@@ -6433,7 +6433,11 @@ const TILE_AI_BASE = {"W": "N5YYPonY1jy0bge9H/vhvQtJSD3sjXk9BycXvgfQRb6vHYQ9C54H
     document.body.classList.toggle('rot', ROT); document.body.classList.remove('frot');
     const r = document.documentElement.style; r.setProperty('--vw', w + 'px'); r.setProperty('--vh', h + 'px');
     // 横幅いっぱい（縦が足りなければ縦いっぱい）、縦横比は基準のまま。画面の中央に置く
-    const lw = ROT ? h : w, lh = ROT ? w : h, sc = Math.min(lw / TW, lh / TH), ox = (lw - TW * sc) / 2, oy = (lh - TH * sc) / 2;
+    // アプリ版（iPhone）：画面の切り欠き・角の丸みの分（セーフエリア）を避けて置く
+    let iL = 0, iR = 0, iT = 0, iB = 0;
+    if (window.Capacitor && !ROT) { const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(pr);
+      const cs = getComputedStyle(pr); iL = parseFloat(cs.paddingLeft) || 0; iR = parseFloat(cs.paddingRight) || 0; iT = parseFloat(cs.paddingTop) || 0; iB = parseFloat(cs.paddingBottom) || 0; pr.remove(); }
+    const lw = (ROT ? h : w) - iL - iR, lh = (ROT ? w : h) - iT - iB, sc = Math.min(lw / TW, lh / TH), ox = iL + (lw - TW * sc) / 2, oy = iT + (lh - TH * sc) / 2;
     TF = ROT ? { tx: w - oy, ty: ox, s: sc, rot: true } : { tx: ox, ty: oy, s: sc, rot: false };
     const tb = $('tbl'); if (!tb) return;
     Object.assign(tb.style, { left: TF.tx + 'px', top: TF.ty + 'px', width: TW + 'px', height: TH + 'px', transformOrigin: '0 0', transform: (ROT ? 'rotate(90deg) ' : '') + `scale(${sc})` });

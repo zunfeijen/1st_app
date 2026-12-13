@@ -1,0 +1,19 @@
+{
+  "name": "jankame-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "雀かめ iPhoneアプリ版（Capacitor）",
+  "scripts": {
+    "copy": "mkdir -p www && cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png www/",
+    "sync": "npm run copy && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

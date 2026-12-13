@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.zunfeijen.jankame",
+  "appName": "雀かめ",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#06101a",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "StatusBar": { "overlaysWebView": true, "style": "DARK" }
+  }
+}
