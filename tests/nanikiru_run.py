@@ -22,8 +22,8 @@ with sync_playwright() as p:
     pg.goto('file:///tmp/nk.html'); pg.wait_for_timeout(600)
     for t in T:
         if only and t['id'] not in only: continue
-        h=P(t['hand']); r=P(t['river']); assert len(h)==14,(t['id'],len(h))
-        pg.evaluate("([h,r,jk])=>{const S=window.__S;S.hand=h.slice(0,13);S.win=h[13];S.river=r.map(t=>({t}));S.bakaze=27;S.jikaze=jk;S.oya=jk===27;S.melds=[];S.groups=[];window.__st=null;window.__adv=null;window.__render();}",[h,r,t['jikaze']])
+        h=P(t['hand']); r=P(t['river']); ind=P(t.get('ind','')); assert len(h)==14,(t['id'],len(h))
+        pg.evaluate("([h,r,jk,ind])=>{const S=window.__S;S.hand=h.slice(0,13);S.win=h[13];S.river=r.map(t=>({t}));S.doraInd=ind;S.bakaze=27;S.jikaze=jk;S.oya=jk===27;S.melds=[];S.groups=[];window.__st=null;window.__adv=null;window.__render();}",[h,r,t['jikaze'],ind])
         t0=time.time()
         for _ in range(600):
             if pg.evaluate("!!window.__adv"): break
