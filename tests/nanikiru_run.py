@@ -13,7 +13,8 @@ def P(s):
         if m.group(3): o.append(27+"東南西北白發中".index(m.group(3)))
         else: o+= [int(d)-1+{'m':0,'p':9,'s':18}[m.group(2)] for d in m.group(1)]
     return o
-T=json.load(open('/home/claude/tests/nanikiru.json'))
+import os
+T=json.load(open(os.environ.get('NK','/home/claude/tests/nanikiru.json')))
 only=sys.argv[1:]
 ok=0; rows=[]
 with sync_playwright() as p:
