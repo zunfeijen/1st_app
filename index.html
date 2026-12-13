@@ -2088,12 +2088,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tadv .tap.wide.v2 .swapb{padding:5px 12px;border-radius:999px;border:1px solid rgba(246,195,68,.7);background:rgba(246,195,68,.14);color:#ffd166;font-weight:800;font-size:12px;box-shadow:none}
 /* 設定：横長の画面では2列（左：ルール・その他、右：テーマ）にして縦のスクロールを減らす */
 .sheet .sheetbody{width:min(860px,calc(100% - 24px))}
-@media (min-aspect-ratio:4/3){
-  .sheet .sheetbody{display:grid;grid-template-columns:1fr 1.15fr;align-content:start;column-gap:0}
-  .sheet .sheethead{grid-column:1 / -1}
-  .sheet .sheetbody > .card{grid-column:1}
-  .sheet .sheetbody > .card.sthm{grid-column:2;grid-row:2 / span 6;align-self:start;margin-left:0}
-}
+.sheet.wide .scols{display:grid;grid-template-columns:1fr 1.15fr;align-items:start} /* 横長：左にルールなど、右にテーマ */
+.sheet .scol{min-width:0}
 .sheet .thchips{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;padding:4px 10px 10px}
 .sheet .thchips .thc{padding:6px 2px 5px;gap:3px;font-size:10.5px}
 .sheet .thchips .thc i{width:20px;height:20px}
@@ -2112,10 +2108,13 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .sheet .sheetbody{padding-bottom:10px}
 .sheet .sheetbody .thchips{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .sheet .thchips .thc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tbl #settingsSheet.intbl{position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;transform:none!important;z-index:200}
+.sheet.fit .sheetbody{transform-origin:50% 0;transform:translate(-50%,8px) scale(calc(var(--sS,1)*.97))}
+.sheet.fit.open .sheetbody{transform:translate(-50%,0) scale(var(--sS,1))}
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 00:59</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 01:07</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2331,7 +2330,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 00:59</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 01:07</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9532,11 +9531,20 @@ self.onmessage = async ev => {
   function toast(msg) { let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); }
   const openSheet = on => {
-    if (on && typeof lrect === 'function' && $('tbl')) { try { /* 卓の上の段（場・ボタン）と手牌のあいだ（卓の面）に収める */
-      const R0 = lrect($('tbl')), top = Math.max(...['tinfo', 'tnav2'].map(id => $(id) ? lrect($(id)).bottom : 0)) - R0.top + 8, bot = R0.height - 8; /* 下は画面の下端まで（手牌の上に重ねる） */
-      if (bot - top > 160) { $('settingsSheet').style.setProperty('--sT', top + 'px'); $('settingsSheet').style.setProperty('--sH', (bot - top) + 'px'); $('settingsSheet').classList.add('fit'); } } catch (e) {} }
-    $('settingsSheet').classList.toggle('open', on); $('settingsSheet').setAttribute('aria-hidden', on ? 'false' : 'true'); document.body.style.overflow = on ? 'hidden' : ''; updateMini(); };
+    const sh = $('settingsSheet'), tb = $('tbl'), bd = sh.querySelector('.sheetbody');
+    if (on && tb && typeof lrect === 'function') { try { /* 卓の画面の中に入れる（PCで卓が画面の中央にあっても、スマホで回していても卓に合わせて出る） */
+      if (sh.parentElement !== tb) tb.appendChild(sh); sh.classList.add('intbl');
+      const R0 = lrect(tb), top = Math.max(...['tinfo', 'tnav2'].map(id => $(id) ? lrect($(id)).bottom : 0)) - R0.top + 8, avail = R0.height - 8 - top;
+      sh.classList.toggle('wide', R0.width / R0.height >= 1.3); // 横長なら2列
+      if (!bd.querySelector('.scols')) { const cols = document.createElement('div'); cols.className = 'scols'; const A = document.createElement('div'), Bc = document.createElement('div'); A.className = Bc.className = 'scol';
+        [...bd.children].filter(c => c.classList.contains('card')).forEach(c => (c.classList.contains('sthm') || c.classList.contains('sdev') ? Bc : A).appendChild(c)); cols.append(A, Bc); bd.appendChild(cols); }
+      sh.style.setProperty('--sT', top + 'px'); sh.classList.add('fit'); sh.style.setProperty('--sS', 1);
+      bd.style.maxHeight = 'none'; const nat = bd.scrollHeight; bd.style.maxHeight = '';
+      const s = Math.min(1, avail / nat); sh.style.setProperty('--sS', s); sh.style.setProperty('--sH', (avail / s) + 'px'); // 入りきらないときは全体を縮めて、スクロールなしで見せる
+    } catch (e) {} }
+    sh.classList.toggle('open', on); sh.setAttribute('aria-hidden', on ? 'false' : 'true'); document.body.style.overflow = on ? 'hidden' : ''; updateMini(); };
   $('btnSettings').onclick = () => openSheet(true);
+  $('settingsSheet').addEventListener('toggle', () => { if ($('settingsSheet').classList.contains('open')) openSheet(true); }, true); // 開いた項目に合わせて縮め直す
   $('sheetClose').onclick = () => openSheet(false);
   $('sheetBg').onclick = () => openSheet(false);
 
