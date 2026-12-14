@@ -767,6 +767,7 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
 .tbl .tshot{position:absolute;right:8px;top:calc(50% - 40px);width:80px;height:80px;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:14px;border:1px solid rgba(255,255,255,.25);color:#fff;font-size:17px;font-weight:900;
   background:linear-gradient(135deg,#d2483c,#a3261f);box-shadow:0 6px 16px rgba(120,20,14,.5),inset 0 1px 0 rgba(255,255,255,.25)}
 .tbl .tshot .i{font-size:28px;line-height:1}
+.tbl > .tshot{z-index:11;pointer-events:auto} /* 牌の一覧（の暗い幕）より上：一覧が出ていても暗くせず、押せるボタンのまま */
 .tbl .tnav2{top:var(--navTop,8px)}
 .tbl .tinfo .drow{align-items:flex-start}
 .tbl .tinfo .dts{display:flex;flex-wrap:wrap;gap:4px}
@@ -2115,7 +2116,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 03:21</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 03:29</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2123,7 +2124,6 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <div class="thead" id="thead">
     <div class="tnavrow"><div class="tinfo" id="tinfo"></div></div>
     <div class="tnav2" id="tnav2"><div class="tguide" id="tGuide"></div><button type="button" class="tnb" id="tUndo"><b>◀</b><small>戻る</small></button><button type="button" class="tnb" id="tRedo"><b>▶</b><small>進む</small></button><button type="button" class="tnb" id="tReset"><b>⟲</b><small>リセット</small></button><button type="button" class="tnb" id="tSet"><b>⚙</b><small>設定</small></button></div>
-    <button type="button" class="tshot" id="tHandBtn"><span class="i">📷</span>撮影</button>
     <button type="button" class="tdevhand devonly" id="tDevHand">手牌</button>
     <div class="tadv" id="tAdv"></div>
   </div>
@@ -2139,6 +2139,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   </div>
   <div class="thand" id="thand"><div class="terr" id="tErr" hidden></div><div class="hwrap"><div class="thandtop"><div class="tmsg" id="tmsg"></div><div class="tagari" id="tAgari"></div></div><div id="throw" style="display:flex;align-items:flex-end"></div></div></div>
   <div class="tpick" id="tpick" hidden></div>
+  <button type="button" class="tshot" id="tHandBtn"><span class="i">📷</span>撮影</button>
   <div class="tact" id="tAct" hidden></div>
   <button type="button" class="tcut" id="tCut" hidden>切る</button>
   <button type="button" class="tfold" id="tFold" hidden></button>
@@ -2332,7 +2333,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 03:21</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 03:29</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -7380,6 +7381,20 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const rv = $("triver").querySelector(".tile, .slot") || $("triver"); const sh = Math.max(0, lrect(pan).right + 14 - Math.min(lrect($("triver")).left, lrect(rv).left));
     $('tscene').style.transform = `translateX(${sh}px)`;
   }
+  function fitPick(pan) { // 一覧の外枠を手牌の上端まで広げ、その中いっぱいに牌を大きく
+    const gr = pan.querySelector('.grid'), hand = $('throw'); if (!gr || !hand) return;
+    pan.style.removeProperty('--pw'); pan.style.height = pan.style.left = '';
+    const P = lrect(pan), G = lrect(gr), T = lrect($('tbl')), hTop = Math.min(...[...hand.querySelectorAll('.tile, .slot, .mslot')].map(e => lrect(e).top).concat([lrect(hand).top]));
+    const cs = getComputedStyle(gr), rows = cs.gridTemplateRows.split(' ').length, cols = cs.gridTemplateColumns.split(' ').filter(v => parseFloat(v) > 8).length, gap = parseFloat(cs.rowGap) || 0, cg = parseFloat(cs.columnGap) || 0;
+    const pw0 = parseFloat(getComputedStyle(pan.querySelector('.tile')).width) || 36, bottom = hTop - 8;
+    const gh = G.height + (bottom - P.bottom), byH = (gh - gap * (rows - 1)) / rows * 34 / 46;
+    const sb = lrect($('tHandBtn')), maxW = sb.left - 10 - (T.left + 8); // 横：卓の左端から右の撮影ボタンの手前まで
+    const byW = (maxW - (P.width - G.width) - (G.width - pw0 * cols)) / cols;
+    const pw = Math.max(pw0, Math.min(byH, byW));
+    pan.style.setProperty('--pw', pw + 'px');
+    let P2 = lrect(pan); if (P2.bottom < bottom) { pan.style.height = (bottom - P2.top) + 'px'; pan.style.justifyContent = 'space-evenly'; } // 外枠の下端を手牌の上端にそろえる（余りは上下に均等）
+    P2 = lrect(pan); const dx = Math.min(0, sb.left - 10 - P2.right); if (dx) { pan.style.position = 'relative'; pan.style.left = Math.max(dx, T.left + 8 - P2.left) + 'px'; } // 撮影ボタンにかかる分だけ左へ
+  }
   function shotBtn(pan, kind) { // 牌の一覧から撮影へ（手牌撮影・河撮影）
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tbtn shot'; b.textContent = kind === 'river' ? '📷 河撮影' : '📷 手牌撮影';
     b.onclick = e => { e.stopPropagation(); editMode = false; tSel = null; $('tpick').hidden = true; camOpen(kind); };
@@ -7488,8 +7503,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       while (handN() < handNeed() + 1) { const t = randTile(ok); if (t === null) break; if (S.hand.length < handNeed()) { S.hand.push(t); S.hand.sort(bySort); } else S.win = t; }
       $('tpick').hidden = true; render(); } } : {});
     $('tpick').classList.toggle('side', k === 'river'); syncRv(); // 河：一覧を左に寄せて、河が見えるように
-    pan.querySelector('.btns button').onclick = e => { e.stopPropagation(); closeMenu(); };
-    if (k === 'hand' || k === 'tsumo' || k === 'river') shotBtn(pan, k === 'river' ? 'river' : 'hand');
+    if (k === 'grp') pan.querySelector('.btns button').onclick = e => { e.stopPropagation(); closeMenu(); };
+    else { pan.querySelector('.btns').remove(); if (k !== 'river') fitPick(pan); } // 手牌・ツモ・河・ドラの一覧：閉じるは一覧の外を押す、撮影は右の撮影ボタン。手牌とドラは手牌の上端まで広げて牌を大きく
     if (k === 'tsumo' && !S.river.some(x => x.side)) { // 向聴数が進む牌（太い囲い）・向聴数は同じでも受け入れが増える牌（点線の囲い）
       try { const h13 = bh(S.hand), mc = S.melds.length, s0 = MJA.shanten(h13, mc);
         const left = b => Math.max(0, 4 - usedCount(b));
@@ -7782,7 +7797,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   $('tpick').addEventListener('click', e => { if (e.target === $('tpick')) closeMenu(); }); // 一覧の外（卓の上）をタップ
   // 牌の一覧が出ているとき：一覧・＋の枠（編集モードでは手牌も）以外をタップしたら、一覧を閉じるだけ（押したボタンは働かない）
   let blockTap = false;
-  const tapOk = t => t.closest('#tpick, #tFold') || ($('tpick').dataset.k !== 'dora' && (t.closest('#throw .slot, #throw .mslot, #triver .slot, #tinfo .plus') || (editMode && t.closest('#throw .tile')) || ($('tbl').classList.contains('rvmode') && t.closest('#tHandBtn')))) /* ドラを選んでいるときは、一覧以外を押したら閉じるだけ */;
+  const tapOk = t => t.closest('#tpick, #tFold') || ($('tpick').dataset.k !== 'dora' && (t.closest('#throw .slot, #throw .mslot, #triver .slot, #tinfo .plus') || (editMode && t.closest('#throw .tile')) )) || t.closest('#tHandBtn') /* ドラを選んでいるときは、一覧以外を押したら閉じるだけ。右の撮影ボタンはいつでも押せる */;
   document.addEventListener('pointerdown', e => { blockTap = false;
     if ($('tpick').hidden || !e.target.closest('#tbl') || tapOk(e.target)) return;
     blockTap = true; e.stopPropagation(); e.preventDefault();
