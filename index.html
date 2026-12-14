@@ -2115,7 +2115,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 02:07</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 02:23</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2332,7 +2332,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 02:07</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 02:23</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -7553,13 +7553,15 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   // 上がりの確認：「場・本場・自風」の見出しを他の見出しと同じ高さに、自風の行は残りの空きの上下中央に
   function finAlign() {
     const F = $('fin'); if (!F || !finOpen) return; const fa = F.querySelector('.ftop .fa'); if (!fa) return;
+    const fs = getComputedStyle(F), Mi = new DOMMatrix(fs.transform === 'none' ? undefined : fs.transform).inverse(), ox = parseFloat(fs.left) || 0, oy = parseFloat(fs.top) || 0, lp = (x, y) => Mi.transformPoint(new DOMPoint(x - ox, y - oy));
+    const R = e => { const r = e.getBoundingClientRect(), p = lp(r.left, r.top), q = lp(r.right, r.bottom); return { left: Math.min(p.x, q.x), right: Math.max(p.x, q.x), top: Math.min(p.y, q.y), bottom: Math.max(p.y, q.y), height: Math.abs(q.y - p.y) }; }; // 卓の中の座標（縦の画面で回していても・縮めていても同じ）
     const fat = fa.querySelector('.fat'), ref = F.querySelector('.ftop .frd .ct, .ftop .fhai .ct');
-    if (fat && ref) { fat.style.transform = ''; const d = ref.getBoundingClientRect().top - fat.getBoundingClientRect().top; if (Math.abs(d) > .5) fat.style.transform = `translateY(${d}px)`; } // 普段はCSSで同じ高さ。ずれたときだけ合わせる
+    if (fat && ref) { fat.style.transform = ''; const d = R(ref).top - R(fat).top; if (Math.abs(d) > .5) fat.style.transform = `translateY(${d}px)`; } // 普段はCSSで同じ高さ。ずれたときだけ合わせる
     // ボタンの高さ位置：東場・本場の行はリーチの有無に、ドラ総数の－＋は海底の有無にそろえる
     centerInk(fa.querySelector('.baw .ba'));
     { const jr = fa.querySelector('.jrow'), wv = jr && jr.querySelector('.w3dp'), tx = jr && jr.querySelector('.jtx'); // 中央表示の見えている左端と説明文の右端の外側の空きを同じに
-      if (jr && wv && tx) { jr.style.translate = ''; const f = fa.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(tx); const L = wv.getBoundingClientRect().left - f.left, Rr = f.right - rg.getBoundingClientRect().right; const k = fa.offsetWidth / (f.width || 1); jr.style.translate = `${(Rr - L) / 2 * k}px 0`; } } /* 開くアニメで縮んでいても正しく測る */
-    const cyOf = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+      if (jr && wv && tx) { jr.style.translate = ''; const f = R(fa), rg = document.createRange(); rg.selectNodeContents(tx); const L = R(wv).left - f.left, Rr = f.right - R(rg).right; jr.style.translate = `${(Rr - L) / 2}px 0`; } } /* 開くアニメで縮んでいても正しく測る */
+    const cyOf = e => { const r = R(e); return r.top + r.height / 2; };
     const align = (el, ref) => { if (!el || !ref) return; el.style.transform = ''; const d = cyOf(ref) - cyOf(el); el.style.transform = Math.abs(d) > .5 ? `translateY(${d}px)` : ''; };
     const riSeg = F.querySelector('.frd .fcell > .seg'), haSeg = F.querySelector('.fhai .fmid .seg');
     const row = fa.querySelector('.farow:not(.jrow)'); if (row) { row.style.transform = ''; const ba = row.querySelector('.ba'), rf = riSeg; if (ba && rf) { const d = cyOf(rf) - cyOf(ba); row.style.transform = Math.abs(d) > .5 ? `translateY(${d}px)` : ''; } }
