@@ -2116,7 +2116,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 03:29</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 03:46</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2333,7 +2333,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 03:29</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 03:46</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6515,7 +6515,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
       if (rs.length && !advFold) { const t = Math.min(...rs.map(r => r.top)) - R0.top, b = Math.max(...rs.map(r => r.bottom)) - R0.top; fb.style.setProperty('--fbT', t + 'px'); fb.style.setProperty('--fbH', (b - t) + 'px'); fb.classList.add('al'); } }); // パネルの左に、パネルと上下をそろえて置く
 
   }
-  let altSel = -1, tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
+  let altSel = -1, tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(), altMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
   function tableLayout() {
     const tb = $('tbl'); if (!tb) return;
     orient();
@@ -6779,6 +6779,8 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
       if (editMode) { tSel = tSel && tSel.k === k && tSel.i === i ? null : { k, i }; renderTable(); return; } // 修正モード：直す牌を選ぶ
       const j = recMap.get(k + i); // おすすめ▼の牌：パネルと同じ（1回目で選ぶ・2回目で切る）
       if (j !== undefined && advVal && advVal.items[j]) { if (advSel === j) { tSel = null; advSel = -1; advCut(advVal.items[j]); render(); } else { advSel = j; tSel = { k, i }; renderTable(); } return; }
+      const am = altMap.get(k + i); // 「または」の牌を選んだ：その牌をパネルの主にして、待ち・受け入れもその牌のものを見せる
+      if (am && advVal && advVal.items[am[0]]) { swapAnim(am[0], () => { altToMain(am[0], am[1]); advSel = am[0]; tSel = { k, i }; }); return; }
       advSel = -1;
       if (tSel && tSel.k === k && tSel.i === i) { closeMenu(); cut(k, i); render(); } else { tSel = { k, i }; renderTable(); } }; // 1回目：選ぶ、2回目：切る
     // リーチの打牌：切るとテンパイになる牌だけ選べる。1回目のタップ・長押しで待ちを出し、2回目のタップ（か上へ）で横向きに切る
@@ -7187,7 +7189,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     $('throw').classList.remove('hasrec');
     // 好みのプラン（いつも表示）：タップで 指定なし→速さ重視→点数重視→受け入れ重視 と切り替える
     const showCut = a && !locked && !editMode; // リーチボタンを押してもパネルはそのまま
-    box.innerHTML = ''; recMap = new Map();
+    box.innerHTML = ''; recMap = new Map(); altMap = new Map();
     if (!showCut) return;
     const few = true; // 受け入れ牌を最初から出す（1回目のタップで大きく、2回目で決める）
     box.classList.toggle('many', a.items.length >= 3); box.classList.toggle('pending', !!a.pending);
@@ -7206,7 +7208,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
           ? `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><span class="r3"><small>${x.sh === 0 ? '待ち' : '受け入れ'}</small>${miniTiles(x.acc.slice(0, 8))}</span></span>`
           : `<span class="r2"><i class="ti">${TileArt.svg(x.tile)}</i><b class="sh">${shName(x.sh)}</b><small>${x.info}</small></span>`);
       const swapAlt = dir => { const L = x.altItems, z = dir > 0 ? L[0] : L[L.length - 1]; // dir 1：次の候補、-1：前の候補
-        ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
+        ALT_F.forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
         if (dir > 0) L.push(L.shift()); else L.unshift(L.pop()); x.alts = L.map(y => y.tile); };
       const fire = () => { advSel = -1; if (a.kind === 'draw') { S.win = x.tile; render(); return; } advCut(x); render(); };
       { let px = null, py = 0; b.style.touchAction = 'none'; /* 左スワイプでたたむ、上スワイプで選ぶ（2回タップと同じ） */
@@ -7240,10 +7242,16 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       a.items.forEach(x => (x.alts || []).forEach(t => { // 「または」の牌にも薄い三角
         const tiles = [...$('throw').querySelectorAll(':scope > .tile')]; { const wt = $('throw').querySelector('.wwrap > .tile'); if (wt) tiles.push(wt); }
         let el = null; for (let j = tiles.length - 1; j >= 0; j--) { const b = j < S.hand.length ? B(S.hand[j]) : B(S.win); if (b === t && !tiles[j].querySelector('.trec')) { el = tiles[j]; break; } }
-        if (!el) return; const l = document.createElement('span'); l.className = 'trec alt'; l.innerHTML = (x.plans || ['おすすめ']).slice().sort((a, b) => (b === 'おすすめ') - (a === 'おすすめ')).map((pl, q) => triSvg(pl).replace('class="tri"', `class="tri" style="z-index:${9 - q}"`)).join(''); el.appendChild(l); }));
+        if (!el) return; { const j = tiles.indexOf(el); altMap.set(j < S.hand.length ? 'hand' + j : 'win0', [a.items.indexOf(x), t]); } const l = document.createElement('span'); l.className = 'trec alt'; l.innerHTML = (x.plans || ['おすすめ']).slice().sort((a, b) => (b === 'おすすめ') - (a === 'おすすめ')).map((pl, q) => triSvg(pl).replace('class="tri"', `class="tri" style="z-index:${9 - q}"`)).join(''); el.appendChild(l); }));
     }
   }
   // パネルの中の牌の入れ替え：入れ替える前の位置から、新しい位置へ滑らせる（大きさも変える）
+  const ALT_F = ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh']; // 「または」の牌と入れ替える中身
+  function altToMain(j, t) { // パネルjの「または」の牌tを、パネルの主の牌にする（それまでの主は「または」の最後へ）
+    const x = advVal && advVal.items[j], L = x && x.altItems; if (!L) return false; const m = L.findIndex(y => y.tile === t); if (m < 0) return false;
+    for (let r = 0; r <= m; r++) { const z = L[0]; ALT_F.forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; }); L.push(L.shift()); }
+    x.alts = L.map(y => y.tile); return true;
+  }
   function swapAnim(i, change) {
     const pos = new Map(), box = $('tAdv'), pan = () => box.querySelectorAll('.tapw')[i];
     const grab = p => p ? [...p.querySelectorAll('.ti[data-t], .ti2[data-alt]')].map(e => [+(e.dataset.t ?? e.dataset.alt), e.getBoundingClientRect()]) : [];
