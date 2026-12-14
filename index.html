@@ -2115,7 +2115,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/14 01:40</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 02:07</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2332,7 +2332,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/14 01:40</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 02:07</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -7946,18 +7946,21 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       lay = { Bw, BH, S, seamL: Bw / 2 - half, seamBot }; cancelAnimationFrame(layout.t); layout.t = requestAnimationFrame(place); // パネルなどの位置が決まってから測る
     }
     // 画面上の点 → 卓の上の座標（卓は傾いているので、縦は探して求める）
-    function toLocal(sx, sy) {
+    // 画面の点 → 回す前の卓の枠の座標（縦の画面では卓を90度回して表示しているため）
+    const fr = (x, y) => TF.rot ? [(y - TF.ty) / TF.s, (TF.tx - x) / TF.s] : [(x - TF.tx) / TF.s, (y - TF.ty) / TF.s];
+    const toLocal = (sx, sy) => toLocalF(...fr(sx, sy));
+    function toLocalF(sx, sy) {
       const tb = $('tboard'), pr = document.createElement('i'); pr.style.cssText = 'position:absolute;width:0;height:0;left:0;top:0'; tb.appendChild(pr);
-      const at = (x, y) => { pr.style.left = x + 'px'; pr.style.top = y + 'px'; const r = pr.getBoundingClientRect(); return [r.left, r.top]; };
+      const at = (x, y) => { pr.style.left = x + 'px'; pr.style.top = y + 'px'; const r = pr.getBoundingClientRect(); return fr(r.left, r.top); };
       let lo = -lay.BH, hi = lay.BH * 2; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (at(lay.Bw / 2, m)[1] < sy) lo = m; else hi = m; }
       const y = (lo + hi) / 2, a = at(0, y)[0], b = at(100, y)[0]; pr.remove(); return [(sx - a) / (b - a) * 100, y];
     }
     function place() {
       if (!lay) return; const { S, seamL, seamBot } = lay;
       // 範囲：上は左上の表示の下端、下は切れ目の下辺。左は卓の左端、右は切れ目（パネルには重なってよい）
-      const top = $('tinfo').getBoundingClientRect().bottom, tb = $('tboard'), pr = document.createElement('i'); pr.style.cssText = `position:absolute;width:0;height:0;left:${seamL}px;top:${seamBot}px`; tb.appendChild(pr);
-      const bot = pr.getBoundingClientRect().top; pr.remove();
-      const [, ly0] = toLocal(0, top), [, lym] = toLocal(0, (top + bot) / 2);
+      const ir = $('tinfo').getBoundingClientRect(), top = Math.max(...[[ir.left, ir.top], [ir.right, ir.top], [ir.left, ir.bottom], [ir.right, ir.bottom]].map(c => fr(...c)[1])), tb = $('tboard'), pr = document.createElement('i'); pr.style.cssText = `position:absolute;width:0;height:0;left:${seamL}px;top:${seamBot}px`; tb.appendChild(pr);
+      const pb = pr.getBoundingClientRect(), bot = fr(pb.left, pb.top)[1]; pr.remove();
+      const [, ly0] = toLocalF(0, top), [, lym] = toLocalF(0, (top + bot) / 2);
       const x0 = S * .8, x1 = seamL - S * .8, y0 = Math.min(lym, ly0 + S * 1.5), y1 = Math.max(lym, seamBot - S * .7);
       box = { x0, x1, y0, y1, S, ob: { x0: -1e4, x1: -1e4, y0: -1e4, y1: -1e4 } };
       const hx = seamL / 2, hy = lym + S * .35; // 中心：卓の左端と切れ目の真ん中、上下は左上の表示と切れ目の下辺の真ん中
