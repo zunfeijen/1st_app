@@ -2128,7 +2128,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 02:05</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 02:09</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2347,7 +2347,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 02:05</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 02:09</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6508,11 +6508,11 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     document.body.classList.toggle('rot', ROT); document.body.classList.remove('frot');
     const r = document.documentElement.style; r.setProperty('--vw', w + 'px'); r.setProperty('--vh', h + 'px');
     // 横幅いっぱい（縦が足りなければ縦いっぱい）、縦横比は基準のまま。画面の中央に置く
-    // アプリ版（iPhone）：画面の切り欠き・角の丸みの分（セーフエリア）を避けて置く
+    // 画面の切り欠き・角の丸み・下のバーの分（セーフエリア）を避けて置く（アプリ版・ホーム画面から開いた版・ブラウザとも。縦持ちで回すときは、画面の上下が卓の左右になる）
     let iL = 0, iR = 0, iT = 0, iB = 0;
-    if (window.Capacitor && !ROT) { const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(pr);
+    { const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(pr);
       const cs = getComputedStyle(pr); iL = parseFloat(cs.paddingLeft) || 0; iR = parseFloat(cs.paddingRight) || 0; iT = parseFloat(cs.paddingTop) || 0; iB = parseFloat(cs.paddingBottom) || 0; pr.remove(); }
-    const lw = (ROT ? h : w) - iL - iR, lh = (ROT ? w : h) - iT - iB, sc = Math.min(lw / TW, lh / TH), ox = iL + (lw - TW * sc) / 2, oy = iT + (lh - TH * sc) / 2;
+    const lw = ROT ? h - iT - iB : w - iL - iR, lh = ROT ? w - iL - iR : h - iT - iB, sc = Math.min(lw / TW, lh / TH), ox = (ROT ? iT : iL) + (lw - TW * sc) / 2, oy = (ROT ? iR : iT) + (lh - TH * sc) / 2;
     TF = ROT ? { tx: w - oy, ty: ox, s: sc, rot: true } : { tx: ox, ty: oy, s: sc, rot: false };
     const tb = $('tbl'); if (!tb) return;
     Object.assign(tb.style, { left: TF.tx + 'px', top: TF.ty + 'px', width: TW + 'px', height: TH + 'px', transformOrigin: '0 0', transform: (ROT ? 'rotate(90deg) ' : '') + `scale(${sc})` });
