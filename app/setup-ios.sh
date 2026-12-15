@@ -1,5 +1,5 @@
 #!/bin/bash
-# 雀かめ iPhoneアプリ版を作る（Mac で実行。Node.js と Xcode が必要）
+# 雀カメ iPhoneアプリ版を作る（Mac で実行。Node.js と Xcode が必要）
 #   使い方：このフォルダで  bash setup-ios.sh
 #   2回目以降（アプリの中身だけ更新）も同じコマンドでよい
 set -e
@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 echo "== 1. 部品をインストール"
 npm install
 
-echo "== 2. アプリの中身（最新の雀かめ）をコピー"
+echo "== 2. アプリの中身（最新の雀カメ）をコピー"
 npm run copy
 
 echo "== 3. iPhone用のプロジェクトを作る（初回だけ）"

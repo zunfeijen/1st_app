@@ -2,7 +2,7 @@
   "name": "jankame-app",
   "version": "1.0.0",
   "private": true,
-  "description": "雀かめ iPhoneアプリ版（Capacitor）",
+  "description": "雀カメ iPhoneアプリ版（Capacitor）",
   "scripts": {
     "copy": "mkdir -p www && cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png www/",
     "sync": "npm run copy && npx cap sync ios",
