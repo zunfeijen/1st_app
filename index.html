@@ -2122,7 +2122,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:58</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2340,7 +2340,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:42</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:58</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8184,11 +8184,11 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const db = $('tDiceBtn'), PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
     const face = v => `<svg viewBox="0 0 100 100">${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${v === 1 ? 17 : 10}" fill="${v === 1 ? '#d22' : '#222'}"/>`).join('')}</svg>`;
     const show = () => { let v = []; try { v = DICE.values(); } catch (e) {} if (v.length < 2) return; db.querySelectorAll('.df').forEach((e, k) => { e.innerHTML = face(v[k]); }); };
-    let on = false, rolling = false; // rolling：投げてサイコロが止まるまで、ボタンの出目も変わり続ける
+    let on = false, rolling = false; // rolling：振ってから、投げたサイコロが止まるまで
     DICE.onRest = () => { if (on) return; rolling = false; show(); }; requestAnimationFrame(show);
-    const end = () => { if (!on) return; on = false; db.classList.remove('spin'); DICE.shakeEnd(); };
+    const end = () => { if (!on) return; on = false; db.classList.remove('spin'); db.querySelectorAll('.df').forEach(e => { e.innerHTML = ''; }); DICE.shakeEnd(); }; // 離した瞬間に出目を消す（目の無いサイコロ）。止まったら新しい出目を出す
     db.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); closeMenu(); on = true; db.classList.add('spin'); DICE.shakeStart();
-      rolling = true; const roll = () => { if (!rolling) return; db.querySelectorAll('.df').forEach(e => { e.innerHTML = face(1 + Math.floor(Math.random() * 6)); }); setTimeout(roll, 90); }; roll(); // 長押し中は出目もランダムに変わる
+      rolling = true; // 長押し中は前回の出目のまま回る
       window.addEventListener('pointerup', end, { once: true }); window.addEventListener('pointercancel', end, { once: true }); });
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
   }
