@@ -2106,6 +2106,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .sheet .thchips .thc{padding:6px 2px 5px;gap:3px;font-size:10.5px}
 .sheet .thchips .thc i{width:20px;height:20px}
 .sheet .srow{min-height:42px;padding:6px 14px}
+.sheet .fhelp{display:block;font-size:12px;line-height:1.6;color:#c9d6e3}.sheet .fhelp[hidden]{display:none}.sheet .sbtn:disabled{opacity:.55}
 .sheet .sbtn{padding:6px 12px;border-radius:8px;border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px;box-shadow:none}
 .sheet .sheethead{padding:8px 14px}
 .sheet .sheethead b{font-size:15px}
@@ -2127,7 +2128,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 02:01</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 02:05</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2301,7 +2302,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <div class="sheethead"><span></span><b>設定</b><button id="sheetClose">完了</button></div>
     <div class="card srules"><div class="label"><span>ルール</span></div><div class="srow"><span class="sl">赤ドラ<small>赤5萬・5筒・5索 各1枚</small></span><span class="seg" data-k="aka"><button type="button" data-v="1">あり</button><button type="button" data-v="0">なし</button></span></div><div class="srow"><span class="sl">喰いタン<small>鳴いてもタンヤオがつく</small></span><span class="seg" data-k="kuitan"><button type="button" data-v="1">あり</button><button type="button" data-v="0">なし</button></span></div><button id="akaBtn" type="button" hidden></button><button id="kuitanBtn" type="button" hidden></button></div>
     <div class="card sthm"><div class="label"><span>テーマ</span></div><div class="thchips" id="thChips"><button type="button" class="thc" data-th="std"><i style="background:#2b5f97"></i>深海ブルー</button><button type="button" class="thc" data-th="green"><i style="background:#2f6b45"></i>雀荘グリーン</button><button type="button" class="thc" data-th="gold"><i style="background:#b8912f"></i>漆黒と金</button><button type="button" class="thc" data-th="sakura"><i style="background:#c0577a"></i>桜</button><button type="button" class="thc" data-th="neon"><i style="background:#19d3e6"></i>ネオン</button><button type="button" class="thc" data-th="ai"><i style="background:#2b4c7e"></i>藍と朱</button><button type="button" class="thc" data-th="spring"><i style="background:#8bc34a"></i>春</button><button type="button" class="thc" data-th="summer"><i style="background:#ff7043"></i>夏（夏祭り）</button><button type="button" class="thc" data-th="autumn"><i style="background:#e65c1a"></i>秋（紅葉）</button><button type="button" class="thc" data-th="winter"><i style="background:#90caf9"></i>冬（雪）</button><button type="button" class="thc" data-th="newyear"><i style="background:#d32f2f"></i>正月</button><button type="button" class="thc" data-th="xmas"><i style="background:#2e7d32"></i>クリスマス</button><button type="button" class="thc" data-th="okinawa"><i style="background:#26c6da"></i>沖縄</button><button type="button" class="thc" data-th="china"><i style="background:#c62828"></i>中国</button><button type="button" class="thc" data-th="europe"><i style="background:#7b1f3a"></i>ヨーロッパ</button><button type="button" class="thc" data-th="japan"><i style="background:#b7a15a"></i>日本（畳）</button></div></div>
-    <div class="card sfull" id="fullCard" hidden><div class="label"><span>画面</span></div><div class="srow"><span class="sl">全画面表示<small>ブラウザのアドレスバーなどを隠す</small></span><button type="button" id="fullBtn" class="sbtn">全画面にする</button></div></div>
+    <div class="card sfull" id="fullCard"><div class="label"><span>画面</span></div><div class="srow"><span class="sl">全画面表示<small id="fullSub">ブラウザのアドレスバーなどを隠す</small></span><button type="button" id="fullBtn" class="sbtn">全画面にする</button></div><div class="srow fhelp" id="fullHelp" hidden></div></div>
     <div class="card devonly sdev"><div class="label"><span>開発者</span></div><div class="srow"><span class="sl">🛠 開発者モード</span><button type="button" id="devOff" class="sbtn">OFFにする</button></div><div class="srow"><span class="sl">字牌なしモード<small>「？」で入る牌に字牌を出さない</small></span><span class="seg" id="noHonorSeg"><button type="button" data-v="1">ON</button><button type="button" data-v="0">OFF</button></span></div></div>
     
     <div class="card">
@@ -2346,7 +2347,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 02:01</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 02:05</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8201,11 +8202,20 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       window.addEventListener('pointerup', end, { once: true }); window.addEventListener('pointercancel', end, { once: true }); });
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
   }
-  { // 全画面表示（ブラウザで開いているときだけ。AndroidのChromeやPCで使える。iPhoneのSafariは仕組みが無いので出さない＝ホーム画面に追加すると全画面に近くなる）
-    const de = document.documentElement, can = !!(de.requestFullscreen && document.fullscreenEnabled) && !window.Capacitor && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-    $('fullCard').hidden = !can;
-    const lab = () => { $('fullBtn').textContent = document.fullscreenElement ? '元に戻す' : '全画面にする'; };
+  { // 全画面表示：どの版でも設定に出す。できる環境（AndroidのChrome・PCなど）は切り替え、できない環境はその環境での方法を案内する
+    const de = document.documentElement, ua = navigator.userAgent, isLine = / Line\//i.test(ua), isIOS = /iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1 && !de.requestFullscreen);
+    const app = !!window.Capacitor || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+    const can = !!(de.requestFullscreen && document.fullscreenEnabled) && !app && !isLine;
+    const help = t => { $('fullHelp').textContent = t; $('fullHelp').hidden = !t; $('settingsSheet').dispatchEvent(new Event('toggle')); }; // 案内の分だけ設定を縮め直す
+    const lab = () => { const b = $('fullBtn');
+      if (app) { b.textContent = '全画面で表示中'; b.disabled = true; $('fullSub').textContent = 'アプリ（ホーム画面から開いた版）は最初から全画面'; }
+      else if (isLine) { b.textContent = 'ブラウザで開く'; $('fullSub').textContent = 'LINEの中では全画面にできないため、Safari・Chromeで開き直す'; }
+      else if (!can) { b.textContent = '方法を見る'; $('fullSub').textContent = isIOS ? 'iPhoneのSafariは全画面にする仕組みがない' : 'このブラウザは全画面にできない'; }
+      else b.textContent = document.fullscreenElement ? '元に戻す' : '全画面にする'; };
     $('fullBtn').onclick = e => { e.stopPropagation();
+      if (app) return;
+      if (isLine) { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.href = u.toString(); return; } // LINEの決まり：このパラメータを付けると外のブラウザで開く
+      if (!can) { help(isIOS ? 'Safariの共有ボタン（□に↑）→「ホーム画面に追加」→ ホーム画面にできた雀かめのアイコンから開くと、アドレスバーなどが消えて全画面に近い表示になります。' : 'ブラウザのメニューから「ホーム画面に追加」（または「アプリをインストール」）して、そこから開くと全画面になります。'); return; }
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else de.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (er) {} }).catch(() => {}); }; // 全画面のときは横向きに固定（できる端末だけ）
     document.addEventListener('fullscreenchange', () => { lab(); setTimeout(() => tableLayout(), 200); }); lab();
