@@ -1845,6 +1845,12 @@ body.th-spring .tbl .thole{--flap:#67a84d}body.th-summer .tbl .thole{--flap:#182
 body.th-newyear .tbl .thole{--flap:#a81f1f}body.th-xmas .tbl .thole{--flap:#25673d}body.th-okinawa .tbl .thole{--flap:#1fb0c0}body.th-china .tbl .thole{--flap:#9a1414}
 body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a762}body.th-ai .tbl .thole{--flap:#1f3c72}
 /* サイコロ */
+.tbl .tdicebtn{position:absolute;left:0;top:30%;z-index:12;width:44px;height:96px;padding:0;border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 10px 10px 0;background:#0c1622;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tbl .tdicebtn .df{display:block;width:28px;height:28px;border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.tbl .tdicebtn .df svg{display:block;width:100%;height:100%}
+.tbl .tdicebtn.spin .df{animation:dfSpin .45s linear infinite}.tbl .tdicebtn.spin .df+.df{animation-duration:.38s;animation-direction:reverse}
+@keyframes dfSpin{to{transform:rotate(360deg)}}
+.tbl.port .tdicebtn{display:none}
 .tbl .tdice{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;z-index:4}
 .tbl .tdice .die{position:absolute;left:0;top:0;width:var(--ds);height:var(--ds);transform-style:preserve-3d;cursor:pointer;touch-action:none}
 .tbl .tdice .dbody{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:scale3d(var(--dk),var(--dk),var(--dk))}
@@ -2116,7 +2122,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 20:20</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:29</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2143,6 +2149,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="tact" id="tAct" hidden></div>
   <button type="button" class="tcut" id="tCut" hidden>切る</button>
   <button type="button" class="tfold" id="tFold" hidden></button>
+  <button type="button" class="tdicebtn" id="tDiceBtn" aria-label="サイコロ"><i class="df"></i><i class="df"></i></button>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <!-- 手牌の彫り：溝の底は少し暗く、上の壁は影、下の縁は光る -->
     <filter id="carve" filterUnits="userSpaceOnUse" x="-10" y="-10" width="80" height="100" color-interpolation-filters="sRGB">
@@ -2333,7 +2340,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 20:20</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:29</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6505,6 +6512,12 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
   orient();
   let pendGrp = null; // 鳴きの枠を足して、牌を選んでいる途中の塊
   let advFold = !!store.get('mj_fold', false); // パネルを畳んでいるか（畳んでいてもプランの計算は続け、開いたらすぐ出す）
+  function placeDiceBtn() { // サイコロボタン：左上の表示と、たたむボタン（無いときはその定位置）の間の真ん中
+    const db = $('tDiceBtn'), fb = $('tFold'); if (!db) return; const R0 = lrect($('tbl')), H = 96, ib = lrect($('tinfo')).bottom - R0.top;
+    let ft = R0.height / 2 - H / 2; if (!fb.hidden) ft = lrect(fb).top - R0.top;
+    const h = Math.max(64, Math.min(H, ft - ib - 12)); db.style.height = h + 'px'; // 間が狭いときは少し低くする（重ならない）
+    db.style.top = Math.max(ib + 6, Math.min(ft - h - 6, (ib + ft) / 2 - h / 2)) + 'px';
+  }
   function applyFold() {
     const fb = $('tFold'), adv = $('tAdv'), has = !!adv.childElementCount || advFold;
     fb.hidden = !has || $('tbl').classList.contains('port') || handN() !== handNeed() + 1; // 牌が足りない・多すぎるときは出さない
@@ -6512,7 +6525,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     fb.innerHTML = advFold ? '▶<small>展開</small>' : '◀<small>たたむ</small>'; fb.classList.toggle('unf', advFold);
     cancelAnimationFrame(applyFold.t); applyFold.t = requestAnimationFrame(() => { // 選んでいないパネルと上下をそろえる（たたんでいる間は最後の位置のまま）
       const R0 = lrect($('tbl')), rs = [...adv.querySelectorAll('.tapw:not(.on) .tap')].map(e => lrect(e)).filter(r => r.height > 0);
-      if (rs.length && !advFold) { const t = Math.min(...rs.map(r => r.top)) - R0.top, b = Math.max(...rs.map(r => r.bottom)) - R0.top; fb.style.setProperty('--fbT', t + 'px'); fb.style.setProperty('--fbH', (b - t) + 'px'); fb.classList.add('al'); } }); // パネルの左に、パネルと上下をそろえて置く
+      if (rs.length && !advFold) { const t = Math.min(...rs.map(r => r.top)) - R0.top, b = Math.max(...rs.map(r => r.bottom)) - R0.top; fb.style.setProperty('--fbT', t + 'px'); fb.style.setProperty('--fbH', (b - t) + 'px'); fb.classList.add('al'); } placeDiceBtn(); }); // パネルの左に、パネルと上下をそろえて置く
 
   }
   let altSel = -1, tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(), altMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
@@ -7883,6 +7896,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const bs = mat.backgroundSize.split(',').map(x => /auto/.test(x) ? `${bd.offsetWidth}px ${bd.offsetHeight}px` : x).join(','); // ふたの模様は卓と同じ（つなぎ目が見えない）
     hole.querySelectorAll('.fs').forEach(f => { f.style.backgroundColor = mat.backgroundColor; f.style.backgroundImage = mat.backgroundImage; f.style.backgroundSize = `${bd.offsetWidth}px ${bd.offsetHeight}px`; }); // 側面は卓と同じ色（暗く）
     hole.querySelectorAll('.ff').forEach(f => Object.assign(f.style, { backgroundColor: mat.backgroundColor, backgroundImage: mat.backgroundImage, backgroundSize: bs, backgroundPosition: mat.backgroundImage === 'none' ? '' : mat.backgroundImage.split(/,(?![^(]*\))/).map(() => `${-L}px ${-T}px`).join(',') }));
+    { const mc = hole.querySelector('.mech'), dz = W * .32; if (mc) mc.style.transform = `translateZ(${-dz}px) scale(${1 + dz / 700})`; } // 穴の中の仕掛けは、開いたふた（奥へ約W/4）より奥に置く。iPhoneは奥行きで重なりを決めるので、同じ高さだとふたが仕掛けに埋もれて透けて見える
     requestAnimationFrame(() => requestAnimationFrame(() => hole.classList.add('open')));
     // 飛ぶ牌は中央の表示の後ろへ消える：表示の形をくり抜いた層に入れる
     const R0 = lrect($('tbl')), q = ['0 0', '100% 0', '100% 100%', '0 100%'].map(o => { const m = document.createElement('i'); m.style.cssText = `position:absolute;left:${o.split(' ')[0]};top:${o.split(' ')[1]};width:0;height:0`; ct.appendChild(m); const r = lrect(m); m.remove(); return [r.left - R0.left, r.top - R0.top]; });
@@ -8119,10 +8133,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       if (raf) return; last = performance.now();
       const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; for (let i = 0; i < n; i++) step(dt / n); draw();
         if (shaking || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
-        else raf = 0; };
+        else { raf = 0; if (typeof DICE !== 'undefined' && DICE.onRest) DICE.onRest(); } };
       raf = requestAnimationFrame(f);
     }
-    return { layout };
+    // 左のサイコロボタンから：押している間は振り、離すと投げる。止まったら出目を知らせる
+    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.p0 = d.p.slice(); }); loop(); }
+    function shakeEnd() { if (!shaking) return; shaking = false; throwDice(); }
+    const values = () => D.map(d => topValue(d));
+    return { layout, shakeStart, shakeEnd, values, onRest: null };
   })();
   // 切った牌が河へ飛んでいく
   function flyTile(f) {
@@ -8154,7 +8172,21 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     // パネルはボタンの後ろへ入る／後ろから出てくる（ボタンの右端より左は見せない）
     const kf = (q, out) => { const sh = q.right - R0.left, A = { transform: 'none' }, B = { transform: `translateX(${-sh}px)` }; return out ? [A, B] : [B, A]; }; // 画面の左端へ入る／左端から出る（ボタンの後ろを通る）
     if (fold && adv.animate && adv.childElementCount) { const q = lrect(adv); adv.animate(kf(q, true), { duration: 130, easing: 'ease-in' }).onfinish = set; return; } // 三角を消すのと同時に動かす
-    setTimeout(() => { set(); if (!fold && adv.animate && adv.childElementCount) { const q = lrect(adv); adv.animate(kf(q, false), { duration: 150, easing: 'ease-out' }); } }, 70); };
+    setTimeout(() => { set(); if (fold || !adv.childElementCount) return; // 展開：並べ直しが画面に出る前に左へずらしておき、次の描画で元の位置へすべらせる（iPhoneでも見えるように）
+      adv.style.transition = 'none'; const q = lrect(adv), sh = q.right - R0.left; adv.style.translate = `${-sh}px 0`; void adv.offsetWidth;
+      requestAnimationFrame(() => requestAnimationFrame(() => { adv.style.transition = 'translate .16s ease-out'; adv.style.translate = '0px 0';
+        setTimeout(() => { adv.style.transition = ''; adv.style.translate = ''; }, 220); })); }, 70); };
+  { // サイコロボタン：今の出目を縦に2つ。長押しで振り（出目も回る）、離すと投げる
+    const db = $('tDiceBtn'), PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
+    const face = v => `<svg viewBox="0 0 100 100">${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${v === 1 ? 17 : 10}" fill="${v === 1 ? '#d22' : '#222'}"/>`).join('')}</svg>`;
+    const show = () => { let v = []; try { v = DICE.values(); } catch (e) {} if (v.length < 2) return; db.querySelectorAll('.df').forEach((e, k) => { e.innerHTML = face(v[k]); }); };
+    DICE.onRest = show; requestAnimationFrame(show);
+    let on = false;
+    const end = () => { if (!on) return; on = false; db.classList.remove('spin'); DICE.shakeEnd(); };
+    db.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); closeMenu(); on = true; db.classList.add('spin'); DICE.shakeStart();
+      window.addEventListener('pointerup', end, { once: true }); window.addEventListener('pointercancel', end, { once: true }); });
+    db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
+  }
   $('tGuide').onclick = e => { e.stopPropagation(); store.set('mj_gmini', !store.get('mj_gmini', false)); renderTable(); }; // 案内をタップ：小さく／元に
   $('tUndo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(-1); };
   $('tRedo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(1); };
