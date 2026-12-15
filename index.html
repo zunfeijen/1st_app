@@ -1847,8 +1847,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* サイコロ */
 .tbl .tdicebtn{position:absolute;left:0;top:30%;z-index:12;width:44px;height:auto;box-sizing:border-box;padding:var(--dfm,7.5px) 0;border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 10px 10px 0;background:#0c1622;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--dfm,7.5px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
-.tbl .tdicebtn .df svg{display:block;width:100%;height:100%}
-.tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .3s ease-in}
+.tbl .tdicebtn .df svg{display:block;width:100%;height:100%;transition:opacity .1s ease-out} /* 出目が決まったら0.1秒で出る */
+.tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .2s ease-in} /* 投げたら0.2秒で消える */
 .tbl .tdicebtn.spin .df{animation:dfSpin .45s linear infinite}.tbl .tdicebtn.spin .df+.df{animation-duration:.38s;animation-direction:reverse}
 @keyframes dfSpin{to{transform:rotate(360deg)}}
 .tbl.port .tdicebtn{display:none}
@@ -2127,7 +2127,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 01:39</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 01:45</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2345,7 +2345,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 01:39</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 01:45</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8188,7 +8188,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const face = v => `<svg viewBox="0 0 100 100">${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${v === 1 ? 17 : 10}" fill="${v === 1 ? '#d22' : '#222'}"/>`).join('')}</svg>`;
     const show = () => { let v = []; try { v = DICE.values(); } catch (e) {} if (v.length < 2) return; db.querySelectorAll('.df').forEach((e, k) => { e.innerHTML = face(v[k]); }); };
     let on = false, rolling = false; // rolling：振ってから、投げたサイコロが止まるまで
-    DICE.onRest = () => { if (on) return; rolling = false; db.classList.remove('fade'); show(); }; requestAnimationFrame(show);
+    DICE.onRest = () => { if (on) return; rolling = false; show(); void db.offsetWidth; db.classList.remove('fade'); }; requestAnimationFrame(show); // 新しい出目は消えた状態で入れてからフェードイン
     const end = () => { if (!on) return; on = false; DICE.shakeEnd(); };
     DICE.onShake = () => { rolling = true; db.classList.add('spin'); }; // 振っている間（ボタンでも卓のサイコロの長押しでも）：前回の出目のまま回る
     DICE.onThrow = () => { rolling = true; db.classList.remove('spin'); db.classList.add('fade'); }; // 投げたら出目をフェードアウト（サイコロが止まる頃に消えきる＝目の無いサイコロ）。止まったら新しい出目を出す
