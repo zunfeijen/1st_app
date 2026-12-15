@@ -2116,7 +2116,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 03:46</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/15 20:20</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2333,7 +2333,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 03:46</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/15 20:20</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -2426,7 +2426,7 @@ const TileArt = (() => {
 
   // sw：文字の縁取りの太さ（同じ色で縁取って字を太く見せる）
   const txt = (x, y, size, col, ch, weight = 400, sw = 0) =>
-    `<text x="${x}" y="${y}" font-size="${size}" font-family="${FONT}" font-weight="${weight}" fill="${col}"${sw ? ` stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"` : ''} text-anchor="middle" dominant-baseline="central">${ch}</text>`;
+    `<text x="${x}" y="${y}" font-size="${size}" font-family="${FONT}" font-style="normal" font-weight="${weight}" fill="${col}"${sw ? ` stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"` : ''} text-anchor="middle" dominant-baseline="central">${ch}</text>`;
   const MAN = ['一', '二', '三', '四', '伍', '六', '七', '八', '九'];
 
   function art(t) {
