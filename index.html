@@ -2122,7 +2122,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:58</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:59</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2340,7 +2340,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:58</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:59</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8031,7 +8031,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const down = e => { e.stopPropagation(); e.preventDefault(); clearTimeout(holdT); // 離したのがサイコロの外でも投げる（振っている間にサイコロが指の下から動くため）
         window.addEventListener('pointerup', up, { once: true }); window.addEventListener('pointercancel', cancel, { once: true }); const sx = e.clientX, sy = e.clientY; holdT = setTimeout(() => { if (box && lay) { const [lx, ly] = toLocal(sx, sy), S = box.S; /* 長押しした場所の近くで振る（範囲からはみ出さない） */
           shC = [Math.min(box.x1 - S * 1.6, Math.max(box.x0 + S * 1.6, lx)), Math.min(box.y1 + S * .3, Math.max(box.y0 + S * .8, ly + S * 1.1))]; } /* 宙に浮いて見える分だけ手前にずらし、指の下で回るように */
-        shaking = true; shT = 0; D.forEach(d => { d.rest = false; d.p0 = d.p.slice(); }); loop(); }, 220); };
+        shaking = true; shT = 0; D.forEach(d => { d.rest = false; d.p0 = d.p.slice(); }); if (typeof DICE !== 'undefined' && DICE.onShake) DICE.onShake(); loop(); }, 220); };
       const up = e => { window.removeEventListener('pointercancel', cancel); if (holdT === null && !shaking) return; if (shaking) { const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 300); }
         clearTimeout(holdT); holdT = null; shaking = false; throwDice(); };
       const cancel = () => { window.removeEventListener('pointerup', up); clearTimeout(holdT); holdT = null; shaking = false; throwDice(); };
@@ -8080,7 +8080,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     function topValue(d) { const M = qmat(d.q); let best = -2, v = 1; FACES.forEach(f => { const z = mv(M, f.n)[2]; if (z > best) { best = z; v = f.v; } }); return v; }
     function throwDice() {
-      if (!box) return;
+      if (!box) return; if (typeof DICE !== 'undefined' && DICE.onThrow) DICE.onThrow(); // ボタンの出目も消す（卓のサイコロを直接投げたときも同じ）
       D.forEach((d, k) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
         const hm = shC ? [shC[0] + (k ? box.S * .75 : -box.S * .75), shC[1] + (k ? box.S * .25 : -box.S * .25)] : d.home; d.p = [hm[0] + rnd(-4, 4), hm[1] + (k ? 6 : -6), box.S * 1.6];
         d.v = [rnd(120, 300), rnd(-110, 110), rnd(260, 400)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; });
@@ -8141,10 +8141,10 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       raf = requestAnimationFrame(f);
     }
     // 左のサイコロボタンから：押している間は振り、離すと投げる。止まったら出目を知らせる
-    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.p0 = d.p.slice(); }); loop(); }
+    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.p0 = d.p.slice(); }); if (DICE.onShake) DICE.onShake(); loop(); }
     function shakeEnd() { if (!shaking) return; shaking = false; throwDice(); }
     const values = () => D.map(d => topValue(d));
-    return { layout, shakeStart, shakeEnd, values, onRest: null };
+    return { layout, shakeStart, shakeEnd, values, onRest: null, onShake: null, onThrow: null };
   })();
   // 切った牌が河へ飛んでいく
   function flyTile(f) {
@@ -8186,9 +8186,10 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const show = () => { let v = []; try { v = DICE.values(); } catch (e) {} if (v.length < 2) return; db.querySelectorAll('.df').forEach((e, k) => { e.innerHTML = face(v[k]); }); };
     let on = false, rolling = false; // rolling：振ってから、投げたサイコロが止まるまで
     DICE.onRest = () => { if (on) return; rolling = false; show(); }; requestAnimationFrame(show);
-    const end = () => { if (!on) return; on = false; db.classList.remove('spin'); db.querySelectorAll('.df').forEach(e => { e.innerHTML = ''; }); DICE.shakeEnd(); }; // 離した瞬間に出目を消す（目の無いサイコロ）。止まったら新しい出目を出す
-    db.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); closeMenu(); on = true; db.classList.add('spin'); DICE.shakeStart();
-      rolling = true; // 長押し中は前回の出目のまま回る
+    const end = () => { if (!on) return; on = false; DICE.shakeEnd(); };
+    DICE.onShake = () => { rolling = true; db.classList.add('spin'); }; // 振っている間（ボタンでも卓のサイコロの長押しでも）：前回の出目のまま回る
+    DICE.onThrow = () => { rolling = true; db.classList.remove('spin'); db.querySelectorAll('.df').forEach(e => { e.innerHTML = ''; }); }; // 投げた瞬間に出目を消す（目の無いサイコロ）。止まったら新しい出目を出す
+    db.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); closeMenu(); on = true; DICE.shakeStart();
       window.addEventListener('pointerup', end, { once: true }); window.addEventListener('pointercancel', end, { once: true }); });
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
   }
