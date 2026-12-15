@@ -1848,7 +1848,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tdicebtn{position:absolute;left:0;top:30%;z-index:12;width:44px;height:auto;box-sizing:border-box;padding:var(--dfm,7.5px) 0;border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 10px 10px 0;background:#0c1622;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--dfm,7.5px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tbl .tdicebtn .df svg{display:block;width:100%;height:100%}
-.tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .5s ease-in}
+.tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .3s ease-in}
 .tbl .tdicebtn.spin .df{animation:dfSpin .45s linear infinite}.tbl .tdicebtn.spin .df+.df{animation-duration:.38s;animation-direction:reverse}
 @keyframes dfSpin{to{transform:rotate(360deg)}}
 .tbl.port .tdicebtn{display:none}
@@ -2026,8 +2026,12 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .fin .fh2{position:relative}
 .fin .fh2 .fmiss{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#ff6b6b;font-size:13px;font-weight:800}
 /* 開いた切れ目：ふちに細い明るい線 */
-.tbl .thole .fl .ff{filter:none}
-.tbl .thole.open .fl .ff{filter:brightness(.72) drop-shadow(0 0 .8px rgba(230,238,245,.7))}
+.tbl .thole .fl .ff{filter:none!important}
+/* iPhone：ふたの明るさをfilterで変えると、動き出しの瞬間にふたが透ける。暗くするのは上に重ねた黒の濃さで行い、ふたは最初から3Dの層にしておく */
+.tbl .thole .fl{will-change:transform;-webkit-transform-style:preserve-3d}
+.tbl .thole .fl.t,.tbl .thole .fl.b{transform:rotateX(0deg)}.tbl .thole .fl.l,.tbl .thole .fl.r{transform:rotateY(0deg)}
+.tbl .thole .fl .ff::after{content:'';position:absolute;inset:0;background:#000;opacity:0;transition:opacity .34s}
+.tbl .thole.open .fl .ff::after{opacity:.28}
 /* 鳴いた牌：手牌と同じ作りのまま大きさだけ小さく（--hw を小さくする） */
 .tbl .thand .mg{--hw:calc(var(--hwB) * .65);margin-left:calc(var(--hwB) * .25)}
 .tbl .thand .mg .tile{width:var(--hw);height:calc(var(--hw) * 46 / 34)}
@@ -2123,7 +2127,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 01:15</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 01:39</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2341,7 +2345,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 01:15</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 01:39</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
