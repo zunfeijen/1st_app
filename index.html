@@ -2122,7 +2122,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:29</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 麻雀採点 <span class="hright"><span class="buildinfo" title="アプリの更新日時">更新<br>2026/12/16 00:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2340,7 +2340,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:29</b></div>
+    <div class="card buildrow" id="buildRow"><span>更新日時</span><b>2026/12/16 00:42</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6512,11 +6512,12 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
   orient();
   let pendGrp = null; // 鳴きの枠を足して、牌を選んでいる途中の塊
   let advFold = !!store.get('mj_fold', false); // パネルを畳んでいるか（畳んでいてもプランの計算は続け、開いたらすぐ出す）
-  function placeDiceBtn() { // サイコロボタン：左上の表示と、たたむボタン（無いときはその定位置）の間の真ん中
-    const db = $('tDiceBtn'), fb = $('tFold'); if (!db) return; const R0 = lrect($('tbl')), H = 96, ib = lrect($('tinfo')).bottom - R0.top;
-    let ft = R0.height / 2 - H / 2; if (!fb.hidden) ft = lrect(fb).top - R0.top;
-    const h = Math.max(64, Math.min(H, ft - ib - 12)); db.style.height = h + 'px'; // 間が狭いときは少し低くする（重ならない）
-    db.style.top = Math.max(ib + 6, Math.min(ft - h - 6, (ib + ft) / 2 - h / 2)) + 'px';
+  // たたむボタンとサイコロボタンの大きさ・位置：パネルが出ていて選んでいないときのものを覚えて、いつも使う（卓の大きさごと）
+  const fbzKey = () => { const R = lrect($('tbl')); return 'mj_fbz_' + Math.round(R.width) + 'x' + Math.round(R.height); };
+  function placeDiceBtn() { // サイコロボタン：左上の表示と、たたむボタンの間の真ん中
+    const db = $('tDiceBtn'); if (!db) return; const R0 = lrect($('tbl')), ib = lrect($('tinfo')).bottom - R0.top, z = store.get(fbzKey(), null);
+    const ft = z ? z.t : R0.height / 2 - 48, h = z ? z.d : Math.max(40, Math.min(96, ft - ib - 12));
+    db.style.height = h + 'px'; db.style.top = Math.max(ib + 6, (ib + ft) / 2 - h / 2) + 'px';
   }
   function applyFold() {
     const fb = $('tFold'), adv = $('tAdv'), has = !!adv.childElementCount || advFold;
@@ -6525,7 +6526,10 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     fb.innerHTML = advFold ? '▶<small>展開</small>' : '◀<small>たたむ</small>'; fb.classList.toggle('unf', advFold);
     cancelAnimationFrame(applyFold.t); applyFold.t = requestAnimationFrame(() => { // 選んでいないパネルと上下をそろえる（たたんでいる間は最後の位置のまま）
       const R0 = lrect($('tbl')), rs = [...adv.querySelectorAll('.tapw:not(.on) .tap')].map(e => lrect(e)).filter(r => r.height > 0);
-      if (rs.length && !advFold) { const t = Math.min(...rs.map(r => r.top)) - R0.top, b = Math.max(...rs.map(r => r.bottom)) - R0.top; fb.style.setProperty('--fbT', t + 'px'); fb.style.setProperty('--fbH', (b - t) + 'px'); fb.classList.add('al'); } placeDiceBtn(); }); // パネルの左に、パネルと上下をそろえて置く
+      if (rs.length && !advFold) { const t = Math.min(...rs.map(r => r.top)) - R0.top, b = Math.max(...rs.map(r => r.bottom)) - R0.top, ib = lrect($('tinfo')).bottom - R0.top;
+        store.set(fbzKey(), { t, h: b - t, d: Math.max(40, Math.min(96, t - ib - 12)) }); }
+      const z = store.get(fbzKey(), null); if (z) { fb.style.setProperty('--fbT', z.t + 'px'); fb.style.setProperty('--fbH', z.h + 'px'); fb.classList.add('al'); }
+      placeDiceBtn(); }); // パネルの左に、パネルと上下をそろえて置く
 
   }
   let altSel = -1, tblNew = -1, tSel = null, tblRiichi = false, editMode = false, askTsumo = false, recMap = new Map(), altMap = new Map(); // 直前に捨てた牌（河で目印）、選んでいる牌 {k:'hand'|'win'|'river'|'dora', i}
@@ -8180,10 +8184,11 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const db = $('tDiceBtn'), PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
     const face = v => `<svg viewBox="0 0 100 100">${PIP[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${v === 1 ? 17 : 10}" fill="${v === 1 ? '#d22' : '#222'}"/>`).join('')}</svg>`;
     const show = () => { let v = []; try { v = DICE.values(); } catch (e) {} if (v.length < 2) return; db.querySelectorAll('.df').forEach((e, k) => { e.innerHTML = face(v[k]); }); };
-    DICE.onRest = show; requestAnimationFrame(show);
-    let on = false;
+    let on = false, rolling = false; // rolling：投げてサイコロが止まるまで、ボタンの出目も変わり続ける
+    DICE.onRest = () => { if (on) return; rolling = false; show(); }; requestAnimationFrame(show);
     const end = () => { if (!on) return; on = false; db.classList.remove('spin'); DICE.shakeEnd(); };
     db.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); closeMenu(); on = true; db.classList.add('spin'); DICE.shakeStart();
+      rolling = true; const roll = () => { if (!rolling) return; db.querySelectorAll('.df').forEach(e => { e.innerHTML = face(1 + Math.floor(Math.random() * 6)); }); setTimeout(roll, 90); }; roll(); // 長押し中は出目もランダムに変わる
       window.addEventListener('pointerup', end, { once: true }); window.addEventListener('pointercancel', end, { once: true }); });
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
   }
