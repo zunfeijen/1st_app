@@ -714,7 +714,7 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov.isdone .cvbar.shoot{display:none}
 .camov.isdone .cvbar.done{display:flex}
 .camov .cvback{padding:12px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:16px;font-weight:800}
-.camov .cvshut{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:clamp(110px,34vmin,140px);height:clamp(110px,34vmin,140px);border-radius:50%;border:7px solid #fff;background:radial-gradient(circle at 40% 35%,#ff5a5f,#d11d25 60%,#a3121a);box-shadow:0 0 0 4px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.55);padding:0}
+.camov .cvshut{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:clamp(55px,17vmin,70px);height:clamp(55px,17vmin,70px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 40% 35%,#ff5a5f,#d11d25 60%,#a3121a);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.55);padding:0}
 .camov .cvshut:active{transform:translateX(-50%) scale(.92)}
 .camov .cvbar.done button{padding:12px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(8,16,26,.85);color:#fff;font-size:16px;font-weight:800}
 .camov .cvbar.done .ok{background:linear-gradient(135deg,#3b82c4,#1d4f86);border-color:#3b82c4;min-width:96px}
@@ -1157,7 +1157,7 @@ body.rot #toast{left:auto;right:40px;bottom:50%;transform:rotate(90deg) translat
 
 /* ===== v140 ===== */
 /* 撮影の案内は上の段（戻るの左）へ */
-.tbl .tnav2 .tguide{align-self:center;margin-right:8px;pointer-events:none}
+.tbl .tnav2 .tguide{align-self:center;margin-right:0;pointer-events:none}
 /* 鳴き＋の枠はなし。ツモ牌は少しだけ離す */
 .tbl .thand .wwrap{margin-right:0;margin-left:calc(var(--hw) * .2)}
 .tbl .thand .wwrap + .mg{margin-left:calc(var(--hw) * .4)}
@@ -2009,6 +2009,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .th-europe .tbl .tnav2 .tguide,.th-europe .tbl .tfold,.th-europe .tbl .tdicebtn{border-color:rgba(201,162,74,.65)}
 .th-japan .tbl .tnav2 .tguide,.th-japan .tbl .tfold,.th-japan .tbl .tdicebtn{border-color:rgba(200,64,47,.6)}
 /* スワイプ案内：縮めたときの縦幅は戻るボタンと同じ */
+.tbl .thandtop:has(+ #throw.hasrec) .tagari{transform:translateY(calc(var(--hw) * .38))}
 .tbl .tnav2 .tguide.mini{height:57px;box-sizing:border-box;justify-content:center;align-self:flex-start}
 
 /* 戻る・進む・リセット・設定：形はそのままで1.3倍（44→57px）。開発者モードの手牌ボタンは、その下と撮影ボタンの間に合わせる */
@@ -2162,7 +2163,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v219<br>2026/12/16 17:18</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v220<br>2026/12/16 17:58</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2381,7 +2382,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v219 ・ 2026/12/16 17:18</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v220 ・ 2026/12/16 17:58</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6627,7 +6628,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     // パネル（プランごとの候補）は、上の段と手牌の段の間の真ん中に横並び
     const top0 = Math.max(lrect($('tinfo')).bottom, lrect($('tnav2')).bottom) - R0.top + 6, bot0 = lrect($('tbl').querySelector('.hwrap')).top - R0.top - 4;
     const rowH = $('tAdv').offsetHeight || 70;
-    tb.style.setProperty('--shotTop', ((lrect($('tUndo')).top - R0.top + 44 + bot0) / 2 - 40) + 'px'); /* 戻るボタンを大きくしても撮影ボタンは動かさない（元の44pxの下端を基準に） */ placeDevHand(); /* 案内の大小で動かないよう、戻るボタンの下端を基準に */ // 撮影ボタン：上のボタンと手牌の段の間の上下中央
+    tb.style.setProperty('--shotTop', (port ? (lrect($('tUndo')).top - R0.top + 44 + bot0) / 2 - 40 : R0.height / 2 - 45) + 'px'); /* 横長：撮影ボタンは画面の上下中央に固定（手牌の段の高さで動かさない） */ /* 戻るボタンを大きくしても撮影ボタンは動かさない（元の44pxの下端を基準に） */ placeDevHand(); /* 案内の大小で動かないよう、戻るボタンの下端を基準に */ // 撮影ボタン：上のボタンと手牌の段の間の上下中央
     const rvBot = lrect($('triver')).bottom - R0.top + 6;
     const tm = $('tmsg'), adv = $('tAdv');
     if (!port) {
