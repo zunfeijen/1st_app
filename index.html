@@ -230,11 +230,15 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 @keyframes flash{from{opacity:.9}to{opacity:0}}
 .stage .scan{position:absolute;inset:0;z-index:25;overflow:hidden;border-radius:10px;pointer-events:none;display:none}
 .stage.scanning .scan{display:block}
-.stage .scan::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25)}
-.stage .scan::after{content:"";position:absolute;left:0;right:0;top:0;height:36%;
-  background:linear-gradient(to bottom,rgba(233,196,106,0),rgba(233,196,106,.35) 80%,rgba(255,236,170,.95));
-  animation:scan 1.1s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
-@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(290%)}}
+.stage .scan::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(rgba(0,229,255,.10) 1px,transparent 1px) 0 0/100% 18px,
+  linear-gradient(90deg,rgba(0,229,255,.10) 1px,transparent 1px) 0 0/18px 100%,
+  rgba(0,14,28,.38);animation:scangrid 1.4s linear infinite}
+.stage .scan::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;
+  background:linear-gradient(to right,rgba(0,255,170,0),rgba(0,200,255,.10) 55%,rgba(0,229,255,.38) 88%,rgba(180,255,240,.95) 98%,rgba(0,255,190,0));
+  box-shadow:none;mix-blend-mode:screen;animation:scan 1.2s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@keyframes scangrid{0%,100%{opacity:.75}50%{opacity:1}}
 .handrow .tile.pop,.meld.pop,#win .tile.pop{animation:pop .38s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i,0) * 35ms)}
 @keyframes pop{from{opacity:0;transform:translateY(-14px) scale(.6)}to{opacity:1;transform:none}}
 .result.reveal>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
@@ -713,6 +717,8 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov .cvbar.done{display:none;justify-content:center;gap:12px}
 .camov.isdone .cvbar.shoot{display:none}
 .camov.isdone .cvbar.done{display:flex}
+.tbl .tadv .tapw.swok,.tbl .tadv .tap.swok{filter:brightness(1.25) drop-shadow(0 0 8px rgba(120,220,255,.8))}
+.camov.isscan .cvbar.shoot{display:none}.camov.isscan .cvbar.done{display:flex}.camov.isscan .cvbar.done button:not(#cvRetake){display:none} /* 読み取り中は「撮り直し」だけ */
 .camov .cvback{padding:12px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:16px;font-weight:800}
 .camov .cvshut{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:clamp(55px,17vmin,70px);height:clamp(55px,17vmin,70px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 40% 35%,#ff5a5f,#d11d25 60%,#a3121a);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.55);padding:0}
 .camov .cvshut:active{transform:translateX(-50%) scale(.92)}
@@ -2163,7 +2169,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v220<br>2026/12/16 17:58</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v221<br>2026/12/16 18:40</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2382,7 +2388,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v220 ・ 2026/12/16 17:58</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v221 ・ 2026/12/16 18:40</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -7282,11 +7288,20 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         if (dir > 0) L.push(L.shift()); else L.unshift(L.pop()); x.alts = L.map(y => y.tile); };
       const fire = () => { advSel = -1; if (a.kind === 'draw') { S.win = x.tile; render(); return; } advCut(x); render(); };
       { let px = null, py = 0; b.style.touchAction = 'none'; /* 左スワイプでたたむ、上スワイプで選ぶ（2回タップと同じ） */
-        b.addEventListener('pointerdown', e => { if (e.target.closest('[data-alt]')) { px = null; return; } const q = loc(e); px = q.x; py = q.y; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); /* 「または」の牌は普通に押せるように */
-        b.addEventListener('pointerup', e => { if (px === null) return; const q = loc(e), dx = q.x - px, dy = q.y - py; px = null; // 卓の向きでの上下左右（縦持ちのiPhoneでは卓を回しているので、画面の上下左右とは違う）
-          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) { b.dataset.sw = 1; closeMenu(); if (x.altItems && x.altItems.length) { swapAnim(i, () => { swapAlt(dx < 0 ? -1 : 1); advSel = i; }); } } // 左スワイプ：時計回り、右スワイプ：反時計回りに入れ替える
-          else if (Math.abs(dy) > Math.abs(dx) && dy < -40) { b.dataset.sw = 1; closeMenu(); tSel = null; fire(); } });
-        b.addEventListener('pointercancel', () => { px = null; }); }
+        let ax = null; const mv = () => b.closest('.tapw') || b; /* 「おすすめ」の札ごと動かす */ const hasAlt = !!(x.altItems && x.altItems.length);
+        const back = () => { mv().style.transition = 'translate .22s cubic-bezier(.3,1.4,.5,1), filter .15s'; mv().style.translate = ''; mv().classList.remove('swok'); ax = null; };
+        b.addEventListener('pointerdown', e => { if (e.target.closest('[data-alt]')) { px = null; return; } const q = loc(e); px = q.x; py = q.y; ax = null; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); /* 「または」の牌は普通に押せるように */
+        b.addEventListener('pointermove', e => { if (px === null) return; const q = loc(e), dx = q.x - px, dy = q.y - py; // 指に合わせてパネルを動かす（入れ替えは左右、切るは上）
+          if (!ax) { if (Math.hypot(dx, dy) < 8) return; ax = Math.abs(dx) > Math.abs(dy) ? (hasAlt ? 'h' : 'n') : (dy < 0 ? 'v' : 'n'); if (ax !== 'n') b.dataset.sw = 1; }
+          if (ax === 'n') return; const k = v => Math.sign(v) * Math.min(Math.abs(v), 40 + (Math.abs(v) - 40) * .35 * (Math.abs(v) > 40)); // 40pxを過ぎたら重く
+          mv().style.transition = 'filter .15s'; mv().style.translate = ax === 'h' ? `${k(dx)}px 0` : `0 ${k(Math.min(0, dy))}px`;
+          mv().classList.toggle('swok', ax === 'h' ? Math.abs(dx) > 40 : dy < -40); });
+        b.addEventListener('pointerup', e => { if (px === null) return; const q = loc(e), dx = q.x - px, dy = q.y - py; px = null; const a0 = ax; // 卓の向きでの上下左右（縦持ちのiPhoneでは卓を回しているので、画面の上下左右とは違う）
+          if (a0 === 'h' && Math.abs(dx) > 40) { b.dataset.sw = 1; closeMenu(); mv().style.transition = 'translate .12s ease-in, opacity .12s'; mv().style.translate = `${Math.sign(dx) * 70}px 0`; mv().style.opacity = '.3';
+            setTimeout(() => swapAnim(i, () => { swapAlt(dx < 0 ? -1 : 1); advSel = i; }), 110); } // 左スワイプ：時計回り、右スワイプ：反時計回りに入れ替える
+          else if (a0 === 'v' && dy < -40) { b.dataset.sw = 1; closeMenu(); tSel = null; mv().style.transition = 'translate .12s ease-in, opacity .12s'; mv().style.translate = '0 -80px'; mv().style.opacity = '0'; setTimeout(fire, 110); } // 上へ飛ばして切る
+          else back(); });
+        b.addEventListener('pointercancel', () => { px = null; back(); }); }
       b.querySelectorAll('[data-alt]').forEach((ai, k) => ai.addEventListener('click', e => { e.stopPropagation(); closeMenu(); tSel = null; // 「または」の牌：大きい牌と入れ替える（そのパネルを選んだ状態に。もう一度押せば切る）
         const z = x.altItems && x.altItems[k]; if (!z) return; swapAnim(i, () => { ['tile', 'tags', 'riichi', 'acc', 'accN', 'winP', 'ptsV', 'info', 'sh'].forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
         x.alts = x.altItems.map(y => y.tile); advSel = i; }); }));
@@ -8866,7 +8881,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   // 卓の上に重ねる撮影の画面：右下の●で撮影、左下で戻る。撮影後は「撮り直し」「牌の修正」「OK」
   const camov = $('camov');
   camov.querySelector('.cvtop').appendChild($('camStatus')); camov.insertBefore(stage, camov.firstChild);
-  function camMode(m) { camov.classList.toggle('isdone', m === 'done'); }
+  function camMode(m) { camov.classList.toggle('isdone', m === 'done'); camov.classList.toggle('isscan', m === 'scan'); }
+  let shotGen = 0; // 撮り直しで、読み取り中の結果を捨てる
   function fitStage() { // 写真（映像）を画面に収める
     if (!camov.classList.contains('on') || !photo.width) return;
     const W = camov.clientWidth, H = camov.clientHeight, a = photo.width / photo.height, w = Math.min(W, H * a);
@@ -8891,7 +8907,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     // 前の写真が一瞬残らないように、カメラの映像が届くまで写真を消して隠しておく
     stage.style.visibility = 'hidden'; stage.classList.remove('split');
     [photo, overlay].forEach(c => c.getContext('2d').clearRect(0, 0, c.width, c.height));
-    camov.classList.add('on'); camMode('shoot'); stage.classList.add('pv'); camStatus(kind === 'river' ? '自分の河（捨て牌）全体を入れて、下の●で撮影' : '手牌全体を入れて、下の●で撮影');
+    shotGen++; stage.classList.remove('scanning'); camov.classList.add('on'); camMode('shoot'); stage.classList.add('pv'); camStatus(kind === 'river' ? '自分の河（捨て牌）全体を入れて、下の●で撮影' : '手牌全体を入れて、下の●で撮影');
     const ok = await openCamera(true);
     if (!ok) { stage.style.visibility = ''; camStatus('カメラを開けませんでした' + (camErr ? `（${camErr}）` : '') + '。端末のカメラ（または画像選択）を開きます。', true); $('filePhoto').click(); return; }
     capturing = true; photo.hidden = false; setTimeout(guideLoop, 200);
@@ -9242,13 +9258,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     // 読み取りが終わるまでの間も、撮影時の補助枠の表示を消し、写真の大きさに合わせた表示にする
     lastDetect = null; lastGuide = captureKind === 'hand';
     drawOverlay({ tiles: [], angle: 0, debug: { w0: photo.width, h0: photo.height, w: photo.width, h: photo.height } }, { hand: [], win: null, melds: [] }, photo.width, photo.height);
-    camStatus('読み取り中…'); flash(); startScan();
-    const img = new Image(); img.src = photo.toDataURL('image/jpeg', 0.92);
-    img.decode().then(() => setTimeout(() => {
-      lastImg = img; lastImg._guide = true;
-      const { d, it, after } = recognizeImage(img, captureKind === 'hand');
-      drawOverlay(d, it, photo.width, photo.height);
-      const ok = applyAny(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok);
+    camStatus('読み取り中…'); flash(); startScan(); if (camov.classList.contains('on')) camMode('scan');
+    const gen = ++shotGen, img = new Image(); img.src = photo.toDataURL('image/jpeg', 0.92);
+    img.decode().then(() => setTimeout(() => { if (gen !== shotGen) return;
+      const r = recognizeImage(img, captureKind === 'hand');
+      setTimeout(() => { if (gen !== shotGen) return; // 読み取り中に押された「撮り直し」を先に受け付けてから、結果を出す
+        const { d, it, after } = r; lastImg = img; lastImg._guide = true;
+        drawOverlay(d, it, photo.width, photo.height);
+        const ok = applyAny(it); endScan(ok); render(); after(); showConfirm(true); afterRecognized(ok); }, 0);
     }, 120));
   }
   // 撮影モードの間は、認識する範囲の目安だけを映像に重ねる
@@ -9743,8 +9760,8 @@ self.onmessage = async ev => {
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { resVisible = es[0].isIntersecting; updateMini(); }, { threshold: 0.15 }).observe($('result'));
   $('miniRes').onclick = () => $('result').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
   // 設定シート
-  new MutationObserver(() => { orient(); lockOri($('fin').hidden ? 'landscape' : 'portrait'); }).observe($('fin'), { attributes: true, attributeFilter: ['hidden'] });
-  document.addEventListener('pointerdown', () => lockOri($('fin').hidden ? 'landscape' : 'portrait'), { once: true });
+  new MutationObserver(() => { orient(); }).observe($('fin'), { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('pointerdown', () => lockOri('landscape'), { once: true });
   // 開発者モード：設定の「更新日時」を7回続けてタップで切り替え（スマホの開発者向けオプションと同じ方式）
   const setDev = on => { document.body.classList.toggle('dev', on); store.set('mj_dev', on); };
   setDev(!!store.get('mj_dev', false));
