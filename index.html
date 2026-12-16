@@ -708,10 +708,10 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov .stage .zoomclip,.camov .stage video,.camov .stage canvas.photo{border-radius:0}
 .camov .stage.pv video{display:block!important;position:fixed;left:0;top:0;width:2px!important;height:2px;opacity:0;pointer-events:none}
 .camov .stage .rtcheck,.camov .stage .btnnew{display:none!important}
-.camov .cvtop{position:absolute;left:0;right:0;top:0;z-index:40;display:flex;justify-content:center;pointer-events:none;padding:6px}
+.camov .cvtop{position:absolute;left:0;right:0;top:0;z-index:40;display:flex;justify-content:center;pointer-events:none;padding:6px calc(6px + var(--sR,0px)) 6px calc(6px + var(--sL,0px))}
 .camov .cvtop .status{margin:0;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;max-width:80%;text-align:center}
 .camov .cvtop .status:empty{display:none}
-.camov .cvbar{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;padding:12px 16px;pointer-events:none}
+.camov .cvbar{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;padding:12px calc(16px + var(--sR,0px)) 12px calc(16px + var(--sL,0px));pointer-events:none}
 .camov .cvbar > *{pointer-events:auto}
 .camov .cvbar.shoot{justify-content:space-between}
 .camov .cvbar.done{display:none;justify-content:center;gap:12px}
@@ -1858,7 +1858,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0 var(--dfm) var(--dfm);padding-right:var(--dfm);justify-content:flex-start}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tbl .tdicebtn .df svg{display:block;width:100%;height:100%;transition:opacity .1s ease-out} /* 出目が決まったら0.1秒で出る */
-.tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .2s ease-in} /* 投げたら0.2秒で消える */
+.tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .1s ease-in} /* 投げたら0.1秒で消える */
 .tbl .tdicebtn.spin .df{animation:dfSpin .45s linear infinite}.tbl .tdicebtn.spin .df+.df{animation-duration:.38s;animation-direction:reverse}
 @keyframes dfSpin{to{transform:rotate(360deg)}}
 .tbl.port .tdicebtn{display:none}
@@ -2169,7 +2169,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v222<br>2026/12/16 18:45</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v223<br>2026/12/16 18:57</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2388,7 +2388,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v222 ・ 2026/12/16 18:45</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v223 ・ 2026/12/16 18:57</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6556,8 +6556,9 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
       // ホーム画面から開いたiPhoneで、まだ0のまま返ってくることがある：切り欠きのある機種（画面の縦が812以上）は、縦持ちなら上と下、横持ちなら左右を空ける
       if (!iL && !iR && !iT && !iB && navigator.standalone && /iPhone/.test(navigator.userAgent) && Math.max(screen.width, screen.height) >= 812) {
         const top = [852, 874, 932, 956].includes(Math.max(screen.width, screen.height)) ? 59 : 47; if (h > w) { iT = top; iB = 34; } else { iL = iR = top; iB = 21; } } }
-    const lw = ROT ? h - iT - iB : w - iL - iR, lh = ROT ? w - iL - iR : h - iT - iB, sc = Math.min(lw / TW, lh / TH), ox = (ROT ? iT : iL) + (lw - TW * sc) / 2, oy = (ROT ? iR : iT) + (lh - TH * sc) / 2;
+    const lw = ROT ? h - iT - iB : w - iL - iR, lh = ROT ? w - iL - iR : h - iT - iB, sc = Math.min(lw / TW, lh / TH), ox = (ROT ? iT + Math.max(0, lw - TW * sc) : iL + (lw - TW * sc) / 2), /* 縦持ち：上の切り欠き・ぼかしを避けて、卓を下（卓の右）へ寄せる */ oy = (ROT ? iR : iT) + (lh - TH * sc) / 2;
     TF = ROT ? { tx: w - oy, ty: ox, s: sc, rot: true } : { tx: ox, ty: oy, s: sc, rot: false };
+    { const q = document.documentElement.style; q.setProperty('--sL', (ROT ? ox : iL) + 'px'); q.setProperty('--sR', (ROT ? iB : iR) + 'px'); } // 撮影の画面：ボタンを切り欠き・ぼかしから離す（卓の向きでの左右）
     const tb = $('tbl'); if (!tb) return;
     Object.assign(tb.style, { left: TF.tx + 'px', top: TF.ty + 'px', width: TW + 'px', height: TH + 'px', transformOrigin: '0 0', transform: (ROT ? 'rotate(90deg) ' : '') + `scale(${sc})` });
     const fin = $('fin'); if (fin) { Object.assign(fin.style, { left: TF.tx + 'px', top: TF.ty + 'px', width: TW + 'px', height: TH + 'px', right: 'auto', bottom: 'auto', transformOrigin: '0 0', transform: (ROT ? 'rotate(90deg) ' : '') + `scale(${sc})` }); fin.classList.toggle('port', TW < TH); }
@@ -6957,7 +6958,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     }
     document.body.style.setProperty('--selc', S.bakaze === 28 ? '#ff8a3d' : '#3b8fe6'); // 選んだ牌の枠：東場は東場の色、南場は南場の色
     if (editMode) editPicker();
-    else if (askTsumo) { askTsumo = false; if (S.win === null && S.hand.length === handNeed() && !S.river.some(x => x.side)) setTimeout(() => addMenu('tsumo'), 0); }
+    else if (askTsumo) { askTsumo = false; if (S.win === null && S.hand.length === handNeed() && !S.river.some(x => x.side)) setTimeout(() => { addMenu('tsumo'); const pk = $('tpick'); if (!pk.hidden && pk.animate) pk.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); }, 0); } // 切ったあとに自動で出す牌の一覧は0.2秒でフェードイン
     renderAdvice(locked);
     tableLayout(); syncRv(); placeDeco(); // 中身が決まってから大きさを合わせる（左上の表示の高さで卓の位置が変わらないように）
   }
@@ -8877,8 +8878,9 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   let shotGen = 0; // 撮り直しで、読み取り中の結果を捨てる
   function fitStage() { // 写真（映像）を画面に収める
     if (!camov.classList.contains('on') || !photo.width) return;
-    const W = camov.clientWidth, H = camov.clientHeight, a = photo.width / photo.height, w = Math.min(W, H * a);
-    stage.style.width = w + 'px'; stage.style.left = (W - w) / 2 + 'px'; stage.style.top = (H - w / a) / 2 + 'px';
+    const cs = getComputedStyle(document.documentElement), sL = parseFloat(cs.getPropertyValue('--sL')) || 0, sR = parseFloat(cs.getPropertyValue('--sR')) || 0; // 切り欠き・ぼかしの分を避ける
+    const W = camov.clientWidth - sL - sR, H = camov.clientHeight, a = photo.width / photo.height, w = Math.min(W, H * a);
+    stage.style.width = w + 'px'; stage.style.left = sL + (W - w) / 2 + 'px'; stage.style.top = (H - w / a) / 2 + 'px';
   }
   // 映像を写真の枠へ描く（卓を回して表示しているときは、縦の映像を横向きに直す）
   function drawVideoTo(c, maxSide) {
