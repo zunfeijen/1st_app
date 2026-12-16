@@ -2169,7 +2169,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v221<br>2026/12/16 18:40</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v222<br>2026/12/16 18:45</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2388,7 +2388,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v221 ・ 2026/12/16 18:40</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v222 ・ 2026/12/16 18:45</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8382,36 +8382,28 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   // ドラ表示牌：手牌の左上に寝かせた縦向きの牌。手牌（鳴きを含む）が全部寝かせてあり、
   // ドラ表示牌を除いて上がりの形になっているときだけ読む。鳴いていれば1枚（2枚あれば左を採用）、鳴いていなければ2枚まで（裏ドラ）
   const DORA_COL = '#e63946';
-  function doraCands(d) {
-    const ts = d.tiles.filter(t => !t.back && t.tile >= 0);
-    if (ts.length < 5) return [];
-    const hs = ts.map(t => t.h).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 30;
-    const rows = [];
-    ts.slice().sort((a, b) => (b.y + b.h / 2) - (a.y + a.h / 2)).forEach(t => {
-      const cy = t.y + t.h / 2, r = rows.find(r => Math.abs(r.cy - cy) < hm * 0.55);
-      if (r) { r.items.push(t); r.cy = r.items.reduce((a, o) => a + o.y + o.h / 2, 0) / r.items.length; } else rows.push({ cy, items: [t] });
-    });
-    const main = rows.slice().sort((a, b) => b.items.length - a.items.length)[0];
-    const mx0 = Math.min(...main.items.map(t => t.x)), mx1 = Math.max(...main.items.map(t => t.x + t.w));
-    return rows.filter(r => r !== main && r.cy < main.cy - hm * 0.6).flatMap(r => r.items)
-      .filter(t => t.flat && !t.side && t.x + t.w / 2 < mx0 + (mx1 - mx0) * 0.5).sort((a, b) => a.x - b.x);
-  }
-  function interpretWithDora(d) {
-    d.dora = null;
-    const cand = doraCands(d);
-    if (cand.length) {
-      const all = d.tiles; d.tiles = all.filter(t => !cand.includes(t)); TileVision.regroupD(d);
-      const it = TileVision.interpret(d.groups);
-      const melds = it.melds.filter(m => m.valid !== false), hand = it.hand.concat(it.win ? [it.win] : []).filter(t => !t.back);
-      const flat = hand.concat(melds.flatMap(m => m.items)).every(t => t.flat);
-      let agari = false; try { agari = hand.length === 14 - 3 * melds.length && MJA.shanten(hand.map(t => t.tile), melds.length) === -1; } catch (e) {}
-      d.tiles = all;
-      if (flat && agari) {
-        d.dora = cand.slice(0, 2); it.dora = melds.length ? cand.slice(0, 1) : cand.slice(0, 2);
-        return it;
-      }
-      TileVision.regroupD(d);
+  // 手牌の写真：横一列に14枚（槓があれば18枚まで）並んだ列が見つかれば、その列だけを手牌として読み、ほかの牌（奥の他家の牌など）は除く
+  //（手牌の撮影でのドラ表示牌の読み取りはやめた）
+  function handRow(tiles) {
+    const T = tiles.slice().sort((a, b) => (a.x + a.w / 2) - (b.x + b.w / 2)), rows = [];
+    for (const t of T) {
+      let best = null, bo = 0;
+      for (const r of rows) { const L = r[r.length - 1];
+        const ov = Math.min(t.y + t.h, L.y + L.h) - Math.max(t.y, L.y), gap = t.x - (L.x + L.w);
+        if (ov < Math.min(t.h, L.h) * 0.5 || gap > Math.max(L.w, L.h, t.w) * 1.3) continue; // 上下の重なりが半分以上で、すき間が牌1枚分ほどまで
+        const o = ov / Math.min(t.h, L.h); if (o > bo) { bo = o; best = r; } }
+      if (best) best.push(t); else rows.push([t]);
     }
+    const ok = rows.filter(r => r.length >= 14 && r.length <= 18);
+    if (!ok.length) return null;
+    const cy = r => r.reduce((s, t) => s + t.y + t.h / 2, 0) / r.length;
+    ok.sort((a, b) => (a.length - b.length) || (cy(b) - cy(a))); // 14枚に近い列、同じなら手前（写真の下）の列
+    return ok[0];
+  }
+  function interpretHand(d) {
+    d.dora = null;
+    const row = handRow(d.tiles);
+    if (row && row.length < d.tiles.length) { d.tiles = d.tiles.filter(t => row.includes(t)); TileVision.regroupD(d); d._rowDropped = true; }
     return TileVision.interpret(d.groups);
   }
   // 赤5：5と読めた牌の面の模様のうち赤い部分の割合。普通の5は2〜5割（5萬の「萬」、5筒・5索の中央が赤）、赤5はほぼ全部が赤
@@ -8817,7 +8809,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       d.tiles = d.tiles.filter(t => t.flat); d.mixed = false; TileVision.regroupD(d);
       TileVision._meldmark(0);
     }
-    let it; try { it = kind === 'river' ? riverIt(d) : kind === 'hand' ? interpretWithDora(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
+    let it; try { it = kind === 'river' ? riverIt(d) : kind === 'hand' ? interpretHand(d) : TileVision.interpret(d.groups); } finally { TileVision._meldmark(1); }
     // 寝かせた14枚を上がりの形に読み替える処理（agariFix）は使わない：寝かせた14枚の写真を枠の精度向上用のデータとして集めるため
     lastDetect = { d, it, auto: quadsOf(d), kind };
     const ms = Math.round(performance.now() - t0);
