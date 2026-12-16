@@ -292,6 +292,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
   background:radial-gradient(circle at 50% 50%,#3c78b4 0%,#2b5f97 60%,#204b7a 100%);
   box-shadow:inset 0 0 0 calc(var(--B) * .012) #1a3d63,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
 .tbl .tmat::after{content:none}
+.tbl.land .tmat{top:calc(var(--BH,var(--B)) * -.1)} /* 横長：卓の奥の縁は画面の上の外へ。左右の縁が上へ伸びて画面の上端で切れる（実際の卓のように奥へ続いて見える） */
 .tbl .tcenter{position:absolute;left:36%;top:3%;width:28%;height:28%;border-radius:12%;
   background:linear-gradient(160deg,#3a3f46,#1f2328);box-shadow:0 0 0 2px #555b63,0 6px 14px rgba(0,0,0,.5);color:#e8e6df}
 .tbl .tcenter .w{position:absolute;width:24%;height:24%;display:flex;align-items:center;justify-content:center;
@@ -1848,6 +1849,7 @@ body.th-newyear .tbl .thole{--flap:#a81f1f}body.th-xmas .tbl .thole{--flap:#2567
 body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a762}body.th-ai .tbl .thole{--flap:#1f3c72}
 /* サイコロ */
 .tbl .tdicebtn{position:absolute;left:0;top:30%;z-index:9;width:44px;height:auto;box-sizing:border-box;padding:var(--dfm,7.5px) 0;border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 10px 10px 0;background:#0c1622;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--dfm,7.5px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0 var(--dfm) var(--dfm);padding-right:var(--dfm);justify-content:flex-start}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tbl .tdicebtn .df svg{display:block;width:100%;height:100%;transition:opacity .1s ease-out} /* 出目が決まったら0.1秒で出る */
 .tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .2s ease-in} /* 投げたら0.2秒で消える */
@@ -1989,10 +1991,30 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tfold{z-index:35}
 .tbl .tnb .ricon svg{display:block;margin:0 auto;width:1.2em;height:1.2em}
 
-/* 戻る・進む・リセット・設定：形はそのままで大きく（44→52px。開発者モードの手牌ボタンに重ならない大きさ） */
-.tbl .tnav2 .tnb{width:52px!important;height:52px!important;border-radius:11px}
-.tbl .tnav2 .tnb b{font-size:20px}
-.tbl .tnav2 .tnb small{font-size:12px}
+/* スワイプ案内・たたむボタン・サイコロボタンの縁取り：戻るボタンと同じ（太さ1px・色・光り方。テーマごと） */
+.tbl .tnav2 .tguide,.tbl .tfold,.tbl .tdicebtn{border-width:1px;border-style:solid;border-color:rgba(255,255,255,.3)}.tbl .tfold,.tbl .tdicebtn{border-left:0}
+.th-green .tbl .tnav2 .tguide,.th-green .tbl .tfold,.th-green .tbl .tdicebtn{border-color:rgba(214,170,92,.55)}
+.th-gold .tbl .tnav2 .tguide,.th-gold .tbl .tfold,.th-gold .tbl .tdicebtn{border-color:rgba(201,166,74,.7)}
+.th-sakura .tbl .tnav2 .tguide,.th-sakura .tbl .tfold,.th-sakura .tbl .tdicebtn{border-color:rgba(255,200,215,.5)}
+.th-neon .tbl .tnav2 .tguide,.th-neon .tbl .tfold,.th-neon .tbl .tdicebtn{border-color:#19d3e6;box-shadow:0 0 8px rgba(25,211,230,.35)}
+.th-ai .tbl .tnav2 .tguide,.th-ai .tbl .tfold,.th-ai .tbl .tdicebtn{border-color:rgba(200,64,47,.6)}
+.th-spring .tbl .tnav2 .tguide,.th-spring .tbl .tfold,.th-spring .tbl .tdicebtn{border-color:rgba(255,224,102,.55)}
+.th-summer .tbl .tnav2 .tguide,.th-summer .tbl .tfold,.th-summer .tbl .tdicebtn{border-color:rgba(255,112,67,.6)}
+.th-autumn .tbl .tnav2 .tguide,.th-autumn .tbl .tfold,.th-autumn .tbl .tdicebtn{border-color:rgba(255,160,80,.55)}
+.th-winter .tbl .tnav2 .tguide,.th-winter .tbl .tfold,.th-winter .tbl .tdicebtn{border-color:rgba(200,225,255,.6)}
+.th-newyear .tbl .tnav2 .tguide,.th-newyear .tbl .tfold,.th-newyear .tbl .tdicebtn{border-color:rgba(232,194,90,.7)}
+.th-xmas .tbl .tnav2 .tguide,.th-xmas .tbl .tfold,.th-xmas .tbl .tdicebtn{border-color:rgba(255,213,79,.6)}
+.th-okinawa .tbl .tnav2 .tguide,.th-okinawa .tbl .tfold,.th-okinawa .tbl .tdicebtn{border-color:rgba(255,127,110,.6)}
+.th-china .tbl .tnav2 .tguide,.th-china .tbl .tfold,.th-china .tbl .tdicebtn{border-color:rgba(224,184,79,.7)}
+.th-europe .tbl .tnav2 .tguide,.th-europe .tbl .tfold,.th-europe .tbl .tdicebtn{border-color:rgba(201,162,74,.65)}
+.th-japan .tbl .tnav2 .tguide,.th-japan .tbl .tfold,.th-japan .tbl .tdicebtn{border-color:rgba(200,64,47,.6)}
+/* スワイプ案内：縮めたときの縦幅は戻るボタンと同じ */
+.tbl .tnav2 .tguide.mini{height:57px;box-sizing:border-box;justify-content:center;align-self:flex-start}
+
+/* 戻る・進む・リセット・設定：形はそのままで1.3倍（44→57px）。開発者モードの手牌ボタンは、その下と撮影ボタンの間に合わせる */
+.tbl .tnav2 .tnb{width:57px!important;height:57px!important;border-radius:12px}
+.tbl .tnav2 .tnb b{font-size:21px}
+.tbl .tnav2 .tnb small{font-size:13px}
 /* 手牌を選んだときの編集・切るなどのボタンと、牌の一覧は、たたむボタンより前（いちばん前）。右の撮影ボタンは一覧の上で明るく押せるまま */
 .tbl .tact{z-index:38}
 .tbl .tpick{z-index:36}
@@ -2140,7 +2162,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v218<br>2026/12/16 16:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v219<br>2026/12/16 17:18</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2359,7 +2381,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v218 ・ 2026/12/16 16:54</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v219 ・ 2026/12/16 17:18</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6536,12 +6558,18 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
   orient();
   let pendGrp = null; // 鳴きの枠を足して、牌を選んでいる途中の塊
   let advFold = !!store.get('mj_fold', false); // パネルを畳んでいるか（畳んでいてもプランの計算は続け、開いたらすぐ出す）
+  function placeDevHand() { // 開発者モードの手牌ボタン：戻るボタンなどの下と撮影ボタンの上の間に収める（ほかのボタンは動かさず、手牌ボタンの位置と高さで合わせる）
+    const d = $('tDevHand'); if (!d) return; const R0 = lrect($('tbl')), nb = lrect($('tUndo')).bottom - R0.top, st = parseFloat(getComputedStyle($('tbl')).getPropertyValue('--shotTop')) || 120;
+    const h = Math.max(22, Math.min(34, st - nb - 12)); d.style.height = h + 'px'; d.style.top = (nb + (st - nb - h) / 2) + 'px';
+  }
   function placeDiceBtn() { // サイコロボタン：左上の表示と、たたむボタン（無いときはその定位置）の間の真ん中。大きさは中身で決まる（左右の余白＝上下・間の余白）
     const db = $('tDiceBtn'), fb = $('tFold'); if (!db) return; const R0 = lrect($('tbl')), ib = lrect($('tinfo')).bottom - R0.top;
     const ft = fb.hidden ? R0.height / 2 - 48 : lrect(fb).top - R0.top, W = 43, A = ft - ib - 6; // 中の幅（右の枠線を除く）・使える高さ（上下3pxずつ空ける）
-    const sz = Math.max(14, Math.min(28, 2 * (A - 1.5 * W - 2))), m = (W - sz) / 2; // 目の大きさ：ふつう28。入らないときは、余白を同じに保ったまま小さくする
-    db.style.setProperty('--dfs', sz + 'px'); db.style.setProperty('--dfm', m + 'px');
-    const h = 3 * m + 2 * sz + 2; db.style.top = Math.max(ib + 3, (ib + ft) / 2 - h / 2) + 'px';
+    // ふつうは縦に2つ（目28px、余白は左右と同じ7.5px）。縦に入らないとき（ドラが増えて左上の表示が伸びたなど）は横に2つ並べ、ボタンを横長にする
+    const vert = A >= 3 * 7.5 + 2 * 28 + 2; db.classList.toggle('row', !vert);
+    let sz = 28; if (!vert) sz = Math.max(14, Math.min(28, A - 2 - 2 * 7.5)); const m = (W - sz) / 2, mr = vert ? m : 7.5;
+    db.style.setProperty('--dfs', sz + 'px'); db.style.setProperty('--dfm', mr + 'px'); db.style.width = vert ? '' : (3 * mr + 2 * sz + 1) + 'px';
+    const h = vert ? 3 * m + 2 * sz + 2 : 2 * mr + sz + 2; db.style.top = Math.max(ib + 3, (ib + ft) / 2 - h / 2) + 'px';
   }
   function applyFold() {
     const fb = $('tFold'), adv = $('tAdv'), has = !!adv.childElementCount || advFold;
@@ -6573,7 +6601,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     const setB = () => { tb.style.setProperty('--BH', BH + 'px'); tb.style.setProperty('--TY', (sceneH - BH) + 'px'); };
     tb.style.setProperty('--B', Bw + 'px'); tb.style.setProperty('--P', (Bw * 1.7) + 'px');
     tb.style.setProperty('--RX', '38deg'); $('tscene').style.height = sceneH + 'px'; setB();
-    const want = port ? sceneH - (lrect($('tnav2')).bottom - lrect(tb).top + 8) : sceneH - 2;
+    const want = port ? sceneH - (lrect($("tnav2")).bottom - lrect(tb).top + 8) : sceneH - 2;
     for (let k = 0; k < 6; k++) {
       const vis = sceneH - (lrect($('tboard')).top - lrect($('tscene')).top);
       if (vis <= 0 || Math.abs(vis - want) < 1) break;
@@ -6599,7 +6627,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     // パネル（プランごとの候補）は、上の段と手牌の段の間の真ん中に横並び
     const top0 = Math.max(lrect($('tinfo')).bottom, lrect($('tnav2')).bottom) - R0.top + 6, bot0 = lrect($('tbl').querySelector('.hwrap')).top - R0.top - 4;
     const rowH = $('tAdv').offsetHeight || 70;
-    tb.style.setProperty('--shotTop', ((lrect($('tUndo')).bottom - R0.top + bot0) / 2 - 40) + 'px'); /* 案内の大小で動かないよう、戻るボタンの下端を基準に */ // 撮影ボタン：上のボタンと手牌の段の間の上下中央
+    tb.style.setProperty('--shotTop', ((lrect($('tUndo')).top - R0.top + 44 + bot0) / 2 - 40) + 'px'); /* 戻るボタンを大きくしても撮影ボタンは動かさない（元の44pxの下端を基準に） */ placeDevHand(); /* 案内の大小で動かないよう、戻るボタンの下端を基準に */ // 撮影ボタン：上のボタンと手牌の段の間の上下中央
     const rvBot = lrect($('triver')).bottom - R0.top + 6;
     const tm = $('tmsg'), adv = $('tAdv');
     if (!port) {
@@ -8234,6 +8262,13 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else de.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (er) {} }).catch(() => {}); }; // 全画面のときは横向きに固定（できる端末だけ）
     document.addEventListener('fullscreenchange', () => { lab(); setTimeout(() => tableLayout(), 200); }); lab();
+    { // 卓の何も無い所で上へスワイプ：全画面の切り替え（できない環境では何もしない）
+      let st = null; const tb = $('tbl'), HIT = 'button,a,input,.tile,.slot,.mslot,.tap,.tadv,.tpick,.tact,.thead .tinfo,.tnav2,.tcenter,#tDice,.die,.tfold,.tdicebtn,.tshot,.trv,.triver,[data-alt]';
+      tb.addEventListener('pointerdown', e => { st = (!can || e.target.closest(HIT) || !$('tpick').hidden) ? null : loc(e); }, true);
+      tb.addEventListener('pointerup', e => { if (!st) return; const q = loc(e), dx = q.x - st.x, dy = q.y - st.y; st = null;
+        if (dy < -70 && Math.abs(dy) > Math.abs(dx) * 1.5) $('fullBtn').click(); }, true);
+      tb.addEventListener('pointercancel', () => { st = null; }, true);
+    }
   }
   $('tGuide').onclick = e => { e.stopPropagation(); store.set('mj_gmini', !store.get('mj_gmini', false)); renderTable(); }; // 案内をタップ：小さく／元に
   $('tUndo').onclick = e => { e.stopPropagation(); closeMenu(); histGo(-1); };
