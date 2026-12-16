@@ -1987,6 +1987,16 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .thand .tile.back{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 calc(var(--hw) * -.06) 0 #c8963a,0 calc(var(--hw) * -.23) 0 var(--face2),0 6px 6px -4px rgba(0,0,0,.45)}
 /* パネルを選んでいるときも、パネルはたたむボタンの後ろを通る */
 .tbl .tfold{z-index:35}
+.tbl .tnb .ricon svg{display:block;margin:0 auto;width:1.2em;height:1.2em}
+
+/* 戻る・進む・リセット・設定：形はそのままで大きく（44→52px。開発者モードの手牌ボタンに重ならない大きさ） */
+.tbl .tnav2 .tnb{width:52px!important;height:52px!important;border-radius:11px}
+.tbl .tnav2 .tnb b{font-size:20px}
+.tbl .tnav2 .tnb small{font-size:12px}
+/* 手牌を選んだときの編集・切るなどのボタンと、牌の一覧は、たたむボタンより前（いちばん前）。右の撮影ボタンは一覧の上で明るく押せるまま */
+.tbl .tact{z-index:38}
+.tbl .tpick{z-index:36}
+.tbl > .tshot{z-index:37}
 /* ドラの空枠：角の点線が切れないように */
 #tDeco,#tDecoImg{display:none!important}
 .tbl .tpick.kanpan{background:transparent}
@@ -2124,20 +2134,20 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 #tbl #settingsSheet.intbl{position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;transform:none!important;z-index:200}
 .sheet.fit .sheetbody{transform-origin:50% 0;transform:translate(-50%,8px) scale(calc(var(--sS,1)*.97))}
 .sheet.fit.open .sheetbody{transform:translate(-50%,0) scale(var(--sS,1))}
-.tbl .tdevhand{position:absolute;right:8px;top:calc(var(--shotTop,120px) - 42px);width:80px;height:34px;z-index:6;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.85);color:#ffd166;font-weight:900;font-size:14px;box-shadow:none}
+.tbl .tdevhand{position:absolute;right:8px;top:calc(var(--shotTop,120px) - 42px);width:80px;height:34px;z-index:6;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.85);color:#ffd166;font-weight:900;font-size:14px;box-shadow:none}
 .tbl .tfold{width:44px!important;font-size:16px!important} /* たたむ・展開とも同じ大きさ（元の1.3倍） */
 .tbl .tfold small{font-size:13px!important}
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v217<br>2026/12/16 02:30</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v218<br>2026/12/16 16:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
   <div class="tdecoimg" id="tDecoImg"></div>
     <div class="thead" id="thead">
     <div class="tnavrow"><div class="tinfo" id="tinfo"></div></div>
-    <div class="tnav2" id="tnav2"><div class="tguide" id="tGuide"></div><button type="button" class="tnb" id="tUndo"><b>◀</b><small>戻る</small></button><button type="button" class="tnb" id="tRedo"><b>▶</b><small>進む</small></button><button type="button" class="tnb" id="tReset"><b>⟲</b><small>リセット</small></button><button type="button" class="tnb" id="tSet"><b>⚙</b><small>設定</small></button></div>
+    <div class="tnav2" id="tnav2"><div class="tguide" id="tGuide"></div><button type="button" class="tnb" id="tUndo"><b>◀</b><small>戻る</small></button><button type="button" class="tnb" id="tRedo"><b>▶</b><small>進む</small></button><button type="button" class="tnb" id="tReset"><b class="ricon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg></b><small>リセット</small></button><button type="button" class="tnb" id="tSet"><b>⚙</b><small>設定</small></button></div>
     <button type="button" class="tdevhand devonly" id="tDevHand">手牌</button>
     <div class="tadv" id="tAdv"></div>
   </div>
@@ -2349,7 +2359,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v217 ・ 2026/12/16 02:30</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v218 ・ 2026/12/16 16:54</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6596,7 +6606,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
       // 案内文：手牌の上面のすぐ上（三角にかぶるときは三角の上）
       tm.style.top = tm.style.left = '';
       const t0 = $('throw').querySelector(':scope > .tile, :scope > .slot');
-      if (t0) { const th = $('throw'), tr = lrect(th), k0 = th.offsetHeight ? tr.height / th.offsetHeight : 1, r = { top: tr.top + (t0.offsetParent === th ? t0.offsetTop : 0) * k0 }, tw0 = tm.offsetWidth, th0 = tm.offsetHeight; /* 牌が入ってくる動きの途中でも動かないよう、手牌の段の位置から測る */ let lim = r.top - hw * .25 - 3 + (t0.classList.contains('sel') || t0.classList.contains('up') ? hw * .45 : 0); // 持ち上がった牌に合わせて動かない
+      if (t0) { const th = $('throw'), tr = lrect(th), k0 = th.offsetHeight ? tr.height / th.offsetHeight : 1, r = { top: tr.top + (t0.offsetParent === th ? t0.offsetTop : 0) * k0 }, tw0 = tm.offsetWidth, th0 = tm.offsetHeight; /* 牌が入ってくる動きの途中でも動かないよう、手牌の段の位置から測る */ let lim = r.top - (t0.classList.contains('slot') ? 4 : hw * .25 + 3) + (t0.classList.contains('sel') || t0.classList.contains('up') ? hw * .45 : 0); // 持ち上がった牌に合わせて動かない
         if (false) $('throw').querySelectorAll('.trec').forEach(t => { const q = lrect(t); if (!q.width) return; if (q.left - R0.left < tw0 + 14) lim = Math.min(lim, q.top - 2); });
         const op = lrect(tm.offsetParent || tb); tm.style.left = (R0.left + 8 - op.left) + 'px'; tm.style.top = (lim - th0 - op.top) + 'px'; }
       // パネル：下端を手牌（三角）のすぐ上にそろえる。タップしたパネルは上へ大きく伸びる
@@ -7243,8 +7253,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         if (dir > 0) L.push(L.shift()); else L.unshift(L.pop()); x.alts = L.map(y => y.tile); };
       const fire = () => { advSel = -1; if (a.kind === 'draw') { S.win = x.tile; render(); return; } advCut(x); render(); };
       { let px = null, py = 0; b.style.touchAction = 'none'; /* 左スワイプでたたむ、上スワイプで選ぶ（2回タップと同じ） */
-        b.addEventListener('pointerdown', e => { if (e.target.closest('[data-alt]')) { px = null; return; } px = e.clientX; py = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); /* 「または」の牌は普通に押せるように */
-        b.addEventListener('pointerup', e => { if (px === null) return; const dx = e.clientX - px, dy = e.clientY - py; px = null;
+        b.addEventListener('pointerdown', e => { if (e.target.closest('[data-alt]')) { px = null; return; } const q = loc(e); px = q.x; py = q.y; try { b.setPointerCapture(e.pointerId); } catch (_) {} }); /* 「または」の牌は普通に押せるように */
+        b.addEventListener('pointerup', e => { if (px === null) return; const q = loc(e), dx = q.x - px, dy = q.y - py; px = null; // 卓の向きでの上下左右（縦持ちのiPhoneでは卓を回しているので、画面の上下左右とは違う）
           if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) { b.dataset.sw = 1; closeMenu(); if (x.altItems && x.altItems.length) { swapAnim(i, () => { swapAlt(dx < 0 ? -1 : 1); advSel = i; }); } } // 左スワイプ：時計回り、右スワイプ：反時計回りに入れ替える
           else if (Math.abs(dy) > Math.abs(dx) && dy < -40) { b.dataset.sw = 1; closeMenu(); tSel = null; fire(); } });
         b.addEventListener('pointercancel', () => { px = null; }); }
