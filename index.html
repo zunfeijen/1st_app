@@ -1858,6 +1858,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0 var(--dfm) var(--dfm);padding-right:var(--dfm);justify-content:flex-start}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tbl .tdicebtn .df svg{display:block;width:100%;height:100%;transition:opacity .1s ease-out} /* 出目が決まったら0.1秒で出る */
+.tbl .updbar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:60;padding:10px 16px;border-radius:12px;border:1px solid rgba(120,220,255,.7);background:rgba(8,30,48,.95);color:#bfefff;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 0 14px rgba(0,200,255,.45)}
 .tbl .tdicebtn.fade .df svg{opacity:0;transition:opacity .1s ease-in} /* 投げたら0.1秒で消える */
 .tbl .tdicebtn.spin .df{animation:dfSpin .45s linear infinite}.tbl .tdicebtn.spin .df+.df{animation-duration:.38s;animation-direction:reverse}
 @keyframes dfSpin{to{transform:rotate(360deg)}}
@@ -2169,7 +2170,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v223<br>2026/12/16 18:57</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v224<br>2026/12/16 19:06</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2388,7 +2389,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v223 ・ 2026/12/16 18:57</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v224 ・ 2026/12/16 19:06</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6516,7 +6517,8 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     });
   }
 
-  function render() { normTable(); renderSettings(); renderPalette(); renderHand(); renderResult(); afterResult(); histRec(); renderTable(); }
+  var cutDone = false, winSure = false; // 一度でも切ったか・上がり牌をパネルで決めたか（どちらかなら、上がりのときに上がり牌を選び直さない）
+  function render() { if (!S.hand.length && S.win === null) cutDone = winSure = false; /* 空にしたら（リセットなど）切った記録も消す */ normTable(); renderSettings(); renderPalette(); renderHand(); renderResult(); afterResult(); histRec(); renderTable(); }
   // 牌の動きの履歴（戻る・進む）
   const HKEYS = ['hand', 'win', 'groups', 'melds', 'pend', 'river', 'riichi', 'ippatsu', 'mode', 'riichiSig']; // 牌の動きだけ（自風・場・本場・ドラは含めない）
   let hist = [], hi = -1;
@@ -7287,7 +7289,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const swapAlt = dir => { const L = x.altItems, z = dir > 0 ? L[0] : L[L.length - 1]; // dir 1：次の候補、-1：前の候補
         ALT_F.forEach(q => { const v = x[q]; x[q] = z[q]; z[q] = v; });
         if (dir > 0) L.push(L.shift()); else L.unshift(L.pop()); x.alts = L.map(y => y.tile); };
-      const fire = () => { advSel = -1; if (a.kind === 'draw') { S.win = x.tile; render(); return; } advCut(x); render(); };
+      const fire = () => { advSel = -1; if (a.kind === 'draw') { S.win = x.tile; winSure = true; render(); return; } advCut(x); render(); };
       { let px = null, py = 0; b.style.touchAction = 'none'; /* 左スワイプでたたむ、上スワイプで選ぶ（2回タップと同じ） */
         let ax = null; const mv = () => b.closest('.tapw') || b; /* 「おすすめ」の札ごと動かす */ const hasAlt = !!(x.altItems && x.altItems.length);
         const back = () => { mv().style.transition = 'translate .22s cubic-bezier(.3,1.4,.5,1), filter .15s'; mv().style.translate = ''; mv().classList.remove('swok'); ax = null; };
@@ -7311,7 +7313,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       b.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-alt]')) return; if (b.dataset.sw) { delete b.dataset.sw; return; } closeMenu(); tSel = null;
         if (i !== advSel) { advSel = i; renderTable(); return; } // 1回目：選ぶ（受け入れ牌を全部見せる・待ちは光る）
         advSel = -1;
-        if (a.kind === 'draw') { S.win = x.tile; render(); return; } // 待ちのパネル：2回目で上がり牌に
+        if (a.kind === 'draw') { S.win = x.tile; winSure = true; render(); return; } // 待ちのパネル：2回目で上がり牌に
         advCut(x); render(); }; // 2回目：切る
       const w = document.createElement('div'); w.className = 'tapw' + (i === advSel ? ' on' : '');
       w.innerHTML = `<div class="tpl">${x.plans.map(pl => `<b style="background:${planCol(pl)}">${pl}</b>`).join('')}</div>`;
@@ -7536,7 +7538,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     let t;
     if (k === 'win') t = S.win; else { t = S.hand.splice(i, 1)[0]; if (S.win !== null) S.hand.push(S.win); }
     S.win = null; S.hand.sort(bySort);
-    S.river.push({ t, side: false }); tblNew = S.river.length - 1;
+    S.river.push({ t, side: false }); tblNew = S.river.length - 1; cutDone = true; winSure = false;
     if (S.mode === 'win') S.mode = 'hand';
     askTsumo = true; // 切ったら、次のツモ牌を選ぶ一覧を出す
   }
@@ -7632,11 +7634,21 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     if (tsumo !== null) S.tsumo = tsumo;
     finOpen = true;
     const riichiWin = S.river.some(x => x.side) && S.win !== null; // リーチ後の上がりは、上がり牌が決まっている
-    if (S.win !== null && !riichiWin) { S.hand.push(S.win); S.win = null; S.hand.sort(bySort); } // 上がり牌は空から選ぶ
+    const sure = riichiWin || (S.win !== null && (winSure || cutDone)); // パネルで上がった・一度でも切ってから上がった：上がり牌は確認しない。手入力だけで上がりの形にしたときは、上がり牌を選んでもらう
+    if (S.win !== null && !sure) { S.hand.push(S.win); S.win = null; S.hand.sort(bySort); } // 上がり牌は空から選ぶ
     if (S.win === null && winNoMatter()) S.win = S.hand.pop(); // どの牌で上がっても点数が同じなら、一番右の牌を上がり牌に（入れ替えはできる）
     S.tab = 'score'; store.set('mj_tab', S.tab); render();
-    finStep = 1; renderFin(); $('fin').hidden = false; document.body.style.overflow = 'hidden';
+    finStep = 1; renderFin(); $('fin').hidden = false; document.body.style.overflow = 'hidden'; finSlide(1, 1, false);
   }
+  // 画面の切り替え：卓の向きで右から左へ（dir 1）／左から右へ（dir -1）スライド。k：動く幅（画面の幅に対して）
+  function finSlide(dir, k, out, done) {
+    const f = $('fin'); if (reduced() || !f.animate) { if (done) done(); return; }
+    const L = (ROT ? innerHeight : innerWidth) * k * dir, d = ROT ? `0 ${L}px` : `${L}px 0`;
+    const a = f.animate(out ? [{ translate: '0 0' }, { translate: d }] : [{ translate: d, opacity: k < 1 ? 0 : 1 }, { translate: '0 0', opacity: 1 }],
+      { duration: out ? 240 : 300, easing: out ? 'cubic-bezier(.5,0,.9,.6)' : 'cubic-bezier(.2,.8,.25,1)' });
+    if (done) a.onfinish = a.oncancel = done;
+  }
+  function finHide(dir) { finOpen = false; document.body.style.overflow = ''; finSlide(dir, 1, true, () => { if (!finOpen) $('fin').hidden = true; }); }
   // 手牌のどの牌を上がり牌にしても点数が同じか（ツモ／ロンが決まっていなければ両方で確かめる）
   function winNoMatter() {
     // ツモ／ロン、リーチが決まっていなければ、あり得る組み合わせ全部で確かめる
@@ -7870,9 +7882,9 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     F.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
       const v = b.dataset.nav;
-      if (v === 'close' || v === 'home') { $('fin').hidden = true; finOpen = false; document.body.style.overflow = ''; render(); if (v === 'home') scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (v === 'close' || v === 'home') { finHide(1); render(); if (v === 'home') scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (v === 'next') { nextRound(); return; }
-      finStep = +v; renderFin(); $('fin').scrollTop = 0;
+      const dir = +v > finStep ? 1 : -1; finStep = +v; renderFin(); $('fin').scrollTop = 0; finSlide(dir, .35, false);
     });
   }
   // 次の局へ：自分が上がったので、親なら連荘（本場＋1）、子なら親が下家へ移り本場は0
@@ -7881,7 +7893,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     let ba = S.bakaze, hb = S.honba, ji = S.jikaze;
     if (wasOya) hb += 1;
     else { hb = 0; const nd = (d + 1) % 4; ji = 27 + (4 - nd) % 4; } // 場は変えない（自分が起家とは限らない）
-    $('fin').hidden = true; finOpen = false; document.body.style.overflow = '';
+    finHide(-1);
     $('reset').onclick();
     S.groups = []; S._mgSig = JSON.stringify(S.melds);
     S.bakaze = ba; S.honba = hb; S.jikaze = ji; S.kyotaku = 0; S.tsumo = false;
@@ -8911,6 +8923,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   function camClose() { stage.style.visibility = ''; stopCapture(); endFix(); camov.classList.remove('on'); stage.classList.remove('pv'); }
   // 読み取った牌を手牌へ（枚数が合わずに反映されなかったときも、読めた牌を並べる）
   function camToHand() {
+    cutDone = winSure = false;
     if (!lastDetect || lastDetect.kind === 'river' || captureKind === 'river') return;
     const it = lastDetect.it; if (!it || handN() > 0) return;
     const tid = t => S.akaRule && t.aka && FIVE.includes(t.tile) ? AKA[FIVE.indexOf(t.tile)] : t.tile;
@@ -9756,6 +9769,26 @@ self.onmessage = async ev => {
   // 設定シート
   new MutationObserver(() => { orient(); }).observe($('fin'), { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('pointerdown', () => lockOri('landscape'), { once: true });
+  // アプリの更新（ホーム画面に追加した版）：開いたとき・戻ってきたときに新しい版があるか確かめる。
+  // まだ何も触っていないか手牌が空なら、そのまま読み込み直す。入力中なら卓の上に「タップで更新」を出す
+  (() => {
+    if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
+    const cur = 'v224'; let touched = false, busy = false;
+    addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+    const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
+    async function check() {
+      if (busy) return; busy = true;
+      try {
+        const t = await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/mahjong-(v\d+)/);
+        if (m && m[1] !== cur) {
+          if (!touched || (!S.hand.length && S.win === null && !finOpen)) { go(); return; }
+          let b = $('updBar'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'updBar'; b.className = 'updbar'; b.onclick = e => { e.stopPropagation(); go(); }; $('tbl').appendChild(b); }
+          b.textContent = `新しいバージョン（${m[1]}）があります　タップで更新`;
+        }
+      } catch (e) {} busy = false;
+    }
+    check(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  })();
   // 開発者モード：設定の「更新日時」を7回続けてタップで切り替え（スマホの開発者向けオプションと同じ方式）
   const setDev = on => { document.body.classList.toggle('dev', on); store.set('mj_dev', on); };
   setDev(!!store.get('mj_dev', false));
