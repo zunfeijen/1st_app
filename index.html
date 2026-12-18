@@ -1861,14 +1861,12 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .tdicebtn{transition:width .18s ease-out}
 .tbl .tdicebtn.ext{width:var(--extW,104px)!important;align-items:flex-end;padding-right:var(--dfm,7.5px)}
 .tbl .tdicebtn.row.ext{justify-content:flex-end;padding-right:var(--dfm,7.5px)}
-.tbl .tdicego{position:absolute;z-index:10;width:46px;height:46px;margin-top:-23px;padding:4px;border-radius:50%;border:2px solid #3a3a3a;
-  background:repeating-linear-gradient(45deg,#f2c200 0 4px,#151515 4px 8px);box-shadow:0 3px 8px rgba(0,0,0,.6);
-  opacity:0;transform:scale(.4) rotate(-60deg);pointer-events:none;transition:opacity .15s ease-out .08s,transform .22s cubic-bezier(.3,1.5,.5,1) .08s}
-.tbl .tdicego i{display:block;width:100%;height:100%;border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#ffb3a8 0 7%,#ff3b2e 26%,#d0130a 55%,#7d0703 92%);
-  box-shadow:inset 0 -3px 5px rgba(0,0,0,.55),inset 0 2px 2px rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.7);transition:transform .06s,filter .06s}
-.tbl .tdicego:active i{transform:translateY(1px) scale(.95);filter:brightness(.85)}
-.tbl .tdicego.on{opacity:1;transform:none;pointer-events:auto}
+.tbl .tdicego{position:absolute;z-index:10;width:48px;height:48px;margin-top:-24px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));
+  opacity:0;transform:scale(.5) translateY(6px);pointer-events:none;transition:opacity .07s ease-in,transform .09s ease-in} /* 戻すときはすぐ消える */
+.tbl .tdicego svg{display:block;width:100%;height:100%;overflow:visible}
+.tbl .tdicego svg path,.tbl .tdicego svg ellipse:nth-of-type(n+4){transition:transform .06s}
+.tbl .tdicego:active svg path,.tbl .tdicego:active svg ellipse:nth-of-type(n+4){transform:translateY(3px)} /* 押すと沈む */
+.tbl .tdicego.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .15s ease-out .08s,transform .22s cubic-bezier(.3,1.5,.5,1) .08s}
 /* サイコロモード：卓の上はサイコロだけにする */
 .tbl.dmode > :is(.thead,.thand,.tpick,.tshot,.tact,.tcut,.tfold,.tdicebtn,.tdicego,.updbar){visibility:hidden!important;pointer-events:none!important}
 .tbl.dmode .tboard > :is(.tcenter,.tstick,.triver,.tdecos,.triverbtn){visibility:hidden!important}
@@ -2212,7 +2210,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v237<br>2026/12/19 03:24</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v238<br>2026/12/19 03:27</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2431,7 +2429,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v237 ・ 2026/12/19 03:24</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v238 ・ 2026/12/19 03:27</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8101,7 +8099,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const rnd = (a, b) => a + Math.random() * (b - a);
     const rq = () => qnorm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]);
-    let D = [], box = null, raf = 0, last = 0, shaking = false, holdT = null, wrap = null, shT = 0, N = 2, mode = false, lastL = null; // N：サイコロの数、mode：サイコロモード（卓全体で振る）
+    let gone = [], D = [], box = null, raf = 0, last = 0, shaking = false, holdT = null, wrap = null, shT = 0, N = 2, mode = false, lastL = null; // N：サイコロの数、mode：サイコロモード（卓全体で振る）
     // 形：角を丸めず面取りした立方体（平らな面6・面取りの帯12・角の三角8）。100の大きさで作って縮める。中身は見えない
     const H = 50, CH = 2.6, A = H - CH, sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, k) => a.map(x => x * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => mul(a, 1 / (Math.hypot(...a) || 1));
     const LIGHT = unit([-.35, -.55, .76]); // 光は左奥の上から
@@ -8171,10 +8169,9 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       N = Math.max(1, Math.min(10, n | 0)); if (!wrap) return;
       const anim = mode && box && wrap.animate, S = box ? box.S : 20;
       while (D.length > N) { const d = D.pop(); d.el._hit.remove(); // 減らす：上へ昇りながら消える
-        if (anim) { const o = { duration: 550, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards' };
-          d.el.animate([{ translate: '0 0 0', opacity: 1 }, { translate: `0 ${-S * 1.2}px ${S * 3.5}px`, opacity: 0 }], o).onfinish = () => d.el.remove();
-          d.sh.animate([{ opacity: d.sh.style.opacity || .4 }, { opacity: 0 }], o).onfinish = () => d.sh.remove(); }
+        if (anim) { d.gone = 0; d.z0 = d.p[2]; d.y0 = d.p[1]; gone.push(d); } // ほかのサイコロと同じ描き方で動かす（別のアニメにすると、残りのサイコロの下が欠けて見えた）
         else { d.el.remove(); d.sh.remove(); } }
+      if (gone.length) loop();
       const added = []; while (D.length < N) { addDie(D.length); const d = D[D.length - 1]; d.p = [0, 0, 0]; added.push(d); }
       if (anim && added.length) { // 増やす：右の奥から投げ込まれて転がってくる
         added.forEach(d => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
@@ -8240,6 +8237,10 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     function draw() {
       if (!box) return; const S = box.S;
+      gone = gone.filter(d => { const t = Math.min(1, d.gone), e = t * t * (3 - 2 * t); // 減らしたサイコロ：上へ昇りながら消える
+        d.p[2] = d.z0 + S * 3.5 * e; d.p[1] = d.y0 - S * 1.2 * e;
+        d.el.style.transform = `translate3d(${d.p[0] - S * .95}px,${d.p[1] - S * .95}px,${d.p[2]}px) rotateX(${-RXr}rad)`; d.el.style.opacity = 1 - t; d.sh.style.opacity = .4 * (1 - t);
+        if (t >= 1) { d.el.remove(); d.sh.remove(); return false; } return true; });
       D.forEach(d => { const M = qmat(d.q);
         d.el.style.transform = `translate3d(${d.p[0] - S * .95}px,${d.p[1] - S * .95}px,${d.p[2]}px) rotateX(${-RXr}rad)`; drawDie(d, M); // 板は画面の方を向けて、その上に立体を描く
         d.el._hit.style.transform = `translate3d(${d.p[0] - S * 1.5}px,${d.p[1] - S * 1.5}px,${d.p[2] + S / 2 + 1}px)`;
@@ -8304,8 +8305,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     function loop() {
       if (raf) return; last = performance.now();
-      const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; for (let i = 0; i < n; i++) step(dt / n); draw();
-        if (shaking || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
+      const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / .55; }); for (let i = 0; i < n; i++) step(dt / n); draw();
+        if (shaking || gone.length || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
         else { raf = 0; const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
       raf = requestAnimationFrame(f);
     }
@@ -8361,7 +8362,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     DICE.onShake = () => { rolling = true; db.classList.add('spin'); }; // 振っている間（ボタンでも卓のサイコロの長押しでも）：前回の出目のまま回る
     DICE.onThrow = () => { rolling = true; db.classList.remove('spin'); db.classList.add('fade'); }; // 投げたら出目をフェードアウト（サイコロが止まる頃に消えきる＝目の無いサイコロ）。止まったら新しい出目を出す
     // 右へスワイプ：ボタンが伸びて、先に赤い「サイコロモード」のボタンが出る（左へスワイプ・ほかの所を押す・5秒で戻る）
-    const go = document.createElement('button'); go.type = 'button'; go.id = 'tDiceGo'; go.className = 'tdicego'; go.setAttribute('aria-label', 'サイコロモード'); go.innerHTML = '<i></i>'; $('tbl').appendChild(go);
+    const go = document.createElement('button'); go.type = 'button'; go.id = 'tDiceGo'; go.className = 'tdicego'; go.setAttribute('aria-label', 'サイコロモード'); go.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><pattern id="dgHz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#151515"/><rect width="3" height="6" fill="#f2c200"/></pattern><linearGradient id="dgSide" x1="0" x2="1"><stop offset="0" stop-color="#6e0602"/><stop offset=".3" stop-color="#d4170c"/><stop offset=".55" stop-color="#ff5a48"/><stop offset=".75" stop-color="#c3140a"/><stop offset="1" stop-color="#5a0402"/></linearGradient><radialGradient id="dgTop" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#ff8d7e"/><stop offset=".55" stop-color="#f0281b"/><stop offset="1" stop-color="#a50d05"/></radialGradient></defs><ellipse cx="24" cy="35" rx="22.5" ry="10" fill="#1a1a1a"/><ellipse cx="24" cy="34" rx="21.5" ry="9.2" fill="url(#dgHz)" stroke="#3a3a3a" stroke-width="1"/><ellipse cx="24" cy="33.5" rx="15.5" ry="6.2" fill="#0d0d0d"/><path d="M10.5 19V32a13.5 5.4 0 0 0 27 0V19z" fill="url(#dgSide)"/><ellipse cx="24" cy="19" rx="13.5" ry="5.4" fill="url(#dgTop)" stroke="#ff7b6c" stroke-width=".6" stroke-opacity=".6"/><ellipse cx="20" cy="17.6" rx="5" ry="1.6" fill="#fff" opacity=".45"/></svg>'; $('tbl').appendChild(go); // 横から少し見下ろした円柱の押しボタン（黄黒の台座）
     let extT = 0;
     const placeGo = () => { go.style.top = (db.offsetTop + db.offsetHeight / 2) + 'px'; go.style.left = (db.offsetLeft + 7) + 'px'; }; // 伸びた左側（60px）の真ん中
     const setExt = open => { clearTimeout(extT); if (open && !db.classList.contains('ext')) db.style.setProperty('--extW', (db.offsetWidth + 60) + 'px'); db.classList.toggle('ext', open); if (open) { placeGo(); go.classList.add('on'); extT = setTimeout(() => setExt(false), 5000); } else go.classList.remove('on'); };
@@ -9900,7 +9901,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v237'; let touched = false, busy = false;
+    const cur = 'v238'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
