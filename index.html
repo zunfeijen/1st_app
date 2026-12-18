@@ -1962,6 +1962,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmres.shk.on .sum{animation:none;opacity:1}
 .tbl .dmres .vs i.out{animation:dmOut .12s ease-in both}
 @keyframes dmIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes dmShift{0%{opacity:1;transform:none}45%{opacity:0;transform:scale(.6)}55%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+.tbl .dmres .vs i.shift{animation:dmShift .2s ease-in-out both}
 @keyframes dmOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
 .tbl .tdicebtn::after{content:'';position:absolute;top:-1px;bottom:-1px;left:100%;width:15px} /* 押せる範囲：見た目より右へ15px広く */
 .tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0;gap:var(--dfm);justify-content:center}
@@ -2279,7 +2281,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v279<br>2026/12/19 04:59</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v280<br>2026/12/19 05:00</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2500,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v279 ・ 2026/12/19 04:59</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v280 ・ 2026/12/19 05:00</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8480,7 +8482,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       clearTimeout(pumpT); const wait = lastT + 100 - performance.now(); if (wait > 0) { pumpT = setTimeout(pump, wait); return; }
       const vs = $('dmRes').querySelector('.vs'), add = diff(cur, tgt);
       if (add === null) { [...vs.children].forEach(e => { if (!e.classList.contains('fo')) e.remove(); }); tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
-      if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v), live = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out')); vs.insertBefore(icon(v, true), k < 0 ? null : live[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
+      if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v), live = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out')); if (k >= 0) live.slice(k).forEach(e => { e.classList.remove('new', 'shift'); void e.offsetWidth; e.classList.add('shift'); }); /* 後ろへずれるアイコンは、消えて・新しい位置に出る */ vs.insertBefore(icon(v, true), k < 0 ? null : live[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
       if (allIn && cur.length && !fin) { fin = true; const r = $('dmRes'), sm = r.querySelector('.sum'), total = cur.reduce((a, b) => a + b, 0); // 合計は最後
         if (rolling2) { clearInterval(rollT); rolling2 = false; r.classList.add('blank'); lastT = performance.now(); setTimeout(() => { sm.textContent = total; r.classList.remove('blank'); blink(); }, 200); } // でたらめ表示 → 0.2秒消灯 → 確定
         else { sm.textContent = total; r.classList.add('on'); blink(); lastT = performance.now(); } } };
@@ -10025,7 +10027,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v279'; let touched = false, busy = false;
+    const cur = 'v280'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
