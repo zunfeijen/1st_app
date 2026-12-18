@@ -1855,8 +1855,8 @@ body.th-spring .tbl .thole{--flap:#67a84d}body.th-summer .tbl .thole{--flap:#182
 body.th-newyear .tbl .thole{--flap:#a81f1f}body.th-xmas .tbl .thole{--flap:#25673d}body.th-okinawa .tbl .thole{--flap:#1fb0c0}body.th-china .tbl .thole{--flap:#9a1414}
 body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a762}body.th-ai .tbl .thole{--flap:#1f3c72}
 /* サイコロ */
-.tbl .tdicebtn{position:absolute;left:0;top:30%;z-index:9;width:44px;height:auto;box-sizing:border-box;padding:var(--dfm,7.5px) 0;border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 10px 10px 0;background:#0c1622;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--dfm,7.5px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0 var(--dfm) var(--dfm);padding-right:var(--dfm);justify-content:flex-start}
+.tbl .tdicebtn{position:absolute;left:0;top:30%;z-index:9;width:50px;height:auto;box-sizing:border-box;padding:var(--dfm,7.5px) 0;border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 10px 10px 0;background:#0c1622;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--dfm,7.5px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0;gap:var(--dfm);justify-content:center}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tbl .tdicebtn .df svg{display:block;width:100%;height:100%;transition:opacity .1s ease-out} /* 出目が決まったら0.1秒で出る */
 .tbl .updbar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:60;padding:10px 16px;border-radius:12px;border:1px solid rgba(120,220,255,.7);background:rgba(8,30,48,.95);color:#bfefff;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 0 14px rgba(0,200,255,.45)}
@@ -2171,7 +2171,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v226<br>2026/12/18 21:16</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v227<br>2026/12/18 21:18</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2390,7 +2390,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v226 ・ 2026/12/18 21:16</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v227 ・ 2026/12/18 21:18</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -6579,7 +6579,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     // ふつうは縦に2つ（目28px、余白は左右と同じ7.5px）。縦に入らないとき（ドラが増えて左上の表示が伸びたなど）は横に2つ並べ、ボタンを横長にする
     const vert = A >= 3 * 7.5 + 2 * 28 + 2; db.classList.toggle('row', !vert);
     let sz = 28; if (!vert) sz = Math.max(14, Math.min(28, A - 2 - 2 * 7.5)); const m = (W - sz) / 2, mr = vert ? m : 7.5;
-    db.style.setProperty('--dfs', sz + 'px'); db.style.setProperty('--dfm', mr + 'px'); db.style.width = vert ? '' : (3 * mr + 2 * sz + 1) + 'px';
+    db.style.setProperty('--dfs', sz + 'px'); db.style.setProperty('--dfm', mr + 'px'); db.style.width = vert ? '' : (3 * mr + 2 * sz + 1 + 6) + 'px'; // 横幅は中身より6px広く（縦幅・目の大きさはそのまま）
     const h = vert ? 3 * m + 2 * sz + 2 : 2 * mr + sz + 2; db.style.top = Math.max(ib + 3, (ib + ft) / 2 - h / 2) + 'px';
   }
   function applyFold() {
@@ -9776,7 +9776,7 @@ self.onmessage = async ev => {
   // まだ何も触っていないか手牌が空なら、そのまま読み込み直す。入力中なら卓の上に「タップで更新」を出す
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v226'; let touched = false, busy = false;
+    const cur = 'v227'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     async function check() {
