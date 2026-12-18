@@ -1933,7 +1933,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmres{position:absolute;left:10px;bottom:10px;height:52px;width:calc(50% - 76px);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,16,26,.42);color:#fff;overflow:hidden;pointer-events:none}
 .tbl .dmres .sum{opacity:0;transition:opacity .1s}
 .tbl .dmres .vs i.fo{opacity:0;transition:opacity .1s}
-.tbl .dmres.on .sum{opacity:1;animation:sumBlink .5s linear both} /* 一度点いて、消えて、また点いたまま */
+.tbl .dmres.on .sum{opacity:1}
+.tbl .dmres.on.blank .sum{opacity:0;transition:none} /* 確定の直前に0.2秒消灯 */
 @keyframes sumBlink{0%{opacity:0}12%{opacity:1}38%{opacity:1}50%{opacity:0}70%{opacity:0}80%,100%{opacity:1}}
 .tbl .dmres .sum{flex:none;min-width:34px;text-align:center;font-size:24px;font-weight:900;line-height:1;color:#ffd166}
 .tbl .dmres .vs{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:3px}
@@ -2276,7 +2277,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v271<br>2026/12/19 04:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v272<br>2026/12/19 04:44</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2495,7 +2496,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v271 ・ 2026/12/19 04:42</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v272 ・ 2026/12/19 04:44</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8470,7 +8471,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     let dmN = Math.max(0, Math.min(10, +(store.get('mj_dmN', 2) ?? 2))), dmOn = false;
     // 出目：止まったサイコロから順に、小さい順の並びの正しい所へ差し込む。合計はすべて止まってから
     $('dmRes').innerHTML = '<div class="sum"></div><div class="vs"></div>';
-    let cur = [], tgt = [], allIn = false, lastT = 0, pumpT = 0; // cur：並んでいる出目、tgt：止まったサイコロの出目（小さい順）
+    let cur = [], tgt = [], allIn = false, fin = false, rolling2 = false, rollT = 0, lastT = 0, pumpT = 0; // cur：並んでいる出目、tgt：止まったサイコロの出目（小さい順）
     const icon = (x, anim) => { const e = document.createElement('i'); e.innerHTML = face(x); if (anim) e.className = 'new'; return e; };
     const diff = (a, b) => { const p = b.slice(); for (const v of a) { const k = p.indexOf(v); if (k < 0) return null; p.splice(k, 1); } return p; }; // b − a（aがbに含まれないときはnull）
     const pump = () => { // 表示の変化は前の変化から0.1秒以上あける
@@ -8478,8 +8479,10 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const vs = $('dmRes').querySelector('.vs'), add = diff(cur, tgt);
       if (add === null) { [...vs.children].forEach(e => { if (!e.classList.contains('fo')) e.remove(); }); tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
       if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v), live = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out')); vs.insertBefore(icon(v, true), k < 0 ? null : live[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
-      if (allIn && cur.length && !$('dmRes').classList.contains('on')) { $('dmRes').querySelector('.sum').textContent = cur.reduce((a, b) => a + b, 0); $('dmRes').classList.add('on'); lastT = performance.now(); } }; // 合計は最後
-    const resWait = () => { clearTimeout(pumpT); $('dmRes').classList.remove('on'); [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); setTimeout(() => e.remove(), 110); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
+      if (allIn && cur.length && !fin) { fin = true; const r = $('dmRes'), sm = r.querySelector('.sum'), total = cur.reduce((a, b) => a + b, 0); // 合計は最後
+        if (rolling2) { clearInterval(rollT); rolling2 = false; r.classList.add('blank'); lastT = performance.now(); setTimeout(() => { sm.textContent = total; r.classList.remove('blank'); }, 200); } // でたらめ表示 → 0.2秒消灯 → 確定
+        else { sm.textContent = total; r.classList.add('on'); lastT = performance.now(); } } };
+    const resWait = (keepSum) => { clearTimeout(pumpT); fin = false; if (!keepSum) { $('dmRes').classList.remove('on'); clearInterval(rollT); rolling2 = false; } [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); setTimeout(() => e.remove(), 110); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
     DICE.onDieRest = () => { if (dmOn) { tgt = DICE.restValues().sort((a, b) => a - b); pump(); } };
     const rg = $('dmRange'), fill = () => rg.style.setProperty('--p', (dmN / 10 * 100) + '%');
@@ -8489,12 +8492,12 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         const gone = diff(after, before) || [], vs = $('dmRes').querySelector('.vs'), sm = $('dmRes').querySelector('.sum');
         gone.forEach(v => { const k = cur.indexOf(v); if (k < 0) return; const el = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out'))[k]; cur.splice(k, 1); if (el) { el.classList.remove('new'); el.classList.add('out'); setTimeout(() => el.remove(), 120); } });
         tgt = cur.slice(); if (!after.length) { $('dmRes').classList.remove('on'); allIn = false; } else if ($('dmRes').classList.contains('on')) sm.textContent = cur.reduce((a, b) => a + b, 0); // 0個なら合計も消す
-      } else { allIn = false; $('dmRes').classList.remove('on'); } }; // 増やした：今の出目は残し、投げ込んだサイコロが止まったら差し込む。合計は全部止まってから
+      } else { allIn = false; fin = false; clearInterval(rollT); rolling2 = false; $('dmRes').classList.remove('on', 'blank'); } }; // 増やした：今の出目は残し、投げ込んだサイコロが止まったら差し込む。合計は全部止まってから
     rg.addEventListener('input', () => setN(+rg.value)); $('dmMinus').onclick = e => { e.stopPropagation(); setN(dmN - 1); }; $('dmPlus').onclick = e => { e.stopPropagation(); setN(dmN + 1); }; rg.addEventListener('pointerdown', e => e.stopPropagation());
-    let rollT = 0; // 振っている間：出目のアイコンは回り、合計はでたらめに変わる（欄は消さない）
+    // 振っている間：合計はでたらめに変わる（欄は消さない）。投げたあとも、全部止まるまで続ける
     DICE.onModeShake = () => { $('dmRoll').classList.add('on'); clearTimeout(pumpT); const r = $('dmRes'); r.classList.add('shk');
-      clearInterval(rollT); const sm = r.querySelector('.sum'); if (dmN) { r.classList.add('on'); rollT = setInterval(() => { sm.textContent = dmN + Math.floor(Math.random() * (5 * dmN + 1)); }, 70); } };
-    DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); clearInterval(rollT); $('dmRes').classList.remove('shk'); resWait(); }; // 投げたら消す
+      clearInterval(rollT); const sm = r.querySelector('.sum'); fin = false; if (dmN) { r.classList.add('on'); r.classList.remove('blank'); rolling2 = true; rollT = setInterval(() => { sm.textContent = dmN + Math.floor(Math.random() * (5 * dmN + 1)); }, 70); } };
+    DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); $('dmRes').classList.remove('shk'); resWait(rolling2); }; // 投げたら出目は消す（合計のでたらめ表示は続ける）
     DICE.onModeRest = () => { if (dmOn) resShow(); };
     // サイコロモードでは、サイコロを同じ角度の透明な卓（ボタンや欄より手前）へ移す：持ち上げたサイコロが赤いボタンより前に出る
     const sc2 = document.createElement('div'); sc2.className = 'tscene tscene2'; sc2.id = 'tscene2'; sc2.hidden = true; sc2.innerHTML = '<div class="tboard tboard2" id="tboard2"></div>'; $('tbl').appendChild(sc2);
@@ -8510,7 +8513,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const enter = () => { setExt(false); closeMenu(); dmOn = true; $('tbl').classList.add('dmode'); ui.hidden = false; sc2.hidden = false; sync2(); if ($('tDice')) $('tboard2').appendChild($('tDice'));
       if (ui.animate && !reduced()) ui.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
       requestAnimationFrame(() => { setN(dmN); resWait(); DICE.setMode(true); requestAnimationFrame(() => requestAnimationFrame(() => DICE.tossIn())); }); }; // 入ったら、全部のサイコロを投げ込んで卓に転がす // 数を合わせてから、モードの置き場所へ並べる
-    const leave = () => { dmOn = false; DICE.shakeAbort(); clearInterval(rollT); $('dmRes').classList.remove('shk'); $('dmRoll').classList.remove('on'); ui.hidden = true; sc2.hidden = true; if ($('tDice')) $('tboard').appendChild($('tDice')); $('tbl').classList.remove('dmode'); DICE.setMode(false); DICE.setCount(2); tableLayout(); requestAnimationFrame(show); };
+    const leave = () => { dmOn = false; DICE.shakeAbort(); clearInterval(rollT); rolling2 = false; $('dmRes').classList.remove('shk'); $('dmRoll').classList.remove('on'); ui.hidden = true; sc2.hidden = true; if ($('tDice')) $('tboard').appendChild($('tDice')); $('tbl').classList.remove('dmode'); DICE.setMode(false); DICE.setCount(2); tableLayout(); requestAnimationFrame(show); };
     go.addEventListener('pointerdown', e => e.stopPropagation()); go.onclick = e => { e.stopPropagation(); enter(); };
     $('dmBack').onclick = e => { e.stopPropagation(); leave(); };
     ui.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.stopPropagation(); });
@@ -10019,7 +10022,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v271'; let touched = false, busy = false;
+    const cur = 'v272'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
