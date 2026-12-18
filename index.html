@@ -296,7 +296,8 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
   background:radial-gradient(circle at 50% 50%,#3c78b4 0%,#2b5f97 60%,#204b7a 100%);
   box-shadow:inset 0 0 0 calc(var(--B) * .012) #1a3d63,inset 0 0 calc(var(--B) * .08) rgba(0,0,0,.35)}
 .tbl .tmat::after{content:none}
-.tbl.land .tmat{top:calc(var(--BH,var(--B)) * -.1)} /* 横長：卓の奥の縁は画面の上の外へ。左右の縁が上へ伸びて画面の上端で切れる（実際の卓のように奥へ続いて見える） */
+.tbl.land .tmat{top:calc(var(--BH,var(--B)) * -.1)}
+.tbl.land .tmat::after{top:calc(var(--seamT) + var(--BH,var(--B)) * .1)} /* 卓の布を上へずらした分、切れ目は元の位置（リセットのふたと同じ）へ戻す */ /* 横長：卓の奥の縁は画面の上の外へ。左右の縁が上へ伸びて画面の上端で切れる（実際の卓のように奥へ続いて見える） */
 .tbl .tcenter{position:absolute;left:36%;top:3%;width:28%;height:28%;border-radius:12%;
   background:linear-gradient(160deg,#3a3f46,#1f2328);box-shadow:0 0 0 2px #555b63,0 6px 14px rgba(0,0,0,.5);color:#e8e6df}
 .tbl .tcenter .w{position:absolute;width:24%;height:24%;display:flex;align-items:center;justify-content:center;
@@ -2170,7 +2171,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v225<br>2026/12/16 23:36</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v226<br>2026/12/18 21:16</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2389,7 +2390,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v225 ・ 2026/12/16 23:36</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v226 ・ 2026/12/18 21:16</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -7973,16 +7974,16 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const W = sm.half * 2, sc = (new DOMMatrix(getComputedStyle(ct).transform)).a || 1, hc = ct.offsetWidth * sc / 2, a = 50 * hc / sm.half;
     const hole = document.createElement('div'); hole.className = 'thole';
     Object.assign(hole.style, { left: (bd.offsetWidth / 2 - sm.half) + 'px', top: (sm.cy - sm.half) + 'px', width: W + 'px', height: W + 'px' });
-    const mat = getComputedStyle(document.querySelector('.tbl .tmat')), L = bd.offsetWidth / 2 - sm.half, T = sm.cy - sm.half;
+    const mE = document.querySelector('.tbl .tmat'), mat = getComputedStyle(mE), L = bd.offsetWidth / 2 - sm.half, T = sm.cy - sm.half, mo = mE.offsetTop, mw = mE.offsetWidth, mh = mE.offsetHeight; // 布の箱（横長では上へずれている）
     const P = { t: `0 0,100% 0,${50 + a}% ${50 - a}%,${50 - a}% ${50 - a}%`, b: `0 100%,100% 100%,${50 + a}% ${50 + a}%,${50 - a}% ${50 + a}%`, l: `0 0,0 100%,${50 - a}% ${50 + a}%,${50 - a}% ${50 - a}%`, r: `100% 0,100% 100%,${50 + a}% ${50 + a}%,${50 + a}% ${50 - a}%` };
     // ふたには厚みがある：内側の辺と斜めの辺に、下へ向かう側面の板を付ける（開くと見える）
     const c = W / 2, TK = Math.max(8, W * .06), V = { t: [[0, 0], [W, 0], [c + hc, c - hc], [c - hc, c - hc]], r: [[W, 0], [W, W], [c + hc, c + hc], [c + hc, c - hc]], b: [[W, W], [0, W], [c - hc, c + hc], [c + hc, c + hc]], l: [[0, W], [0, 0], [c - hc, c - hc], [c - hc, c + hc]] };
     const side = (p0, p1) => { const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; // 幅L・高さTKの板を、辺に沿って下向きに立てる
       return `<i class="fs" style="width:${L}px;height:${TK}px;transform:matrix3d(${ux},${uy},0,0,0,0,-1,0,${-uy},${ux},0,0,${p0[0]},${p0[1]},0,1)"></i>`; };
     hole.innerHTML = holeMech(W, hc) + ['t', 'r', 'b', 'l'].map(k => { const v = V[k]; return `<i class="fl ${k}"><i class="ff" style="clip-path:polygon(${P[k]})"></i>${side(v[1], v[2])}${side(v[2], v[3])}${side(v[3], v[0])}</i>`; }).join(''); bd.appendChild(hole);
-    const bs = mat.backgroundSize.split(',').map(x => /auto/.test(x) ? `${bd.offsetWidth}px ${bd.offsetHeight}px` : x).join(','); // ふたの模様は卓と同じ（つなぎ目が見えない）
-    hole.querySelectorAll('.fs').forEach(f => { f.style.backgroundColor = mat.backgroundColor; f.style.backgroundImage = mat.backgroundImage; f.style.backgroundSize = `${bd.offsetWidth}px ${bd.offsetHeight}px`; }); // 側面は卓と同じ色（暗く）
-    hole.querySelectorAll('.ff').forEach(f => Object.assign(f.style, { backgroundColor: mat.backgroundColor, backgroundImage: mat.backgroundImage, backgroundSize: bs, backgroundPosition: mat.backgroundImage === 'none' ? '' : mat.backgroundImage.split(/,(?![^(]*\))/).map(() => `${-L}px ${-T}px`).join(',') }));
+    const bs = mat.backgroundSize.split(',').map(x => /auto/.test(x) ? `${mw}px ${mh}px` : x).join(','); // ふたの模様は卓と同じ（つなぎ目が見えない）
+    hole.querySelectorAll('.fs').forEach(f => { f.style.backgroundColor = mat.backgroundColor; f.style.backgroundImage = mat.backgroundImage; f.style.backgroundSize = `${mw}px ${mh}px`; }); // 側面は卓と同じ色（暗く）
+    hole.querySelectorAll('.ff').forEach(f => Object.assign(f.style, { backgroundColor: mat.backgroundColor, backgroundImage: mat.backgroundImage, backgroundSize: bs, backgroundPosition: mat.backgroundImage === 'none' ? '' : mat.backgroundImage.split(/,(?![^(]*\))/).map(() => `${-L}px ${-(T - mo)}px`).join(',') }));
     { const mc = hole.querySelector('.mech'), dz = W * .32; if (mc) mc.style.transform = `translateZ(${-dz}px) scale(${1 + dz / 700})`; } // 穴の中の仕掛けは、開いたふた（奥へ約W/4）より奥に置く。iPhoneは奥行きで重なりを決めるので、同じ高さだとふたが仕掛けに埋もれて透けて見える
     requestAnimationFrame(() => requestAnimationFrame(() => hole.classList.add('open')));
     // 飛ぶ牌は中央の表示の後ろへ消える：表示の形をくり抜いた層に入れる
@@ -9775,7 +9776,7 @@ self.onmessage = async ev => {
   // まだ何も触っていないか手牌が空なら、そのまま読み込み直す。入力中なら卓の上に「タップで更新」を出す
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v225'; let touched = false, busy = false;
+    const cur = 'v226'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     async function check() {
