@@ -1922,6 +1922,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl.dmode .tmat{bottom:calc(var(--BH,var(--B)) * -.3);left:calc(var(--B) * -.12);right:calc(var(--B) * -.12)} /* 左右にも広げる */ /* 卓を手前へ伸ばして、下端を画面の外へ */
 .tbl .dmres .vs i svg{display:block;width:100%;height:100%}
 .tbl .dmres .vs i.new{animation:dmIn .1s ease-out both}
+.tbl .dmres .vs i.out{animation:dmIn .12s ease-in reverse both}
 @keyframes dmIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .tbl .tdicebtn::after{content:'';position:absolute;top:-1px;bottom:-1px;left:100%;width:15px} /* 押せる範囲：見た目より右へ15px広く */
 .tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0;gap:var(--dfm);justify-content:center}
@@ -2239,7 +2240,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v254<br>2026/12/19 04:03</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v255<br>2026/12/19 04:06</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2458,7 +2459,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v254 ・ 2026/12/19 04:03</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v255 ・ 2026/12/19 04:06</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8425,12 +8426,18 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const vs = $('dmRes').querySelector('.vs'), add = diff(cur, tgt);
       if (add === null) { vs.innerHTML = ''; tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
       if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v); vs.insertBefore(icon(v, true), k < 0 ? null : vs.children[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
-      if (allIn && !$('dmRes').classList.contains('on')) { $('dmRes').querySelector('.sum').textContent = cur.reduce((a, b) => a + b, 0); $('dmRes').classList.add('on'); lastT = performance.now(); } }; // 合計は最後
+      if (allIn && cur.length && !$('dmRes').classList.contains('on')) { $('dmRes').querySelector('.sum').textContent = cur.reduce((a, b) => a + b, 0); $('dmRes').classList.add('on'); lastT = performance.now(); } }; // 合計は最後
     const resWait = () => { clearTimeout(pumpT); $('dmRes').classList.remove('on'); $('dmRes').querySelector('.vs').innerHTML = ''; cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
     DICE.onDieRest = () => { if (dmOn) { tgt = DICE.restValues().sort((a, b) => a - b); pump(); } };
     const rg = $('dmRange'), fill = () => rg.style.setProperty('--p', (dmN / 10 * 100) + '%');
-    const setN = n => { n = Math.max(0, Math.min(10, n | 0)); const ch = n !== DICE.values().length, nb = $('dmN'); if (n !== dmN) { nb.classList.remove('up', 'dn'); void nb.offsetWidth; nb.classList.add(n > dmN ? 'up' : 'dn'); } dmN = n; store.set('mj_dmN', dmN); nb.textContent = dmN; rg.value = dmN; fill(); DICE.setCount(dmN); if (ch) resWait(); };
+    const setN = n => { n = Math.max(0, Math.min(10, n | 0)); const ch = n !== DICE.values().length, nb = $('dmN'); if (n !== dmN) { nb.classList.remove('up', 'dn'); void nb.offsetWidth; nb.classList.add(n > dmN ? 'up' : 'dn'); } dmN = n; store.set('mj_dmN', dmN); nb.textContent = dmN; rg.value = dmN; fill();
+      const before = DICE.values(); DICE.setCount(dmN); if (!ch) return; const after = DICE.values();
+      if (after.length < before.length) { // 減らした：消えたサイコロのアイコンだけを消し、合計からも引く
+        const gone = diff(after, before) || [], vs = $('dmRes').querySelector('.vs'), sm = $('dmRes').querySelector('.sum');
+        gone.forEach(v => { const k = cur.indexOf(v); if (k < 0) return; const el = vs.children[k]; cur.splice(k, 1); if (el) { el.classList.remove('new'); el.classList.add('out'); setTimeout(() => el.remove(), 120); } });
+        tgt = cur.slice(); if (!after.length) { $('dmRes').classList.remove('on'); allIn = false; } else if ($('dmRes').classList.contains('on')) sm.textContent = cur.reduce((a, b) => a + b, 0); // 0個なら合計も消す
+      } else { allIn = false; $('dmRes').classList.remove('on'); } }; // 増やした：今の出目は残し、投げ込んだサイコロが止まったら差し込む。合計は全部止まってから
     rg.addEventListener('input', () => setN(+rg.value)); $('dmMinus').onclick = e => { e.stopPropagation(); setN(dmN - 1); }; $('dmPlus').onclick = e => { e.stopPropagation(); setN(dmN + 1); }; rg.addEventListener('pointerdown', e => e.stopPropagation());
     DICE.onModeShake = () => { $('dmRoll').classList.add('on'); resWait(); };
     DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); resWait(); };
@@ -8454,7 +8461,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     $('dmBack').onclick = e => { e.stopPropagation(); leave(); };
     ui.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.stopPropagation(); });
     const rb = $('dmRoll'); let ron = false;
-    const rEnd = () => { if (!ron) return; ron = false; DICE.shakeEnd(); };
+    const rEnd = () => { if (!ron) return; ron = false; DICE.shakeEnd(); if (dmN === 0) setN(1); }; // 0個のときは、離すと1個だけ投げ込む
     rb.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); ron = true; DICE.shakeStart(); window.addEventListener('pointerup', rEnd, { once: true }); window.addEventListener('pointercancel', rEnd, { once: true }); });
     rb.addEventListener('click', e => e.stopPropagation()); rb.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -9958,7 +9965,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v254'; let touched = false, busy = false;
+    const cur = 'v255'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
