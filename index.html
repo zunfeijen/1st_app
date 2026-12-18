@@ -1912,11 +1912,11 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmtitle{flex:1;text-align:center;color:#fff;font-size:22px;font-weight:900;letter-spacing:.15em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tbl .dmbar{position:absolute;left:10px;right:10px;bottom:6px;height:100px}
 /* 振る：卓の面から生えた円柱のボタン（卓と同じ角度で見下ろす）。押すと面の中へ沈む */
-.tbl .dmroll{position:absolute;left:50%;bottom:-4px;width:112px;height:100px;margin-left:-56px;padding:0;border:0;background:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.tbl .dmroll{position:absolute;left:50%;bottom:-4px;width:112px;height:108px;margin-left:-56px;padding:0;border:0;background:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .tbl .dmroll svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:scale(.86);transform-origin:50% 62%} /* 見た目だけ小さく（押せる範囲はそのまま） */
 .tbl .dmroll .rlb{transition:transform .07s}
 .tbl .dmroll span{position:absolute;left:0;right:0;top:43px;margin-top:-14px;height:28px;line-height:28px;text-align:center;color:#fff;font-size:22px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 0 #7a0a04,0 2px 4px rgba(0,0,0,.45);transform:scaleY(.79);transition:top .07s;pointer-events:none}
-.tbl .dmroll.on .rlb{transform:translateY(7px)}
+.tbl .dmroll.on .rlb{transform:translateY(6px)} /* 画面の下では真上に近い角度（約67度）から見るので、側面は短く上面は丸い */
 .tbl .dmroll.on span{top:50px}
 /* 個数：−／シークバー／＋（右下） */
 .tbl .dmcnt{position:absolute;right:0;bottom:4px;height:52px;width:calc(50% - 76px);box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,16,26,.42);color:#fff;pointer-events:auto}
@@ -1924,7 +1924,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmcnt b{flex:none;width:32px;text-align:center;font-size:22px;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums;letter-spacing:-.04em;display:inline-block} /* 9と10で幅が変わらないように */
 .tbl .dmcnt b.up{animation:cntUp .22s cubic-bezier(.2,.9,.3,1.3)}.tbl .dmcnt b.dn{animation:cntDn .22s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes cntUp{from{transform:translateY(55%) scale(.7);opacity:.2}to{transform:none;opacity:1}}@keyframes cntDn{from{transform:translateY(-55%) scale(.7);opacity:.2}to{transform:none;opacity:1}}
-.tbl .dmcnt input{flex:1;min-width:0;height:30px;margin:0 2px;background:none;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
+.tbl .dmcnt input{flex:1;min-width:0;height:60px;margin:-15px 2px;background:none;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
 .tbl .dmcnt input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ffd166 var(--p,20%),rgba(255,255,255,.18) var(--p,20%))}
 .tbl .dmcnt input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ffd166 var(--p,20%),rgba(255,255,255,.18) var(--p,20%))}
 .tbl .dmcnt input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -1932,7 +1932,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* 出目：左下に横並び（枠は常に出す。中身は決まるまで隠す）。個数の欄と同じく卓の上に置いたように傾ける */
 .tbl .dmres{position:absolute;left:10px;bottom:10px;height:52px;width:calc(50% - 76px);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,16,26,.42);color:#fff;overflow:hidden;pointer-events:none}
 .tbl .dmres .sum{opacity:0;transition:opacity .1s}
-.tbl .dmres .vs i.fo{opacity:0;transition:opacity .1s}
+.tbl .dmres .vs i.fo{animation:dmOut .1s ease-in both} /* 消えるときは出るときの逆 */
 .tbl .dmres.on .sum{opacity:1}
 .tbl .dmres.on.blank .sum{opacity:0;transition:none} /* 確定の直前に0.2秒消灯 */
 .tbl .dmres.on:not(.blank) .sum.bl{animation:sumBlink .5s linear both}
@@ -1943,11 +1943,11 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* 個数・合計の欄は卓の面そのものに置く（卓と同じ遠近で、奥が細くなる） */
 .tbl .tboard > .dmres,.tbl .tboard > .dmcnt{bottom:auto;right:auto;transform:translateZ(1px);z-index:3;background:rgba(4,10,18,.42);border:0;box-shadow:inset 0 4px 9px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06)} /* 卓に彫り込んだ溝 */
 /* 溝から少し出っ張った部品：ボタン・シークバー・数字・出目 */
-.tbl .tboard > .dmcnt button{position:relative;top:-3px;background:linear-gradient(#9a8fc0,#6b5f92);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),-.6px 1.5px 0 #3a3054,-1.2px 3px 0 #352b4d,-1.8px 4.5px 0 #2c2440,-2.2px 5.5px 0 #2c2440,-2px 7px 6px rgba(0,0,0,.55)} /* 右側にあるので、手前の面に加えて左の側面も見える。少し背を高く */ /* 暗い部屋でも見やすい明るめのラベンダー */
+.tbl .tboard > .dmcnt button{position:relative;top:-3px;background:linear-gradient(#a3a7ae,#72767e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),-.6px 1.5px 0 #4a4d53,-1.2px 3px 0 #43464c,-1.8px 4.5px 0 #383a3f,-2.2px 5.5px 0 #383a3f,-2px 7px 6px rgba(0,0,0,.55)} /* 右側にあるので、手前の面に加えて左の側面も見える。少し背を高く */ /* 暗い部屋でも見やすい明るめのラベンダー */
 /* −／＋：文字ではなく線で、ボタンの真ん中に。浮いたボタンに彫り込んだ溝にする */
-.tbl .dmcnt .pm::before,.tbl .dmcnt .pm.pl::after{content:'';position:absolute;left:50%;top:50%;width:44%;height:4px;margin:-2px 0 0 -22%;border-radius:2px;background:#251d38;box-shadow:inset 0 1px 1px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.4)}
+.tbl .dmcnt .pm::before,.tbl .dmcnt .pm.pl::after{content:'';position:absolute;left:50%;top:calc(50% - 2px);width:44%;height:4px;margin:-2px 0 0 -22%;border-radius:2px;background:#2b2d31;box-shadow:inset 0 1px 1px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.45)}
 .tbl .dmcnt .pm.pl::after{width:4px;height:44%;margin:-22% 0 0 -2px}
-.tbl .tboard > .dmcnt button:active{transform:translate(-1.6px,4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),-.6px 1.5px 0 #2c2440,-1px 2px 3px rgba(0,0,0,.5)}
+.tbl .tboard > .dmcnt button:active{transform:translate(-1.6px,4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),-.6px 1.5px 0 #383a3f,-1px 2px 3px rgba(0,0,0,.5)}
 .tbl .tboard > .dmcnt input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd166 var(--p,20%),#5d6b7a var(--p,20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #0b1118,0 4px 6px rgba(0,0,0,.5)} /* 横棒も溝から浮き出る */
 .tbl .tboard > .dmcnt input::-webkit-slider-thumb{margin-top:-9px} /* 横棒の厚み（下の影）の分だけ上げて、見た目の真ん中に */
 .tbl .tboard > .dmcnt input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd166 var(--p,20%),#5d6b7a var(--p,20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #0b1118,0 4px 6px rgba(0,0,0,.5)}
@@ -1960,8 +1960,9 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmres .vs i svg{display:block;width:100%;height:100%}
 .tbl .dmres .vs i.new{animation:dmIn .1s ease-out both}
 .tbl .dmres.shk .sum{animation:none;opacity:1}
-.tbl .dmres .vs i.out{animation:dmIn .12s ease-in reverse both}
+.tbl .dmres .vs i.out{animation:dmOut .12s ease-in both}
 @keyframes dmIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes dmOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
 .tbl .tdicebtn::after{content:'';position:absolute;top:-1px;bottom:-1px;left:100%;width:15px} /* 押せる範囲：見た目より右へ15px広く */
 .tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0;gap:var(--dfm);justify-content:center}
 .tbl .tdicebtn .df{display:block;width:var(--dfs,28px);height:var(--dfs,28px);border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
@@ -2278,7 +2279,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v273<br>2026/12/19 04:46</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v275<br>2026/12/19 04:52</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2497,7 +2498,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v273 ・ 2026/12/19 04:46</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v275 ・ 2026/12/19 04:52</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8388,7 +8389,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     function loop() {
       if (raf) return; last = performance.now();
-      const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / 1.1; }); /* 消えるのは1.1秒 */ for (let i = 0; i < n; i++) step(dt / n); draw();
+      const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / .9; }); /* 消えるのは0.9秒 */ for (let i = 0; i < n; i++) step(dt / n); draw();
         if (shaking || gone.length || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
         else { raf = 0; const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
       raf = requestAnimationFrame(f);
@@ -8465,7 +8466,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const ui = document.createElement('div'); ui.className = 'dmui'; ui.id = 'dmUI'; ui.hidden = true;
     ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b>戻る</button></div>
       <div class="dmres" id="dmRes"></div>
-      <div class="dmbar" id="dmBar"><button type="button" class="dmroll" id="dmRoll" aria-label="振る"><svg viewBox="0 0 112 100" aria-hidden="true"><defs><linearGradient id="rlSide" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="rlTop" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#f2554a"/><stop offset=".6" stop-color="#d9231a"/><stop offset="1" stop-color="#a20d05"/></radialGradient><linearGradient id="rlFlat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c92a1b"/><stop offset="1" stop-color="#ad1810"/></linearGradient><linearGradient id="rlBev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a1209"/><stop offset=".7" stop-color="#e2533f"/><stop offset="1" stop-color="#ee6f5d"/></linearGradient><linearGradient id="rlDish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e0a04"/><stop offset=".45" stop-color="#b8160c"/><stop offset=".85" stop-color="#ee3b2c"/><stop offset="1" stop-color="#ff6f5f"/></linearGradient><radialGradient id="rlHole" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="rlClip"><path d="M3.2 0H108.8V55A52.8 41.6 0 0 1 3.2 55Z"/></clipPath></defs><ellipse cx="56" cy="55.6" rx="55.5" ry="43.8" fill="url(#rlHole)"/><ellipse cx="56" cy="55" rx="52.8" ry="41.6" fill="#100404"/><g clip-path="url(#rlClip)"><g class="rlb"><path d="M4 43V55A52 41 0 0 0 108 55V43Z" fill="url(#rlSide)"/><ellipse cx="56" cy="44.6" rx="52" ry="41" fill="url(#rlBev)"/><ellipse cx="56" cy="43" rx="50.3" ry="39.6" fill="url(#rlFlat)"/></g></g></svg></button>
+      <div class="dmbar" id="dmBar"><button type="button" class="dmroll" id="dmRoll" aria-label="振る"><svg viewBox="0 0 112 108" aria-hidden="true"><defs><linearGradient id="rlSide" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="rlTop" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#d94a3e"/><stop offset=".6" stop-color="#bd1f16"/><stop offset="1" stop-color="#8a0b04"/></radialGradient><linearGradient id="rlFlat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c92a1b"/><stop offset="1" stop-color="#ad1810"/></linearGradient><linearGradient id="rlBev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a1209"/><stop offset=".7" stop-color="#e2533f"/><stop offset="1" stop-color="#ee6f5d"/></linearGradient><linearGradient id="rlDish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e0a04"/><stop offset=".45" stop-color="#b8160c"/><stop offset=".85" stop-color="#ee3b2c"/><stop offset="1" stop-color="#ff6f5f"/></linearGradient><radialGradient id="rlHole" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="rlClip"><path d="M3.2 0H108.8V56.5A52.8 48.6 0 0 1 3.2 56.5Z"/></clipPath></defs><ellipse cx="56" cy="57" rx="55.5" ry="51" fill="url(#rlHole)"/><ellipse cx="56" cy="56.5" rx="52.8" ry="48.6" fill="#100404"/><g clip-path="url(#rlClip)"><g class="rlb"><path d="M4 49V56.5A52 47.8 0 0 0 108 56.5V49Z" fill="url(#rlSide)"/><ellipse cx="56" cy="49" rx="52" ry="47.8" fill="url(#rlTop)" stroke="#e86a5c" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="44" cy="32" rx="17" ry="8" fill="#fff" opacity=".07"/></g></g></svg></button>
         <div class="dmcnt"><button type="button" id="dmMinus" class="pm mi" aria-label="減らす"></button><input type="range" id="dmRange" min="0" max="10" step="1" value="2" aria-label="サイコロの数"><button type="button" id="dmPlus" class="pm pl" aria-label="増やす"></button><b id="dmN">2</b></div></div>`;
     $('tbl').appendChild(ui);
     { const dc = document.createElement('div'); dc.className = 'dmdisco'; dc.innerHTML = '<div class="beam"></div><div class="beam b2"></div><div class="dots"></div><div class="flash"></div>'; const m = $('tboard').querySelector('.tmat'); if (m) m.appendChild(dc); } // 卓の上を流れる光（ディスコ風）
@@ -8484,7 +8485,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         if (rolling2) { clearInterval(rollT); rolling2 = false; r.classList.add('blank'); lastT = performance.now(); setTimeout(() => { sm.textContent = total; r.classList.remove('blank'); blink(); }, 200); } // でたらめ表示 → 0.2秒消灯 → 確定
         else { sm.textContent = total; r.classList.add('on'); blink(); lastT = performance.now(); } } };
     const blink = () => { const sm = $('dmRes').querySelector('.sum'); sm.classList.remove('bl'); void sm.offsetWidth; sm.classList.add('bl'); }; // 確定したら、点いて・消えて・また点いたまま
-    const resWait = (keepSum) => { clearTimeout(pumpT); fin = false; if (!keepSum) { $('dmRes').classList.remove('on'); clearInterval(rollT); rolling2 = false; } [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); setTimeout(() => e.remove(), 110); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
+    const resWait = (keepSum) => { clearTimeout(pumpT); fin = false; if (!keepSum) { $('dmRes').classList.remove('on'); clearInterval(rollT); rolling2 = false; } [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); e.addEventListener('animationend', () => e.remove(), { once: true }); setTimeout(() => e.remove(), 600); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
     DICE.onDieRest = () => { if (dmOn) { tgt = DICE.restValues().sort((a, b) => a - b); pump(); } };
     const rg = $('dmRange'), fill = () => rg.style.setProperty('--p', (dmN / 10 * 100) + '%');
@@ -10024,7 +10025,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v273'; let touched = false, busy = false;
+    const cur = 'v275'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
