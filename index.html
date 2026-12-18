@@ -1905,6 +1905,11 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     conic-gradient(from 0deg,#d9d9e6,#7a7f99,#f4f4ff,#9aa0b8,#e6e6f2,#6d7290,#d9d9e6);
   background-size:auto,auto,auto,100% 100%;box-shadow:0 0 18px rgba(255,255,255,.35),0 0 40px rgba(200,120,255,.35);animation:dmBall 2.4s linear infinite}
 @keyframes dmBall{to{background-position:0 0,0 0,10px 0,0 0;filter:hue-rotate(40deg)}}
+.tbl .tdice .dspot{display:none}
+.tbl.dmode .tdice .dspot{display:block;position:absolute;left:0;top:0;width:calc(var(--ds) * 2.6);height:calc(var(--ds) * 2.6);border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;transform-origin:50% 50%;transition:opacity .35s ease-out;
+  background:radial-gradient(closest-side,rgba(255,250,235,.75) 0%,rgba(255,240,215,.42) 45%,rgba(255,230,200,.12) 75%,rgba(255,230,200,0) 100%)}
+.tbl.dmode .tdice .dspot.on{opacity:1}
+.tbl.dmode .tdice .dsh{position:absolute;left:0;top:0;width:calc(var(--ds) * 1.2);height:calc(var(--ds) * 1.2);border-radius:35%;background:radial-gradient(closest-side,rgba(0,0,0,.85) 40%,rgba(0,0,0,0));pointer-events:none} /* 卓に落ちる影（暗い部屋なので濃いめ） */
 .tbl .dmui{position:absolute;inset:0;z-index:40;pointer-events:none}
 .tbl .tscene2{position:absolute;left:0;right:0;top:0;z-index:42;pointer-events:none}.tbl .tscene2[hidden]{display:none}.tbl .tscene2 .tboard2{background:none}.tbl .tscene2 .dhit{pointer-events:auto}
 .tbl .dmui[hidden]{display:none}
@@ -2279,7 +2284,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v258<br>2026/12/19 04:15</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v259<br>2026/12/19 04:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2503,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v258 ・ 2026/12/19 04:15</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v259 ・ 2026/12/19 04:17</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8191,20 +8196,23 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         if (poly.length >= 3) out.push({ n, pts: poly, f: pl.f, u, v }); });
       return out; })();
     // 1つのサイコロをキャンバスに描く（卓の傾きぶん回して、正面から見た形に）
+    // サイコロモード（暗い部屋）：全体を暗めの紫に、左からは水色・右からはピンクのライトが当たる
+    function disco(l, n, lit) { const a = Math.min(1, l) * 255, rl = Math.max(0, n[0]) * 55, cl = Math.max(0, -n[0]) * 45, k = lit ? .97 : .86; // 止まってスポットライトが当たると白く明るく
+      return `rgb(${Math.round(Math.min(255, a * k + rl))},${Math.round(Math.min(255, a * (k - .08) + cl * .8))},${Math.round(Math.min(255, a * (k + .04) + rl * .6 + cl))})`; }
     function drawDie(d, M) {
       const cv = d.cv, ctx = d.cx, Cpx = cv.width, k = Cpx / (box.S * 1.9) * box.S / (2 * H), ca = Math.cos(RXr), sa = Math.sin(RXr);
       const pr = w => [Cpx / 2 + w[0] * k, Cpx / 2 + (w[1] * ca - w[2] * sa) * k]; // 卓の面の座標 → 画面に向けた板の座標
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, Cpx, Cpx); ctx.lineJoin = 'round';
       const shade = n => .74 + .26 * Math.max(0, dot(n, LIGHT)) - .06 * Math.max(0, -dot(n, LIGHT));
       POLY.forEach(pg => { const nw = mv(M, pg.n); if (nw[1] * sa + nw[2] * ca <= 0) return; // 裏を向いた面は描かない
-        const l = shade(nw), c = Math.round(255 * Math.min(1, l)), col = `rgb(${c},${c},${Math.round(c * .985)})`;
+        const l = shade(nw), c = Math.round(255 * Math.min(1, l)), col = mode ? disco(l, nw, d.lit) : `rgb(${c},${c},${Math.round(c * .985)})`;
         ctx.beginPath(); pg.pts.forEach((p, i) => { const q = pr(mv(M, p)); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
         ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = k * .8; ctx.stroke(); // 継ぎ目が線に見えないよう同じ色でなぞる
         if (!pg.f) return;
         // 目：面の平らな四角（一辺 2(H-RE)）を60×60に見立てて、射影した向きで描く
         const s0 = (H - RE) * 2 / 60, o = mv(M, add(mul(pg.n, H), add(mul(pg.u, -(H - RE)), mul(pg.v, -(H - RE))))), uu = mv(M, mul(pg.u, s0)), vv = mv(M, mul(pg.v, s0)), O = pr(o), U = [uu[0] * k, (uu[1] * ca - uu[2] * sa) * k], Vv = [vv[0] * k, (vv[1] * ca - vv[2] * sa) * k];
         ctx.setTransform(U[0], U[1], Vv[0], Vv[1], O[0], O[1]);
-        const v = pg.f.v, r = v === 1 ? 10.5 : v >= 5 ? 5.4 : 6, red = v === 1, dk = Math.min(1, l);
+        const v = pg.f.v, r = v === 1 ? 10.5 : v >= 5 ? 5.4 : 6, red = v === 1, dk = Math.min(1, l) * (mode ? (d.lit ? .95 : .85) : 1);
         PIPS[v].forEach(([x, y]) => { // 彫り：上側に影、下側の縁に光
           ctx.beginPath(); ctx.arc(x, y, r + .45, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${.28 * dk})`; ctx.fill(); // 彫りは浅め
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = red ? `rgb(${Math.round(200 * dk)},${Math.round(23 * dk)},${Math.round(30 * dk)})` : `rgb(${Math.round(22 * dk)},${Math.round(22 * dk)},${Math.round(22 * dk)})`; ctx.fill();
@@ -8214,7 +8222,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     let RXr = 38 * Math.PI / 180;
     let down = null;
     function addDie(k) { // サイコロを1つ足す
-        const sh = document.createElement('div'); sh.className = 'dsh'; wrap.appendChild(sh);
+        const sp = document.createElement('div'); sp.className = 'dspot'; wrap.appendChild(sp); // 止まったときのスポットライト（サイコロモード）
+        const sh = document.createElement('div'); sh.className = 'dsh'; wrap.appendChild(sh); sh._sp = sp;
         const el = document.createElement('div'); el.className = 'die';
         const cv = document.createElement('canvas'); el.appendChild(cv); // 1個のサイコロ＝1枚のキャンバス（軽い）
         const hit = document.createElement('div'); hit.className = 'dhit'; wrap.appendChild(hit); el._hit = hit; // 押せる範囲：サイコロより辺の半分ずつ広く（上の表示やパネルが優先）
@@ -8235,14 +8244,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       for (let k = 0; k < N; k++) addDie(k);
     }
     function tossIn(list) { if (!box) return; const S = box.S;
-      list.forEach((d, i) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
+      list.forEach((d, i) => { d.thrown = true; d.rest = false; d.lit = false; d.settle = 0; d.age = 0;
         d.p = [box.x1 - S * .8 - (i % 3) * S * 1.6, box.y0 + S + (box.y1 - box.y0 - 2 * S) * ((i * .37 + .2) % 1), S * 2.6]; d.v = [-rnd(380, 620), rnd(-120, 120), rnd(80, 220)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; });
       draw(); loop(); }
     function setCount(n) { // 数を変える（増えた分は置き場所に置く）
       N = Math.max(0, Math.min(10, n | 0)); if (!wrap) return;
       const anim = mode && box && wrap.animate, S = box ? box.S : 20;
       if (mode) D.forEach(d => { d.thrown = true; }); // 増減しても、今あるサイコロはその場に残す（ぶつかって動くのはそのまま）
-      while (D.length > N) { const d = D.pop(); d.el._hit.remove(); // 減らす：上へ昇りながら消える
+      while (D.length > N) { const d = D.pop(); d.el._hit.remove(); d.sh._sp.remove(); // 減らす：上へ昇りながら消える
         if (anim) { d.gone = 0; d.z0 = d.p[2]; d.y0 = d.p[1]; gone.push(d); } // ほかのサイコロと同じ描き方で動かす（別のアニメにすると、残りのサイコロの下が欠けて見えた）
         else { d.el.remove(); d.sh.remove(); } }
       if (gone.length) loop();
@@ -8313,17 +8322,18 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       gone = gone.filter(d => { const t = Math.min(1, d.gone), e = t * t * (3 - 2 * t); // 減らしたサイコロ：上へ昇りながら消える
         d.p[2] = d.z0 + S * 3.5 * e; d.p[1] = d.y0 - S * 1.2 * e;
         d.el.style.transform = `translate3d(${d.p[0] - S * .95}px,${d.p[1] - S * .95}px,${d.p[2]}px) rotateX(${-RXr}rad)`; d.el.style.opacity = 1 - t; d.sh.style.opacity = .4 * (1 - t);
-        if (t >= 1) { d.el.remove(); d.sh.remove(); return false; } return true; });
+        d.sh._sp.classList.remove('on'); if (t >= 1) { d.el.remove(); d.sh.remove(); d.sh._sp.remove(); return false; } return true; });
       D.forEach(d => { const M = qmat(d.q);
         d.el.style.transform = `translate3d(${d.p[0] - S * .95}px,${d.p[1] - S * .95}px,${d.p[2]}px) rotateX(${-RXr}rad)`; drawDie(d, M); // 板は画面の方を向けて、その上に立体を描く
         d.el._hit.style.transform = `translate3d(${d.p[0] - S * 1.5}px,${d.p[1] - S * 1.5}px,${d.p[2] + S / 2 + 1}px)`;
         const h = Math.max(0, d.p[2] - S / 2), sc = 1 + h / (S * 3);
-        d.sh.style.transform = `translate3d(${d.p[0] - S * .6}px,${d.p[1] - S * .6}px,1px) scale(${sc})`; d.sh.style.opacity = Math.max(.15, .5 - h / (S * 8)); });
+        d.sh.style.transform = `translate3d(${d.p[0] - S * .6}px,${d.p[1] - S * .6}px,1px) scale(${sc})`; d.sh.style.opacity = Math.max(.15, .5 - h / (S * 8));
+        const sp = d.sh._sp; sp.style.transform = `translate3d(${d.p[0] - S * 1.3}px,${d.p[1] - S * 1.3}px,.5px)`; sp.classList.toggle('on', !!(mode && d.lit)); });
     }
     function topValue(d) { const M = qmat(d.q); let best = -2, v = 1; FACES.forEach(f => { const z = mv(M, f.n)[2]; if (z > best) { best = z; v = f.v; } }); return v; }
     function throwDice() {
       if (!box) return; { const h = mode ? 'onModeThrow' : 'onThrow'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } // ボタンの出目も消す（卓のサイコロを直接投げたときも同じ）
-      D.forEach((d, k) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
+      D.forEach((d, k) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0; d.lit = false;
         const o = off(k, 'h'), hm = shC ? [shC[0] + o[0], shC[1] + o[1]] : mode ? [box.cx + o[0], box.cy + o[1]] : d.home, f = mode ? 1.7 : 1; d.p = [hm[0] + rnd(-4, 4), hm[1] + (k % 2 ? 6 : -6), box.S * 1.6];
         d.v = [rnd(120, 300) * f * (mode && Math.random() < .5 ? -1 : 1), rnd(-110, 110) * f, rnd(260, 400)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; }); // サイコロモードは真ん中から左右どちらへも
       shC = null; loop();
@@ -8380,12 +8390,12 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       if (raf) return; last = performance.now();
       const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / .55; }); for (let i = 0; i < n; i++) step(dt / n); draw();
         if (shaking || gone.length || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
-        else { raf = 0; const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
+        else { raf = 0; if (mode && D.length) { D.forEach(d => { d.lit = true; }); draw(); } /* 全部止まったら、一斉にスポットライト */ const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
       raf = requestAnimationFrame(f);
     }
     // 左のサイコロボタンから：押している間は振り、離すと投げる。止まったら出目を知らせる
-    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.p0 = d.p.slice(); d.q0 = d.q.slice(); }); const h = mode ? 'onModeShake' : 'onShake'; if (DICE[h]) DICE[h](); loop(); }
-    function shakeAbort() { if (!shaking) return; shaking = false; D.forEach(d => { if (d.p0) d.p = d.p0.slice(); if (d.q0) d.q = d.q0.slice(); d.v = [0, 0, 0]; d.w = [0, 0, 0]; d.rest = true; }); draw(); } // 振るのをやめて元へ戻す（投げない）
+    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.lit = false; d.p0 = d.p.slice(); d.q0 = d.q.slice(); }); const h = mode ? 'onModeShake' : 'onShake'; if (DICE[h]) DICE[h](); loop(); }
+    function shakeAbort() { if (!shaking) return; shaking = false; D.forEach(d => { if (d.p0) d.p = d.p0.slice(); if (d.q0) d.q = d.q0.slice(); d.v = [0, 0, 0]; d.w = [0, 0, 0]; d.rest = true; d.lit = mode; }); draw(); } // 振るのをやめて元へ戻す（投げない）
     function setMode(on) { mode = !!on; D.forEach(d => { d.thrown = false; d.rest = true; d.v = [0, 0, 0]; d.w = [0, 0, 0]; }); if (lastL) layout(...lastL); }
     function shakeEnd() { if (!shaking) return; shaking = false; throwDice(); }
     const values = () => D.map(d => topValue(d)), restValues = () => D.filter(d => d.rest).map(d => topValue(d));
@@ -10007,7 +10017,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v258'; let touched = false, busy = false;
+    const cur = 'v259'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
