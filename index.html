@@ -1880,7 +1880,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmback{height:52px;padding:0 18px 0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}
 .tbl .dmback b{font-size:16px}
 .tbl .dmtitle{flex:1;text-align:center;color:#fff;font-size:22px;font-weight:900;letter-spacing:.15em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-.tbl .dmcnt{display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;pointer-events:auto}
+.tbl .dmcnt{margin-left:auto;display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;pointer-events:auto}
 .tbl .dmcnt button{width:44px;height:44px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;font-weight:800;line-height:1}
 .tbl .dmcnt button:disabled{opacity:.3}
 .tbl .dmcnt b{min-width:34px;text-align:center;font-size:26px;font-weight:900;color:#ffd166}
@@ -2212,7 +2212,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v236<br>2026/12/19 03:21</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v237<br>2026/12/19 03:24</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2431,7 +2431,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v236 ・ 2026/12/19 03:21</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v237 ・ 2026/12/19 03:24</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8169,8 +8169,17 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     function setCount(n) { // 数を変える（増えた分は置き場所に置く）
       N = Math.max(1, Math.min(10, n | 0)); if (!wrap) return;
-      while (D.length > N) { const d = D.pop(); d.el.remove(); d.sh.remove(); d.el._hit.remove(); }
-      while (D.length < N) { addDie(D.length); const d = D[D.length - 1]; d.p = [0, 0, 0]; }
+      const anim = mode && box && wrap.animate, S = box ? box.S : 20;
+      while (D.length > N) { const d = D.pop(); d.el._hit.remove(); // 減らす：上へ昇りながら消える
+        if (anim) { const o = { duration: 550, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards' };
+          d.el.animate([{ translate: '0 0 0', opacity: 1 }, { translate: `0 ${-S * 1.2}px ${S * 3.5}px`, opacity: 0 }], o).onfinish = () => d.el.remove();
+          d.sh.animate([{ opacity: d.sh.style.opacity || .4 }, { opacity: 0 }], o).onfinish = () => d.sh.remove(); }
+        else { d.el.remove(); d.sh.remove(); } }
+      const added = []; while (D.length < N) { addDie(D.length); const d = D[D.length - 1]; d.p = [0, 0, 0]; added.push(d); }
+      if (anim && added.length) { // 増やす：右の奥から投げ込まれて転がってくる
+        added.forEach(d => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
+          d.p = [box.x1 - S * .8, rnd(box.y0 + S, box.y1 - S), S * 2.6]; d.v = [-rnd(380, 620), rnd(-120, 120), rnd(80, 220)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; });
+        draw(); loop(); }
       if (lastL) layout(...lastL); else place();
     }
     // 卓の大きさが変わったら置き場所と範囲を決め直す
@@ -8366,7 +8375,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
     // サイコロモード：1〜10個を、ボタンを押して離すと全部いっしょに振る
     const ui = document.createElement('div'); ui.className = 'dmui'; ui.id = 'dmUI'; ui.hidden = true;
-    ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b>戻る</button><div class="dmtitle">サイコロ</div>
+    ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b>戻る</button>
       <div class="dmcnt"><button type="button" id="dmMinus" aria-label="減らす">−</button><b id="dmN">2</b><small>個</small><button type="button" id="dmPlus" aria-label="増やす">＋</button></div></div>
       <div class="dmbar" id="dmBar"><div class="dmres" id="dmRes"></div><button type="button" class="dmroll" id="dmRoll">振る<small>押して、離すと投げる</small></button></div>`;
     $('tbl').appendChild(ui);
@@ -9891,7 +9900,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v236'; let touched = false, busy = false;
+    const cur = 'v237'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
