@@ -2173,7 +2173,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v233<br>2026/12/18 21:38</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v234<br>2026/12/18 22:11</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2392,8 +2392,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v233 ・ 2026/12/18 21:38</b></div>
-    <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small>新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v234 ・ 2026/12/18 22:11</b></div>
+    <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9782,22 +9782,23 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v233'; let touched = false, busy = false;
+    const cur = 'v234'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
+    const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
     async function check(manual) {
-      if (busy) return; busy = true;
+      if (busy) { if (manual) setTimeout(() => check(true), 300); return; } busy = true; // 自動の確認中に押されたら、終わってから確かめる
       try {
         const t = await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/mahjong-(v\d+)/);
-        if (manual) { if (m && m[1] !== cur) { toast(`新しいバージョン（${m[1]}）に更新します`); setTimeout(go, 700); } else toast(`最新のバージョンです（${cur}）`); busy = false; return; }
+        if (manual) { if (m && m[1] !== cur) { sub(`新しいバージョン（${m[1]}）に更新します…`, '#ffd166'); toast(`新しいバージョン（${m[1]}）に更新します`); setTimeout(go, 700); } else { sub(`✓ 最新のバージョンです（${cur}）`, '#7ee2a8'); toast(`最新のバージョンです（${cur}）`); } busy = false; return; }
         if (m && m[1] !== cur) {
           if (!touched || (!S.hand.length && S.win === null && !finOpen)) { go(); return; }
           let b = $('updBar'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'updBar'; b.className = 'updbar'; b.onclick = e => { e.stopPropagation(); go(); }; $('tbl').appendChild(b); }
           b.textContent = `新しいバージョン（${m[1]}）があります　タップで更新`;
         }
-      } catch (e) { if (manual) toast('確認できませんでした。通信を確かめてください'); } busy = false;
+      } catch (e) { if (manual) { sub('確認できませんでした。通信を確かめてください', '#ff8a80'); toast('確認できませんでした。通信を確かめてください'); } } busy = false;
     }
-    updCheck = () => { toast('新しいバージョンを確認しています…'); check(true); };
+    updCheck = () => { sub('確認しています…', '#bfefff'); check(true); };
     check(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   })();
   // 開発者モード：設定の「更新日時」を7回続けてタップで切り替え（スマホの開発者向けオプションと同じ方式）
