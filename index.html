@@ -1931,7 +1931,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmcnt input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 /* 出目：左下に横並び（枠は常に出す。中身は決まるまで隠す）。個数の欄と同じく卓の上に置いたように傾ける */
 .tbl .dmres{position:absolute;left:10px;bottom:10px;height:52px;width:calc(50% - 76px);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,16,26,.42);color:#fff;overflow:hidden;pointer-events:none}
-.tbl .dmres .sum{opacity:0;transition:opacity .1s}
+.tbl .dmres .sum{opacity:0;animation:dmOut .1s ease-in both}
 .tbl .dmres .vs i.fo{animation:dmOut .1s ease-in both} /* 消えるときは出るときの逆 */
 .tbl .dmres.on .sum{opacity:1}
 .tbl .dmres.on.blank .sum{opacity:0;transition:none} /* 確定の直前に0.2秒消灯 */
@@ -1943,7 +1943,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* 個数・合計の欄は卓の面そのものに置く（卓と同じ遠近で、奥が細くなる） */
 .tbl .tboard > .dmres,.tbl .tboard > .dmcnt{bottom:auto;right:auto;transform:translateZ(1px);z-index:3;background:rgba(4,10,18,.42);border:0;box-shadow:inset 0 4px 9px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06)} /* 卓に彫り込んだ溝 */
 /* 溝から少し出っ張った部品：ボタン・シークバー・数字・出目 */
-.tbl .tboard > .dmcnt button{position:relative;top:-5px;background:linear-gradient(#a3a7ae,#72767e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),-.6px 1.5px 0 #4a4d53,-1.2px 3px 0 #43464c,-1.8px 4.5px 0 #383a3f,-2.2px 5.5px 0 #383a3f,-2px 7px 6px rgba(0,0,0,.55)} /* 右側にあるので、手前の面に加えて左の側面も見える。少し背を高く */ /* 暗い部屋でも見やすい明るめのラベンダー */
+.tbl .tboard > .dmcnt button{position:relative;top:-3px;background:linear-gradient(#a3a7ae,#72767e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),-.6px 1.5px 0 #4a4d53,-1.2px 3px 0 #43464c,-1.8px 4.5px 0 #383a3f,-2.2px 5.5px 0 #383a3f,-2px 7px 6px rgba(0,0,0,.55)} /* 右側にあるので、手前の面に加えて左の側面も見える。少し背を高く */ /* 暗い部屋でも見やすい明るめのラベンダー */
 /* −／＋：文字ではなく線で、ボタンの真ん中に。浮いたボタンに彫り込んだ溝にする */
 .tbl .dmcnt .pm::before,.tbl .dmcnt .pm.pl::after{content:'';position:absolute;left:50%;top:50%;width:44%;height:4px;margin:-2px 0 0 -22%;border-radius:2px;background:#2b2d31;box-shadow:inset 0 1px 1px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.45)}
 .tbl .dmcnt .pm.pl::after{width:4px;height:44%;margin:-22% 0 0 -2px}
@@ -2279,7 +2279,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v276<br>2026/12/19 04:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v277<br>2026/12/19 04:56</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2498,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v276 ・ 2026/12/19 04:54</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v277 ・ 2026/12/19 04:56</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8500,7 +8500,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     // 振っている間：合計はでたらめに変わる（欄は消さない）。投げたあとも、全部止まるまで続ける
     DICE.onModeShake = () => { $('dmRoll').classList.add('on'); clearTimeout(pumpT); const r = $('dmRes'); r.classList.add('shk');
       clearInterval(rollT); const sm = r.querySelector('.sum'); fin = false; if (dmN) { r.classList.add('on'); r.classList.remove('blank'); rolling2 = true; rollT = setInterval(() => { sm.textContent = dmN + Math.floor(Math.random() * (5 * dmN + 1)); }, 70); } };
-    DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); $('dmRes').classList.remove('shk'); resWait(rolling2); }; // 投げたら出目は消す（合計のでたらめ表示は続ける）
+    DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); $('dmRes').classList.remove('shk'); resWait(); }; // 投げたら、出目も合計も消す（出目のアイコンと同じ消え方）
     DICE.onModeRest = () => { if (dmOn) resShow(); };
     // サイコロモードでは、サイコロを同じ角度の透明な卓（ボタンや欄より手前）へ移す：持ち上げたサイコロが赤いボタンより前に出る
     const sc2 = document.createElement('div'); sc2.className = 'tscene tscene2'; sc2.id = 'tscene2'; sc2.hidden = true; sc2.innerHTML = '<div class="tboard tboard2" id="tboard2"></div>'; $('tbl').appendChild(sc2);
@@ -10025,7 +10025,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v276'; let touched = false, busy = false;
+    const cur = 'v277'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
