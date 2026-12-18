@@ -1872,10 +1872,10 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl.dmode .tboard > :is(.tcenter,.tstick,.triver,.tdecos,.triverbtn){visibility:hidden!important}
 .tbl.dmode .tmat::after{opacity:0}
 /* サイコロモード：ゲームセンター・ディスコ風の卓。ミラーボールの光の粒とスポットライトが卓の上を流れる */
-.tbl.dmode{background:#06010c!important}
+.tbl.dmode{background:#0e0419!important}
 .tbl.dmode > .tdecoimg{visibility:hidden}
-.tbl.dmode .tmat{background:radial-gradient(ellipse at 50% 38%,#3a1366 0%,#1c0836 55%,#0a0216 100%)!important;
-  box-shadow:inset 0 0 0 calc(var(--B) * .007) #ff3fd8,inset 0 0 calc(var(--B) * .035) rgba(255,63,216,.65),inset 0 0 calc(var(--B) * .14) rgba(0,0,0,.75)!important;overflow:hidden}
+.tbl.dmode .tmat{background:radial-gradient(ellipse at 50% 38%,#55208f 0%,#2e1158 55%,#170830 100%)!important;
+  box-shadow:inset 0 0 0 calc(var(--B) * .007) #ff3fd8,inset 0 0 calc(var(--B) * .035) rgba(255,63,216,.65),inset 0 0 calc(var(--B) * .14) rgba(0,0,0,.5)!important;overflow:hidden}
 .tbl.dmode .tmat::before{content:''!important;position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.55!important;display:block!important;
   background:repeating-linear-gradient(0deg,rgba(0,229,255,.16) 0 1px,transparent 1px calc(var(--B) * .07)),repeating-linear-gradient(90deg,rgba(255,63,216,.16) 0 1px,transparent 1px calc(var(--B) * .07))!important;
   animation:dmHue 6s linear infinite}
@@ -1939,7 +1939,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmcnt input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 /* 出目：左下に横並び（枠は常に出す。中身は決まるまで隠す）。個数の欄と同じく卓の上に置いたように傾ける */
 .tbl .dmres{position:absolute;left:10px;bottom:10px;height:52px;width:calc(50% - 76px);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,16,26,.42);color:#fff;overflow:hidden;pointer-events:none}
-.tbl .dmres .sum{opacity:0}
+.tbl .dmres .sum{opacity:0;transition:opacity .1s}
+.tbl .dmres .vs i.fo{opacity:0;transition:opacity .1s}
 .tbl .dmres.on .sum{opacity:1;animation:sumBlink .5s linear both} /* 一度点いて、消えて、また点いたまま */
 @keyframes sumBlink{0%{opacity:0}12%{opacity:1}38%{opacity:1}50%{opacity:0}70%{opacity:0}80%,100%{opacity:1}}
 .tbl .dmres .sum{flex:none;min-width:34px;text-align:center;font-size:24px;font-weight:900;line-height:1;color:#ffd166}
@@ -1964,7 +1965,6 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl.dmode .tmat{bottom:calc(var(--BH,var(--B)) * -.3);left:calc(var(--B) * -.07);right:calc(var(--B) * -.07)} /* 左右にも少し広げる */ /* 卓を手前へ伸ばして、下端を画面の外へ */
 .tbl .dmres .vs i svg{display:block;width:100%;height:100%}
 .tbl .dmres .vs i.new{animation:dmIn .1s ease-out both}
-.tbl .dmres.shk .vs i{animation:dfSpin .45s linear infinite}.tbl .dmres.shk .vs i:nth-child(even){animation-duration:.38s;animation-direction:reverse}
 .tbl .dmres.shk .sum{animation:none;opacity:1}
 .tbl .dmres .vs i.out{animation:dmIn .12s ease-in reverse both}
 @keyframes dmIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
@@ -2284,7 +2284,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v259<br>2026/12/19 04:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v260<br>2026/12/19 04:22</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2503,7 +2503,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v259 ・ 2026/12/19 04:17</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v260 ・ 2026/12/19 04:22</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8201,18 +8201,23 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       return `rgb(${Math.round(Math.min(255, a * k + rl))},${Math.round(Math.min(255, a * (k - .08) + cl * .8))},${Math.round(Math.min(255, a * (k + .04) + rl * .6 + cl))})`; }
     function drawDie(d, M) {
       const cv = d.cv, ctx = d.cx, Cpx = cv.width, k = Cpx / (box.S * 1.9) * box.S / (2 * H), ca = Math.cos(RXr), sa = Math.sin(RXr);
-      const pr = w => [Cpx / 2 + w[0] * k, Cpx / 2 + (w[1] * ca - w[2] * sa) * k]; // 卓の面の座標 → 画面に向けた板の座標
+      // 見る向き：カメラ（卓の遠近の視点）からこのサイコロへの向き。卓と同じ遠近になるよう、その向きに沿って板へ写す
+      let dv = [0, sa, ca]; if (lay && lay.P) { const r1 = d.p[1] - lay.BH, r2 = d.p[2], yw = r1 * ca - r2 * sa, zw = r1 * sa + r2 * ca, vx = -(d.p[0] - lay.Bw / 2), vyw = -(lay.TY + lay.BH + yw), vzw = lay.P - zw;
+        dv = unit([vx, vyw * ca + vzw * sa, -vyw * sa + vzw * ca]); }
+      const nb = [0, sa, ca], dn = dot(dv, nb) || 1;
+      const pl = w => { const t = dot(w, nb) / dn, x = w[0] - dv[0] * t, y = w[1] - dv[1] * t, z = w[2] - dv[2] * t; return [x * k, (y * ca - z * sa) * k]; };
+      const pr = w => { const q = pl(w); return [Cpx / 2 + q[0], Cpx / 2 + q[1]]; }; // 卓の面の座標 → 画面に向けた板の座標
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, Cpx, Cpx); ctx.lineJoin = 'round';
       const shade = n => .74 + .26 * Math.max(0, dot(n, LIGHT)) - .06 * Math.max(0, -dot(n, LIGHT));
-      POLY.forEach(pg => { const nw = mv(M, pg.n); if (nw[1] * sa + nw[2] * ca <= 0) return; // 裏を向いた面は描かない
-        const l = shade(nw), c = Math.round(255 * Math.min(1, l)), col = mode ? disco(l, nw, d.lit) : `rgb(${c},${c},${Math.round(c * .985)})`;
+      POLY.forEach(pg => { const nw = mv(M, pg.n); if (dot(nw, dv) <= 0) return; // 裏を向いた面は描かない
+        const l = shade(nw), c = Math.round(255 * Math.min(1, l)), col = `rgb(${c},${c},${Math.round(c * .985)})`;
         ctx.beginPath(); pg.pts.forEach((p, i) => { const q = pr(mv(M, p)); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
         ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = k * .8; ctx.stroke(); // 継ぎ目が線に見えないよう同じ色でなぞる
         if (!pg.f) return;
         // 目：面の平らな四角（一辺 2(H-RE)）を60×60に見立てて、射影した向きで描く
-        const s0 = (H - RE) * 2 / 60, o = mv(M, add(mul(pg.n, H), add(mul(pg.u, -(H - RE)), mul(pg.v, -(H - RE))))), uu = mv(M, mul(pg.u, s0)), vv = mv(M, mul(pg.v, s0)), O = pr(o), U = [uu[0] * k, (uu[1] * ca - uu[2] * sa) * k], Vv = [vv[0] * k, (vv[1] * ca - vv[2] * sa) * k];
+        const s0 = (H - RE) * 2 / 60, o = mv(M, add(mul(pg.n, H), add(mul(pg.u, -(H - RE)), mul(pg.v, -(H - RE))))), uu = mv(M, mul(pg.u, s0)), vv = mv(M, mul(pg.v, s0)), O = pr(o), U = pl(uu), Vv = pl(vv);
         ctx.setTransform(U[0], U[1], Vv[0], Vv[1], O[0], O[1]);
-        const v = pg.f.v, r = v === 1 ? 10.5 : v >= 5 ? 5.4 : 6, red = v === 1, dk = Math.min(1, l) * (mode ? (d.lit ? .95 : .85) : 1);
+        const v = pg.f.v, r = v === 1 ? 10.5 : v >= 5 ? 5.4 : 6, red = v === 1, dk = Math.min(1, l);
         PIPS[v].forEach(([x, y]) => { // 彫り：上側に影、下側の縁に光
           ctx.beginPath(); ctx.arc(x, y, r + .45, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${.28 * dk})`; ctx.fill(); // 彫りは浅め
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = red ? `rgb(${Math.round(200 * dk)},${Math.round(23 * dk)},${Math.round(30 * dk)})` : `rgb(${Math.round(22 * dk)},${Math.round(22 * dk)},${Math.round(22 * dk)})`; ctx.fill();
@@ -8266,7 +8271,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const S = Math.max(13, BC * 0.048) * (mode ? 1.45 : 1), /* サイコロモードは10個のときの大きさに固定 */ cw = BC * 0.224, cy = BH * 0.03 + cw / 2, half = seamBot - cy;
       wrap.style.setProperty('--ds', S + 'px'); RXr = (parseFloat(getComputedStyle($('tboard')).getPropertyValue('--RX')) || 38) * Math.PI / 180;
       const px = Math.round(S * 1.9 * Math.min(3, devicePixelRatio || 1) * 2); D.forEach(d => { if (d.cv.width !== px) { d.cv.width = d.cv.height = px; } }); // 2倍の大きさで描いて縮める
-      lay = { Bw, BH, S, seamL: Bw / 2 - half, seamBot }; cancelAnimationFrame(layout.t); layout.t = requestAnimationFrame(place); // パネルなどの位置が決まってから測る
+      const cs = getComputedStyle($('tboard')); lay = { Bw, BH, S, seamL: Bw / 2 - half, seamBot, P: parseFloat(cs.getPropertyValue('--P')) || 0, TY: parseFloat(cs.getPropertyValue('--TY')) || 0 }; cancelAnimationFrame(layout.t); layout.t = requestAnimationFrame(place); // パネルなどの位置が決まってから測る
     }
     // 画面上の点 → 卓の上の座標（卓は傾いているので、縦は探して求める）
     // 画面の点 → 回す前の卓の枠の座標（縦の画面では卓を90度回して表示しているため）
@@ -8373,7 +8378,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
             const ax = cross(best, [0, 0, 1]), sn = Math.hypot(...ax), ang = Math.asin(Math.min(1, sn));
             if (sn > 1e-4) { const t = Math.min(1, dt * 10), hh = ang * t / 2, s2 = Math.sin(hh) / sn; d.q = qnorm(qmul([Math.cos(hh), ax[0] * s2, ax[1] * s2, ax[2] * s2], d.q)); }
             d.p[2] += (S / 2 - d.p[2]) * Math.min(1, dt * 10);
-            if (d.settle > .35 && ang < .01) { d.rest = true; d.p[2] = S / 2; d.v = [0, 0, 0]; d.w = [0, 0, 0]; if (mode && DICE.onDieRest) DICE.onDieRest(); } } // 1つ止まるたびに知らせる（サイコロモード）
+            if (d.settle > .35 && ang < .01) { d.rest = true; d.p[2] = S / 2; d.v = [0, 0, 0]; d.w = [0, 0, 0]; if (mode) { d.lit = true; if (DICE.onDieRest) DICE.onDieRest(); } } } // 止まった順にスポットライト // 1つ止まるたびに知らせる（サイコロモード）
           else d.settle = 0;
         }
         // 回転を進める
@@ -8390,7 +8395,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       if (raf) return; last = performance.now();
       const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / .55; }); for (let i = 0; i < n; i++) step(dt / n); draw();
         if (shaking || gone.length || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
-        else { raf = 0; if (mode && D.length) { D.forEach(d => { d.lit = true; }); draw(); } /* 全部止まったら、一斉にスポットライト */ const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
+        else { raf = 0; const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
       raf = requestAnimationFrame(f);
     }
     // 左のサイコロボタンから：押している間は振り、離すと投げる。止まったら出目を知らせる
@@ -8474,10 +8479,10 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const pump = () => { // 表示の変化は前の変化から0.1秒以上あける
       clearTimeout(pumpT); const wait = lastT + 100 - performance.now(); if (wait > 0) { pumpT = setTimeout(pump, wait); return; }
       const vs = $('dmRes').querySelector('.vs'), add = diff(cur, tgt);
-      if (add === null) { vs.innerHTML = ''; tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
-      if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v); vs.insertBefore(icon(v, true), k < 0 ? null : vs.children[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
+      if (add === null) { [...vs.children].forEach(e => { if (!e.classList.contains('fo')) e.remove(); }); tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
+      if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v), live = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out')); vs.insertBefore(icon(v, true), k < 0 ? null : live[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
       if (allIn && cur.length && !$('dmRes').classList.contains('on')) { $('dmRes').querySelector('.sum').textContent = cur.reduce((a, b) => a + b, 0); $('dmRes').classList.add('on'); lastT = performance.now(); } }; // 合計は最後
-    const resWait = () => { clearTimeout(pumpT); $('dmRes').classList.remove('on'); $('dmRes').querySelector('.vs').innerHTML = ''; cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 振り始めたら空にする（枠は残す）
+    const resWait = () => { clearTimeout(pumpT); $('dmRes').classList.remove('on'); [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); setTimeout(() => e.remove(), 110); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
     DICE.onDieRest = () => { if (dmOn) { tgt = DICE.restValues().sort((a, b) => a - b); pump(); } };
     const rg = $('dmRange'), fill = () => rg.style.setProperty('--p', (dmN / 10 * 100) + '%');
@@ -8485,7 +8490,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const before = DICE.values(); DICE.setCount(dmN); if (!ch) return; const after = DICE.values();
       if (after.length < before.length) { // 減らした：消えたサイコロのアイコンだけを消し、合計からも引く
         const gone = diff(after, before) || [], vs = $('dmRes').querySelector('.vs'), sm = $('dmRes').querySelector('.sum');
-        gone.forEach(v => { const k = cur.indexOf(v); if (k < 0) return; const el = vs.children[k]; cur.splice(k, 1); if (el) { el.classList.remove('new'); el.classList.add('out'); setTimeout(() => el.remove(), 120); } });
+        gone.forEach(v => { const k = cur.indexOf(v); if (k < 0) return; const el = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out'))[k]; cur.splice(k, 1); if (el) { el.classList.remove('new'); el.classList.add('out'); setTimeout(() => el.remove(), 120); } });
         tgt = cur.slice(); if (!after.length) { $('dmRes').classList.remove('on'); allIn = false; } else if ($('dmRes').classList.contains('on')) sm.textContent = cur.reduce((a, b) => a + b, 0); // 0個なら合計も消す
       } else { allIn = false; $('dmRes').classList.remove('on'); } }; // 増やした：今の出目は残し、投げ込んだサイコロが止まったら差し込む。合計は全部止まってから
     rg.addEventListener('input', () => setN(+rg.value)); $('dmMinus').onclick = e => { e.stopPropagation(); setN(dmN - 1); }; $('dmPlus').onclick = e => { e.stopPropagation(); setN(dmN + 1); }; rg.addEventListener('pointerdown', e => e.stopPropagation());
@@ -10017,7 +10022,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v259'; let touched = false, busy = false;
+    const cur = 'v260'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
