@@ -1904,9 +1904,18 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmres .vs{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:3px}
 .tbl .dmres .vs i{display:block;flex:0 1 26px;min-width:0;aspect-ratio:1;max-height:26px;border-radius:5px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 /* 個数・合計の欄は卓の面そのものに置く（卓と同じ遠近で、奥が細くなる） */
-.tbl .tboard > .dmres,.tbl .tboard > .dmcnt{bottom:auto;right:auto;transform:translateZ(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.35);z-index:3}
+.tbl .tboard > .dmres,.tbl .tboard > .dmcnt{bottom:auto;right:auto;transform:translateZ(1px);z-index:3;background:rgba(4,10,18,.42);border:0;box-shadow:inset 0 4px 9px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06)} /* 卓に彫り込んだ溝 */
+/* 溝から少し出っ張った部品：ボタン・シークバー・数字・出目 */
+.tbl .tboard > .dmcnt button{background:linear-gradient(#4a5868,#2a3442);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #10161e,0 4px 5px rgba(0,0,0,.45)}
+.tbl .tboard > .dmcnt button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 #10161e,0 2px 3px rgba(0,0,0,.4)}
+.tbl .tboard > .dmcnt input::-webkit-slider-runnable-track{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 rgba(0,0,0,.45)}
+.tbl .tboard > .dmcnt input::-moz-range-track{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 rgba(0,0,0,.45)}
+.tbl .tboard > .dmcnt input::-webkit-slider-thumb{background:linear-gradient(#fff,#cfd6de);box-shadow:inset 0 1px 0 #fff,0 3px 0 #6b7684,0 4px 6px rgba(0,0,0,.5)}
+.tbl .tboard > .dmcnt input::-moz-range-thumb{background:linear-gradient(#fff,#cfd6de);box-shadow:0 3px 0 #6b7684,0 4px 6px rgba(0,0,0,.5)}
+.tbl .tboard > .dmcnt b,.tbl .tboard > .dmres .sum{text-shadow:0 -1px 0 rgba(255,255,255,.35),0 2px 0 #6b4a00,0 3px 4px rgba(0,0,0,.5)}
+.tbl .tboard > .dmres .vs i{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.15),0 2px 0 #8d8f8a,0 3px 4px rgba(0,0,0,.45)}
 .tbl:not(.dmode) .tboard > .dmres,.tbl:not(.dmode) .tboard > .dmcnt{display:none}
-.tbl.dmode .tmat{bottom:calc(var(--BH,var(--B)) * -.3)} /* 卓を手前へ伸ばして、下端を画面の外へ */
+.tbl.dmode .tmat{bottom:calc(var(--BH,var(--B)) * -.3);left:calc(var(--B) * -.12);right:calc(var(--B) * -.12)} /* 左右にも広げる */ /* 卓を手前へ伸ばして、下端を画面の外へ */
 .tbl .dmres .vs i svg{display:block;width:100%;height:100%}
 .tbl .dmres .vs i.new{animation:dmIn .1s ease-out both}
 @keyframes dmIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
@@ -2226,7 +2235,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v249<br>2026/12/19 03:55</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v250<br>2026/12/19 03:59</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2445,7 +2454,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v249 ・ 2026/12/19 03:55</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v250 ・ 2026/12/19 03:59</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8181,6 +8190,10 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const cancel = () => { window.removeEventListener('pointerup', up); clearTimeout(holdT); holdT = null; shaking = false; throwDice(); };
       for (let k = 0; k < N; k++) addDie(k);
     }
+    function tossIn(list) { if (!box) return; const S = box.S;
+      list.forEach((d, i) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
+        d.p = [box.x1 - S * .8 - (i % 3) * S * 1.6, box.y0 + S + (box.y1 - box.y0 - 2 * S) * ((i * .37 + .2) % 1), S * 2.6]; d.v = [-rnd(380, 620), rnd(-120, 120), rnd(80, 220)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; });
+      draw(); loop(); }
     function setCount(n) { // 数を変える（増えた分は置き場所に置く）
       N = Math.max(0, Math.min(10, n | 0)); if (!wrap) return;
       const anim = mode && box && wrap.animate, S = box ? box.S : 20;
@@ -8190,10 +8203,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         else { d.el.remove(); d.sh.remove(); } }
       if (gone.length) loop();
       const added = []; while (D.length < N) { addDie(D.length); const d = D[D.length - 1]; d.p = [0, 0, 0]; added.push(d); }
-      if (anim && added.length) { // 増やす：右の奥から投げ込まれて転がってくる
-        added.forEach(d => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0;
-          d.p = [box.x1 - S * .8, rnd(box.y0 + S, box.y1 - S), S * 2.6]; d.v = [-rnd(380, 620), rnd(-120, 120), rnd(80, 220)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; });
-        draw(); loop(); }
+      if (anim && added.length) tossIn(added); // 増やす：右の奥から投げ込まれて転がってくる
       if (lastL) layout(...lastL); else place();
     }
     // 卓の大きさが変わったら置き場所と範囲を決め直す
@@ -8335,7 +8345,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     function setMode(on) { mode = !!on; D.forEach(d => { d.thrown = false; d.rest = true; d.v = [0, 0, 0]; d.w = [0, 0, 0]; }); if (lastL) layout(...lastL); }
     function shakeEnd() { if (!shaking) return; shaking = false; throwDice(); }
     const values = () => D.map(d => topValue(d)), restValues = () => D.filter(d => d.rest).map(d => topValue(d));
-    return { layout, shakeStart, shakeEnd, shakeAbort, values, restValues, toBoard: (x, y) => lay ? toLocalF(x, y) : null, setCount, setMode, isMode: () => mode, onRest: null, onShake: null, onThrow: null };
+    return { tossIn: () => tossIn(D), layout, shakeStart, shakeEnd, shakeAbort, values, restValues, toBoard: (x, y) => lay ? toLocalF(x, y) : null, setCount, setMode, isMode: () => mode, onRest: null, onShake: null, onThrow: null };
   })();
   // 切った牌が河へ飛んでいく
   function flyTile(f) {
@@ -8403,17 +8413,18 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     let dmN = Math.max(0, Math.min(10, +(store.get('mj_dmN', 2) ?? 2))), dmOn = false;
     // 出目：止まったサイコロから順に、小さい順の並びの正しい所へ差し込む。合計はすべて止まってから
     $('dmRes').innerHTML = '<div class="sum"></div><div class="vs"></div>';
-    let cur = []; // いま並んでいる出目（小さい順）
+    let cur = [], tgt = [], allIn = false, lastT = 0, pumpT = 0; // cur：並んでいる出目、tgt：止まったサイコロの出目（小さい順）
     const icon = (x, anim) => { const e = document.createElement('i'); e.innerHTML = face(x); if (anim) e.className = 'new'; return e; };
-    const resList = (vals, anim) => { const nx = vals.slice().sort((a, b) => a - b), vs = $('dmRes').querySelector('.vs');
-      const rest = cur.slice(); let ok = nx.length === cur.length + 1; const add = [];
-      if (ok) { const pool = nx.slice(); for (const v of cur) { const k = pool.indexOf(v); if (k < 0) { ok = false; break; } pool.splice(k, 1); } if (ok) add.push(pool[0]); }
-      if (ok && anim) { const v = add[0], k = cur.findIndex(c => c > v), ch = vs.children; vs.insertBefore(icon(v, true), k < 0 ? null : ch[k]); cur = nx; return; } // 1つ増えた：その位置へ差し込む
-      if (nx.join() === cur.join()) return;
-      vs.innerHTML = ''; nx.forEach(x => vs.appendChild(icon(x, false))); cur = nx; };
-    const resWait = () => { $('dmRes').classList.remove('on'); $('dmRes').querySelector('.vs').innerHTML = ''; cur = []; }; // 振り始めたら空にする（枠は残す）
-    const resShow = () => { const v = DICE.values(); resList(v, false); $('dmRes').querySelector('.sum').textContent = v.reduce((a, b) => a + b, 0); $('dmRes').classList.add('on'); };
-    DICE.onDieRest = () => { if (dmOn) resList(DICE.restValues(), true); };
+    const diff = (a, b) => { const p = b.slice(); for (const v of a) { const k = p.indexOf(v); if (k < 0) return null; p.splice(k, 1); } return p; }; // b − a（aがbに含まれないときはnull）
+    const pump = () => { // 表示の変化は前の変化から0.1秒以上あける
+      clearTimeout(pumpT); const wait = lastT + 100 - performance.now(); if (wait > 0) { pumpT = setTimeout(pump, wait); return; }
+      const vs = $('dmRes').querySelector('.vs'), add = diff(cur, tgt);
+      if (add === null) { vs.innerHTML = ''; tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
+      if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v); vs.insertBefore(icon(v, true), k < 0 ? null : vs.children[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
+      if (allIn && !$('dmRes').classList.contains('on')) { $('dmRes').querySelector('.sum').textContent = cur.reduce((a, b) => a + b, 0); $('dmRes').classList.add('on'); lastT = performance.now(); } }; // 合計は最後
+    const resWait = () => { clearTimeout(pumpT); $('dmRes').classList.remove('on'); $('dmRes').querySelector('.vs').innerHTML = ''; cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 振り始めたら空にする（枠は残す）
+    const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
+    DICE.onDieRest = () => { if (dmOn) { tgt = DICE.restValues().sort((a, b) => a - b); pump(); } };
     const rg = $('dmRange'), fill = () => rg.style.setProperty('--p', (dmN / 10 * 100) + '%');
     const setN = n => { n = Math.max(0, Math.min(10, n | 0)); const ch = n !== DICE.values().length; dmN = n; store.set('mj_dmN', dmN); $('dmN').textContent = dmN; rg.value = dmN; fill(); DICE.setCount(dmN); if (ch) resWait(); };
     rg.addEventListener('input', () => setN(+rg.value)); $('dmMinus').onclick = e => { e.stopPropagation(); setN(dmN - 1); }; $('dmPlus').onclick = e => { e.stopPropagation(); setN(dmN + 1); }; rg.addEventListener('pointerdown', e => e.stopPropagation());
@@ -8433,7 +8444,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     DICE.onModePlace = sync2;
     const enter = () => { setExt(false); closeMenu(); dmOn = true; $('tbl').classList.add('dmode'); ui.hidden = false; sc2.hidden = false; sync2(); if ($('tDice')) $('tboard2').appendChild($('tDice'));
       if (ui.animate && !reduced()) ui.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-      requestAnimationFrame(() => { setN(dmN); resWait(); DICE.setMode(true); }); }; // 数を合わせてから、モードの置き場所へ並べる
+      requestAnimationFrame(() => { setN(dmN); resWait(); DICE.setMode(true); requestAnimationFrame(() => requestAnimationFrame(() => DICE.tossIn())); }); }; // 入ったら、全部のサイコロを投げ込んで卓に転がす // 数を合わせてから、モードの置き場所へ並べる
     const leave = () => { dmOn = false; DICE.shakeAbort(); ui.hidden = true; sc2.hidden = true; if ($('tDice')) $('tboard').appendChild($('tDice')); $('tbl').classList.remove('dmode'); DICE.setMode(false); DICE.setCount(2); tableLayout(); requestAnimationFrame(show); };
     go.addEventListener('pointerdown', e => e.stopPropagation()); go.onclick = e => { e.stopPropagation(); enter(); };
     $('dmBack').onclick = e => { e.stopPropagation(); leave(); };
@@ -9943,7 +9954,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v249'; let touched = false, busy = false;
+    const cur = 'v250'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
