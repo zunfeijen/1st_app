@@ -1911,8 +1911,9 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* 溝から少し出っ張った部品：ボタン・シークバー・数字・出目 */
 .tbl .tboard > .dmcnt button{background:linear-gradient(#4a5868,#2a3442);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #10161e,0 4px 5px rgba(0,0,0,.45)}
 .tbl .tboard > .dmcnt button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 #10161e,0 2px 3px rgba(0,0,0,.4)}
-.tbl .tboard > .dmcnt input::-webkit-slider-runnable-track{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 rgba(0,0,0,.45)}
-.tbl .tboard > .dmcnt input::-moz-range-track{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 rgba(0,0,0,.45)}
+.tbl .tboard > .dmcnt input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd166 var(--p,20%),#5d6b7a var(--p,20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #0b1118,0 4px 6px rgba(0,0,0,.5)} /* 横棒も溝から浮き出る */
+.tbl .tboard > .dmcnt input::-webkit-slider-thumb{margin-top:-7px}
+.tbl .tboard > .dmcnt input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd166 var(--p,20%),#5d6b7a var(--p,20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #0b1118,0 4px 6px rgba(0,0,0,.5)}
 .tbl .tboard > .dmcnt input::-webkit-slider-thumb{background:linear-gradient(#fff,#cfd6de);box-shadow:inset 0 1px 0 #fff,0 3px 0 #6b7684,0 4px 6px rgba(0,0,0,.5)}
 .tbl .tboard > .dmcnt input::-moz-range-thumb{background:linear-gradient(#fff,#cfd6de);box-shadow:0 3px 0 #6b7684,0 4px 6px rgba(0,0,0,.5)}
 .tbl .tboard > .dmcnt b,.tbl .tboard > .dmres .sum{text-shadow:0 -1px 0 rgba(255,255,255,.35),0 2px 0 #6b4a00,0 3px 4px rgba(0,0,0,.5)}
@@ -2238,7 +2239,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v252<br>2026/12/19 04:01</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v253<br>2026/12/19 04:02</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2457,7 +2458,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v252 ・ 2026/12/19 04:01</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v253 ・ 2026/12/19 04:02</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -9957,7 +9958,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v252'; let touched = false, busy = false;
+    const cur = 'v253'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
