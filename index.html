@@ -1871,40 +1871,6 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl.dmode > :is(.thead,.thand,.tpick,.tshot,.tact,.tcut,.tfold,.tdicebtn,.tdicego,.updbar){visibility:hidden!important;pointer-events:none!important}
 .tbl.dmode .tboard > :is(.tcenter,.tstick,.triver,.tdecos,.triverbtn){visibility:hidden!important}
 .tbl.dmode .tmat::after{opacity:0}
-/* サイコロモード：ゲームセンター・ディスコ風の卓。ミラーボールの光の粒とスポットライトが卓の上を流れる */
-.tbl.dmode{background:#06010c!important}
-.tbl.dmode > .tdecoimg{visibility:hidden}
-.tbl.dmode .tmat{background:radial-gradient(ellipse at 50% 38%,#3a1366 0%,#1c0836 55%,#0a0216 100%)!important;
-  box-shadow:inset 0 0 0 calc(var(--B) * .007) #ff3fd8,inset 0 0 calc(var(--B) * .035) rgba(255,63,216,.65),inset 0 0 calc(var(--B) * .14) rgba(0,0,0,.75)!important;overflow:hidden}
-.tbl.dmode .tmat::before{content:''!important;position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.55!important;display:block!important;
-  background:repeating-linear-gradient(0deg,rgba(0,229,255,.16) 0 1px,transparent 1px calc(var(--B) * .07)),repeating-linear-gradient(90deg,rgba(255,63,216,.16) 0 1px,transparent 1px calc(var(--B) * .07))!important;
-  animation:dmHue 6s linear infinite}
-@keyframes dmHue{to{filter:hue-rotate(360deg)}}
-.tbl .dmdisco{display:none;position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.tbl.dmode .dmdisco{display:block}
-.tbl .dmdisco .dots{position:absolute;left:-60%;top:-60%;width:220%;height:220%;mix-blend-mode:screen;opacity:.85;
-  background:
-    radial-gradient(circle,rgba(255,255,255,.9) 0 2px,rgba(255,255,255,0) 5px) 0 0/68px 61px,
-    radial-gradient(circle,rgba(255,120,240,.85) 0 2px,rgba(255,120,240,0) 6px) 23px 31px/97px 83px,
-    radial-gradient(circle,rgba(110,230,255,.85) 0 2px,rgba(110,230,255,0) 6px) 51px 12px/113px 101px,
-    radial-gradient(circle,rgba(255,236,120,.8) 0 1.5px,rgba(255,236,120,0) 5px) 9px 47px/131px 119px;
-  animation:dmSpin 26s linear infinite}
-.tbl .dmdisco .beam{position:absolute;left:50%;top:-30%;width:240%;aspect-ratio:1;margin-left:-120%;mix-blend-mode:screen;
-  background:conic-gradient(from 0deg,transparent 0 14deg,rgba(255,40,200,.22) 20deg,transparent 28deg 110deg,rgba(0,220,255,.2) 117deg,transparent 125deg 215deg,rgba(255,225,0,.16) 222deg,transparent 230deg 300deg,rgba(120,255,120,.16) 306deg,transparent 314deg);
-  animation:dmSpin 11s linear infinite}
-.tbl .dmdisco .beam.b2{animation-duration:17s;animation-direction:reverse;opacity:.7}
-@keyframes dmSpin{to{transform:rotate(360deg)}}
-.tbl .dmdisco .flash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.12),transparent 60%);animation:dmPulse 1.6s ease-in-out infinite}
-@keyframes dmPulse{0%,100%{opacity:.3}50%{opacity:1}}
-/* ミラーボール（画面の上の真ん中に吊るす） */
-.tbl .dmball{position:absolute;left:50%;top:-4px;width:46px;margin-left:-23px;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-.tbl .dmball::before{content:'';width:2px;height:12px;background:linear-gradient(#888,#ccc)}
-.tbl .dmball i{display:block;width:44px;height:44px;border-radius:50%;
-  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,0) 20%),
-    repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 1px,transparent 1px 5px),
-    conic-gradient(from 0deg,#d9d9e6,#7a7f99,#f4f4ff,#9aa0b8,#e6e6f2,#6d7290,#d9d9e6);
-  background-size:auto,auto,auto,100% 100%;box-shadow:0 0 18px rgba(255,255,255,.35),0 0 40px rgba(200,120,255,.35);animation:dmBall 2.4s linear infinite}
-@keyframes dmBall{to{background-position:0 0,0 0,10px 0,0 0;filter:hue-rotate(40deg)}}
 .tbl .tdice .dspot{display:none}
 .tbl.dmode .tdice .dspot{display:block;position:absolute;left:0;top:0;width:calc(var(--ds) * 2.6);height:calc(var(--ds) * 2.6);border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;transform-origin:50% 50%;transition:opacity .35s ease-out;
   background:radial-gradient(closest-side,rgba(255,250,235,.75) 0%,rgba(255,240,215,.42) 45%,rgba(255,230,200,.12) 75%,rgba(255,230,200,0) 100%)}
@@ -2284,7 +2250,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v261<br>2026/12/19 04:25</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v262<br>2026/12/19 04:27</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2503,7 +2469,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v261 ・ 2026/12/19 04:25</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v262 ・ 2026/12/19 04:27</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8469,7 +8435,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       <div class="dmbar" id="dmBar"><button type="button" class="dmroll" id="dmRoll" aria-label="振る"><svg viewBox="0 0 112 100" aria-hidden="true"><defs><linearGradient id="rlSide" x1="0" x2="1"><stop offset="0" stop-color="#6e0602"/><stop offset=".3" stop-color="#d4170c"/><stop offset=".55" stop-color="#ff5a48"/><stop offset=".78" stop-color="#c3140a"/><stop offset="1" stop-color="#5a0402"/></linearGradient><radialGradient id="rlTop" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#f2554a"/><stop offset=".6" stop-color="#d9231a"/><stop offset="1" stop-color="#a20d05"/></radialGradient><radialGradient id="rlHole" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="rlClip"><path d="M0 0H112V55A54 42.6 0 0 1 0 55Z"/></clipPath></defs><ellipse cx="56" cy="56" rx="58" ry="45.8" fill="url(#rlHole)"/><ellipse cx="56" cy="55" rx="53.5" ry="42.2" fill="#100404"/><g clip-path="url(#rlClip)"><g class="rlb"><path d="M10 44V55A46 36.3 0 0 0 102 55V44Z" fill="url(#rlSide)"/><ellipse cx="56" cy="44" rx="46" ry="36.3" fill="url(#rlTop)" stroke="#ff8a7a" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="45" cy="31" rx="15" ry="6" fill="#fff" opacity=".07"/></g></g></svg></button>
         <div class="dmcnt"><button type="button" id="dmMinus" class="pm mi" aria-label="減らす"></button><input type="range" id="dmRange" min="0" max="10" step="1" value="2" aria-label="サイコロの数"><button type="button" id="dmPlus" class="pm pl" aria-label="増やす"></button><b id="dmN">2</b></div></div>`;
     $('tbl').appendChild(ui);
-    { const dc = document.createElement('div'); dc.className = 'dmdisco'; dc.innerHTML = '<div class="beam"></div><div class="beam b2"></div><div class="dots"></div><div class="flash"></div>'; const m = $('tboard').querySelector('.tmat'); if (m) m.appendChild(dc); } // 卓の上を流れる光
     let dmN = Math.max(0, Math.min(10, +(store.get('mj_dmN', 2) ?? 2))), dmOn = false;
     // 出目：止まったサイコロから順に、小さい順の並びの正しい所へ差し込む。合計はすべて止まってから
     $('dmRes').innerHTML = '<div class="sum"></div><div class="vs"></div>';
@@ -10022,7 +9987,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v261'; let touched = false, busy = false;
+    const cur = 'v262'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
