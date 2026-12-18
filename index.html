@@ -1941,11 +1941,11 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 /* 個数・合計の欄は卓の面そのものに置く（卓と同じ遠近で、奥が細くなる） */
 .tbl .tboard > .dmres,.tbl .tboard > .dmcnt{bottom:auto;right:auto;transform:translateZ(1px);z-index:3;background:rgba(4,10,18,.42);border:0;box-shadow:inset 0 4px 9px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06)} /* 卓に彫り込んだ溝 */
 /* 溝から少し出っ張った部品：ボタン・シークバー・数字・出目 */
-.tbl .tboard > .dmcnt button{position:relative;top:-2px;background:linear-gradient(#9a8fc0,#6b5f92);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #2c2440,0 4px 5px rgba(0,0,0,.55)} /* 暗い部屋でも見やすい明るめのラベンダー */
+.tbl .tboard > .dmcnt button{position:relative;top:-3px;background:linear-gradient(#9a8fc0,#6b5f92);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),-.6px 1.5px 0 #3a3054,-1.2px 3px 0 #352b4d,-1.8px 4.5px 0 #2c2440,-2.2px 5.5px 0 #2c2440,-2px 7px 6px rgba(0,0,0,.55)} /* 右側にあるので、手前の面に加えて左の側面も見える。少し背を高く */ /* 暗い部屋でも見やすい明るめのラベンダー */
 /* −／＋：文字ではなく線で、ボタンの真ん中に。浮いたボタンに彫り込んだ溝にする */
 .tbl .dmcnt .pm::before,.tbl .dmcnt .pm.pl::after{content:'';position:absolute;left:50%;top:50%;width:44%;height:4px;margin:-2px 0 0 -22%;border-radius:2px;background:#251d38;box-shadow:inset 0 1px 1px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.4)}
 .tbl .dmcnt .pm.pl::after{width:4px;height:44%;margin:-22% 0 0 -2px}
-.tbl .tboard > .dmcnt button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 #2c2440,0 2px 3px rgba(0,0,0,.5)}
+.tbl .tboard > .dmcnt button:active{transform:translate(-1.6px,4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),-.6px 1.5px 0 #2c2440,-1px 2px 3px rgba(0,0,0,.5)}
 .tbl .tboard > .dmcnt input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd166 var(--p,20%),#5d6b7a var(--p,20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #0b1118,0 4px 6px rgba(0,0,0,.5)} /* 横棒も溝から浮き出る */
 .tbl .tboard > .dmcnt input::-webkit-slider-thumb{margin-top:-9px} /* 横棒の厚み（下の影）の分だけ上げて、見た目の真ん中に */
 .tbl .tboard > .dmcnt input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd166 var(--p,20%),#5d6b7a var(--p,20%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #0b1118,0 4px 6px rgba(0,0,0,.5)}
@@ -2276,7 +2276,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v270<br>2026/12/19 04:41</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v271<br>2026/12/19 04:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2495,7 +2495,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v270 ・ 2026/12/19 04:41</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v271 ・ 2026/12/19 04:42</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -10019,7 +10019,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v270'; let touched = false, busy = false;
+    const cur = 'v271'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
