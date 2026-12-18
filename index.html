@@ -2279,7 +2279,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v281<br>2026/12/19 05:04</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v282<br>2026/12/19 05:07</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2498,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v281 ・ 2026/12/19 05:04</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v282 ・ 2026/12/19 05:07</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8499,7 +8499,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     rg.addEventListener('input', () => setN(+rg.value)); $('dmMinus').onclick = e => { e.stopPropagation(); setN(dmN - 1); }; $('dmPlus').onclick = e => { e.stopPropagation(); setN(dmN + 1); }; rg.addEventListener('pointerdown', e => e.stopPropagation());
     // 振っている間：合計はでたらめに変わる（欄は消さない）。投げたあとも、全部止まるまで続ける
     DICE.onModeShake = () => { $('dmRoll').classList.add('on'); clearTimeout(pumpT); const r = $('dmRes'); r.classList.add('shk');
-      clearInterval(rollT); const sm = r.querySelector('.sum'); fin = false; if (dmN) { r.classList.add('on'); r.classList.remove('blank'); rolling2 = true; rollT = setInterval(() => { sm.textContent = dmN + Math.floor(Math.random() * (5 * dmN + 1)); }, 70); } };
+      clearInterval(rollT); const sm = r.querySelector('.sum'); sm.classList.remove('bl'); fin = false; if (dmN) { r.classList.add('on'); r.classList.remove('blank'); rolling2 = true; rollT = setInterval(() => { sm.textContent = dmN + Math.floor(Math.random() * (5 * dmN + 1)); }, 70); } };
     DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); $('dmRes').classList.remove('shk'); resWait(); }; // 投げたら、出目も合計も消す（出目のアイコンと同じ消え方）
     DICE.onModeRest = () => { if (dmOn) resShow(); };
     // サイコロモードでは、サイコロを同じ角度の透明な卓（ボタンや欄より手前）へ移す：持ち上げたサイコロが赤いボタンより前に出る
@@ -10025,7 +10025,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v281'; let touched = false, busy = false;
+    const cur = 'v282'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
