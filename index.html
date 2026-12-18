@@ -2276,7 +2276,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v269<br>2026/12/19 04:40</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v270<br>2026/12/19 04:41</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2495,7 +2495,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v269 ・ 2026/12/19 04:40</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v270 ・ 2026/12/19 04:41</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8386,7 +8386,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     }
     function loop() {
       if (raf) return; last = performance.now();
-      const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / .55; }); for (let i = 0; i < n; i++) step(dt / n); draw();
+      const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; const n = 6; gone.forEach(d => { d.gone += dt / 1.1; }); /* 消えるのは1.1秒 */ for (let i = 0; i < n; i++) step(dt / n); draw();
         if (shaking || gone.length || D.some(d => !d.rest)) raf = requestAnimationFrame(f);
         else { raf = 0; const h = mode ? 'onModeRest' : 'onRest'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } };
       raf = requestAnimationFrame(f);
@@ -10019,7 +10019,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v269'; let touched = false, busy = false;
+    const cur = 'v270'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
