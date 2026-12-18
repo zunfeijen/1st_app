@@ -1878,21 +1878,25 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmback{height:52px;padding:0 18px 0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}
 .tbl .dmback b{font-size:16px}
 .tbl .dmtitle{flex:1;text-align:center;color:#fff;font-size:22px;font-weight:900;letter-spacing:.15em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-.tbl .dmcnt{margin-left:auto;display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;pointer-events:auto}
-.tbl .dmcnt button{width:44px;height:44px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;font-weight:800;line-height:1}
-.tbl .dmcnt button:disabled{opacity:.3}
-.tbl .dmcnt b{min-width:34px;text-align:center;font-size:26px;font-weight:900;color:#ffd166}
-.tbl .dmcnt small{font-size:13px;margin-right:4px;color:#dfe7ef}
-.tbl .dmbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:stretch;gap:12px}
-.tbl .dmres{flex:1;min-height:70px;display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;pointer-events:auto;overflow:hidden}
-.tbl .dmres .hint{color:#bcc8d4;font-size:14px;font-weight:700}
-.tbl .dmres .sum{display:flex;flex-direction:column;align-items:center;font-size:34px;font-weight:900;line-height:1;color:#ffd166;min-width:58px}
+.tbl .dmbar{position:absolute;left:10px;right:10px;bottom:10px;height:80px}
+.tbl .dmroll{position:absolute;left:50%;bottom:0;width:210px;height:80px;margin-left:-105px;border-radius:18px;border:0;background:linear-gradient(#ef5a4c,#b8231b);color:#fff;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:.02em;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .08s}
+.tbl .dmroll small{display:block;font-size:10px;font-weight:700;opacity:.85;margin-top:3px;letter-spacing:0}
+/* 個数：音量のようなシークバー（右下） */
+.tbl .dmcnt{position:absolute;right:0;bottom:0;height:52px;width:min(250px,calc(50% - 125px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;pointer-events:auto}
+.tbl .dmcnt small{font-size:12px;font-weight:700;color:#dfe7ef;white-space:nowrap}
+.tbl .dmcnt b{min-width:26px;text-align:right;font-size:22px;font-weight:900;color:#ffd166}
+.tbl .dmcnt input{flex:1;min-width:0;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
+.tbl .dmcnt input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ffd166 var(--p,11%),rgba(255,255,255,.18) var(--p,11%))}
+.tbl .dmcnt input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ffd166 var(--p,11%),rgba(255,255,255,.18) var(--p,11%))}
+.tbl .dmcnt input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.tbl .dmcnt input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+/* 出目：右端に縦長 */
+.tbl .dmres{position:absolute;right:10px;top:10px;bottom:100px;width:86px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;pointer-events:auto;overflow:hidden}
+.tbl .dmres .sum{display:flex;flex-direction:column;align-items:center;font-size:32px;font-weight:900;line-height:1;color:#ffd166}
 .tbl .dmres .sum small{font-size:11px;color:#dfe7ef;margin-bottom:3px}
-.tbl .dmres .vs{display:flex;flex-wrap:wrap;gap:5px}
+.tbl .dmres .vs{flex:1;min-height:0;display:flex;flex-flow:column wrap;align-content:center;gap:5px}
 .tbl .dmres .vs i{display:block;width:28px;height:28px;border-radius:6px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tbl .dmres .vs i svg{display:block;width:100%;height:100%}
-.tbl .dmroll{width:160px;border-radius:16px;border:0;background:linear-gradient(#ef5a4c,#b8231b);color:#fff;font-size:26px;font-weight:900;line-height:1.1;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .08s}
-.tbl .dmroll small{display:block;font-size:10px;font-weight:700;opacity:.85;margin-top:3px}
 .tbl .dmroll.on{transform:scale(.95);filter:brightness(1.12)}
 .tbl .tdicebtn::after{content:'';position:absolute;top:-1px;bottom:-1px;left:100%;width:15px} /* 押せる範囲：見た目より右へ15px広く */
 .tbl .tdicebtn.row{flex-direction:row;padding:var(--dfm) 0;gap:var(--dfm);justify-content:center}
@@ -2210,7 +2214,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v239<br>2026/12/19 03:30</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v240<br>2026/12/19 03:32</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2429,7 +2433,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v239 ・ 2026/12/19 03:30</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v240 ・ 2026/12/19 03:32</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8213,7 +8217,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const { S, Bw } = lay, tw = $('tbl').offsetWidth, tt = $('dmTop'), bb = $('dmBar'); if (!tt || !bb) return;
       const a = tt.getBoundingClientRect(), b = bb.getBoundingClientRect();
       const yT = Math.max(...[[a.left, a.bottom], [a.right, a.bottom]].map(c => fr(...c)[1])), yB = Math.min(...[[b.left, b.top], [b.right, b.top]].map(c => fr(...c)[1])), ym = (yT + yB) / 2;
-      const [, ly0] = toLocalF(tw / 2, yT), [, ly1] = toLocalF(tw / 2, yB), [lx0] = toLocalF(14, ym), [lx1] = toLocalF(tw - 14, ym);
+      const rr = $('dmRes') ? $('dmRes').getBoundingClientRect() : null, xR = rr ? Math.min(...[[rr.left, rr.top], [rr.left, rr.bottom]].map(c => fr(...c)[0])) - 10 : tw - 14; // 右の出目の欄より左
+      const [, ly0] = toLocalF(tw / 2, yT), [, ly1] = toLocalF(tw / 2, yB), [lx0] = toLocalF(14, ym), [lx1] = toLocalF(Math.min(tw - 14, xR), ym);
       const x0 = Math.max(S * .6, lx0 + S * .3), x1 = Math.min(Bw - S * .6, lx1 - S * .3), y0 = ly0 + S * 1.1, y1 = ly1 - S * .2;
       box = { x0, x1, y0, y1, S, ob: { x0: -1e4, x1: -1e4, y0: -1e4, y1: -1e4 } };
       const hx = x0 + (x1 - x0) * .42, hy = (y0 + y1) / 2;
@@ -8377,25 +8382,28 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
     // サイコロモード：1〜10個を、ボタンを押して離すと全部いっしょに振る
     const ui = document.createElement('div'); ui.className = 'dmui'; ui.id = 'dmUI'; ui.hidden = true;
-    ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b>戻る</button>
-      <div class="dmcnt"><button type="button" id="dmMinus" aria-label="減らす">−</button><b id="dmN">2</b><small>個</small><button type="button" id="dmPlus" aria-label="増やす">＋</button></div></div>
-      <div class="dmbar" id="dmBar"><div class="dmres" id="dmRes"></div><button type="button" class="dmroll" id="dmRoll">振る<small>押して、離すと投げる</small></button></div>`;
+    ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b>戻る</button></div>
+      <div class="dmres" id="dmRes"></div>
+      <div class="dmbar" id="dmBar"><button type="button" class="dmroll" id="dmRoll">振る！！！<small>押して、離すと投げる</small></button>
+        <label class="dmcnt"><small>個数</small><input type="range" id="dmRange" min="1" max="10" step="1" value="2" aria-label="サイコロの数"><b id="dmN">2</b></label></div>`;
     $('tbl').appendChild(ui);
     let dmN = Math.max(1, Math.min(10, +store.get('mj_dmN', 2) || 2)), dmOn = false;
     const res = (t) => { $('dmRes').innerHTML = t; };
     const resShow = () => { const v = DICE.values(), sum = v.reduce((a, b) => a + b, 0);
       res(`<div class="sum"><small>合計</small>${sum}</div><div class="vs">${v.map(x => `<i>${face(x)}</i>`).join('')}</div>`); };
-    const setN = n => { dmN = Math.max(1, Math.min(10, n)); store.set('mj_dmN', dmN); $('dmN').textContent = dmN; $('dmMinus').disabled = dmN <= 1; $('dmPlus').disabled = dmN >= 10; DICE.setCount(dmN); res('<span class="hint">「振る」を押して、離すと投げる</span>'); };
-    DICE.onModeShake = () => { $('dmRoll').classList.add('on'); res('<span class="hint">振っています…</span>'); };
-    DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); res('<span class="hint">…</span>'); };
+    const resWait = () => res(`<div class="sum"><small>合計</small>–</div><div class="vs"></div>`);
+    const rg = $('dmRange'), fill = () => rg.style.setProperty('--p', ((dmN - 1) / 9 * 100) + '%');
+    const setN = n => { n = Math.max(1, Math.min(10, n | 0)); const ch = n !== DICE.values().length; dmN = n; store.set('mj_dmN', dmN); $('dmN').textContent = dmN; rg.value = dmN; fill(); DICE.setCount(dmN); if (ch) resWait(); };
+    rg.addEventListener('input', () => setN(+rg.value)); rg.addEventListener('pointerdown', e => e.stopPropagation());
+    DICE.onModeShake = () => { $('dmRoll').classList.add('on'); resWait(); };
+    DICE.onModeThrow = () => { $('dmRoll').classList.remove('on'); resWait(); };
     DICE.onModeRest = () => { if (dmOn) resShow(); };
     const enter = () => { setExt(false); closeMenu(); dmOn = true; $('tbl').classList.add('dmode'); ui.hidden = false;
       if (ui.animate && !reduced()) ui.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-      requestAnimationFrame(() => { setN(dmN); DICE.setMode(true); }); }; // 数を合わせてから、モードの置き場所へ並べる
+      requestAnimationFrame(() => { setN(dmN); resWait(); DICE.setMode(true); }); }; // 数を合わせてから、モードの置き場所へ並べる
     const leave = () => { dmOn = false; DICE.shakeAbort(); ui.hidden = true; $('tbl').classList.remove('dmode'); DICE.setMode(false); DICE.setCount(2); tableLayout(); requestAnimationFrame(show); };
     go.addEventListener('pointerdown', e => e.stopPropagation()); go.onclick = e => { e.stopPropagation(); enter(); };
     $('dmBack').onclick = e => { e.stopPropagation(); leave(); };
-    $('dmMinus').onclick = e => { e.stopPropagation(); setN(dmN - 1); }; $('dmPlus').onclick = e => { e.stopPropagation(); setN(dmN + 1); };
     ui.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.stopPropagation(); });
     const rb = $('dmRoll'); let ron = false;
     const rEnd = () => { if (!ron) return; ron = false; DICE.shakeEnd(); };
@@ -9902,7 +9910,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v239'; let touched = false, busy = false;
+    const cur = 'v240'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
