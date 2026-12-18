@@ -2172,7 +2172,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v229<br>2026/12/18 21:26</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v230<br>2026/12/18 21:28</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2391,7 +2391,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v229 ・ 2026/12/18 21:26</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v230 ・ 2026/12/18 21:28</b></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9777,22 +9777,25 @@ self.onmessage = async ev => {
   document.addEventListener('pointerdown', () => lockOri('landscape'), { once: true });
   // アプリの更新（ホーム画面に追加した版）：開いたとき・戻ってきたときに新しい版があるか確かめる。
   // まだ何も触っていないか手牌が空なら、そのまま読み込み直す。入力中なら卓の上に「タップで更新」を出す
+  let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v229'; let touched = false, busy = false;
+    const cur = 'v230'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
-    async function check() {
+    async function check(manual) {
       if (busy) return; busy = true;
       try {
         const t = await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/mahjong-(v\d+)/);
+        if (manual) { if (m && m[1] !== cur) { toast(`新しいバージョン（${m[1]}）に更新します`); setTimeout(go, 700); } else toast(`最新のバージョンです（${cur}）`); busy = false; return; }
         if (m && m[1] !== cur) {
           if (!touched || (!S.hand.length && S.win === null && !finOpen)) { go(); return; }
           let b = $('updBar'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'updBar'; b.className = 'updbar'; b.onclick = e => { e.stopPropagation(); go(); }; $('tbl').appendChild(b); }
           b.textContent = `新しいバージョン（${m[1]}）があります　タップで更新`;
         }
-      } catch (e) {} busy = false;
+      } catch (e) { if (manual) toast('確認できませんでした。通信を確かめてください'); } busy = false;
     }
+    updCheck = () => { toast('新しいバージョンを確認しています…'); check(true); };
     check(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   })();
   // 開発者モード：設定の「更新日時」を7回続けてタップで切り替え（スマホの開発者向けオプションと同じ方式）
@@ -9801,6 +9804,7 @@ self.onmessage = async ev => {
   ['roi', 'aiPanel'].forEach(id => { const c = $(id) && $(id).closest('.card'); if (c) c.classList.add('devonly'); }); // 認識の設定とAIの学習は開発者向け
   { let n = 0, t0 = 0; $('buildRow').onclick = () => { const now = Date.now(); n = now - t0 < 1500 ? n + 1 : 1; t0 = now;
       const on = document.body.classList.contains('dev');
+      if (n === 1) { if (updCheck) updCheck(); else toast('この版では更新を確かめられません'); }
       if (n >= 7) { n = 0; setDev(!on); toast(on ? '開発者モードをOFFにしました' : '開発者モードをONにしました'); }
       else if (n >= 3 && !on) toast(`あと${7 - n}回で開発者モード`); }; }
   $('devOff').onclick = () => { setDev(false); toast('開発者モードをOFFにしました'); };
