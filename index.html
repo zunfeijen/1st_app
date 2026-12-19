@@ -1926,10 +1926,16 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .tbl .dmui{position:absolute;inset:0;z-index:40;pointer-events:none}
 .tbl .tscene2{position:absolute;left:0;right:0;top:0;z-index:42;pointer-events:none}.tbl .tscene2[hidden]{display:none}.tbl .tscene2 .tboard2{background:none}.tbl .tscene2 .dhit{pointer-events:auto}
 .tbl .dmui[hidden]{display:none}
-.tbl .dmtop{position:absolute;left:10px;right:10px;top:9px;display:flex;align-items:center;gap:12px}
+.tbl .dmtop{position:absolute;left:10px;right:10px;top:9px;height:52px;display:flex;align-items:center;gap:12px}
 .tbl .dmui button{pointer-events:auto;font-family:inherit}
 .tbl .dmback{height:52px;padding:0 18px 0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(8,16,26,.88);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}
 .tbl .dmback b{font-size:16px}
+/* 戻る：卓の面に置いた、浮き出たボタン（画面の左にあるので右の側面も見える）。文字はボタンの面の真ん中 */
+.tbl .tboard > .dmback{position:absolute;transform:translateZ(1px);z-index:3;padding:0;border:0;border-radius:12px;justify-content:center;gap:5px;line-height:1;color:#f2f4f7;
+  background:linear-gradient(#5d626b,#3b3f46);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),.6px 1.5px 0 #2b2d32,1.2px 3px 0 #23252a,1.2px 4.5px 6px rgba(0,0,0,.55);text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+.tbl .tboard > .dmback b,.tbl .tboard > .dmback span{position:relative;top:-1px}
+.tbl .tboard > .dmback:active{transform:translateZ(1px) translate(1px,2.5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),.6px 1px 0 #23252a,1px 2px 3px rgba(0,0,0,.5)}
+.tbl:not(.dmode) .tboard > .dmback{display:none}
 .tbl .dmtitle{flex:1;text-align:center;color:#fff;font-size:22px;font-weight:900;letter-spacing:.15em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tbl .dmbar{position:absolute;left:10px;right:10px;bottom:6px;height:100px}
 /* 振る：卓の面から生えた円柱のボタン（卓と同じ角度で見下ろす）。押すと面の中へ沈む */
@@ -2300,7 +2306,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v291<br>2026/12/19 19:11</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v292<br>2026/12/19 19:33</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2519,7 +2525,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v291 ・ 2026/12/19 19:11</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v292 ・ 2026/12/19 19:33</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8485,7 +8491,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     db.addEventListener('click', e => e.stopPropagation()); db.addEventListener('contextmenu', e => e.preventDefault());
     // サイコロモード：1〜10個を、ボタンを押して離すと全部いっしょに振る
     const ui = document.createElement('div'); ui.className = 'dmui'; ui.id = 'dmUI'; ui.hidden = true;
-    ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b>戻る</button></div>
+    ui.innerHTML = `<div class="dmtop" id="dmTop"><button type="button" class="dmback" id="dmBack"><b>◀</b><span>戻る</span></button></div>
       <div class="dmres" id="dmRes"></div>
       <div class="dmbar" id="dmBar"><button type="button" class="dmroll" id="dmRoll" aria-label="振る"><svg viewBox="0 0 112 108" aria-hidden="true"><defs><linearGradient id="rlSide" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="rlTop" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#d94a3e"/><stop offset=".6" stop-color="#bd1f16"/><stop offset="1" stop-color="#8a0b04"/></radialGradient><linearGradient id="rlFlat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c92a1b"/><stop offset="1" stop-color="#ad1810"/></linearGradient><linearGradient id="rlBev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a1209"/><stop offset=".7" stop-color="#e2533f"/><stop offset="1" stop-color="#ee6f5d"/></linearGradient><linearGradient id="rlDish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e0a04"/><stop offset=".45" stop-color="#b8160c"/><stop offset=".85" stop-color="#ee3b2c"/><stop offset="1" stop-color="#ff6f5f"/></linearGradient><radialGradient id="rlHole" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="rlClip"><path d="M3.2 0H108.8V56.5A52.8 48.6 0 0 1 3.2 56.5Z"/></clipPath></defs><ellipse cx="56" cy="57" rx="55.5" ry="51" fill="url(#rlHole)"/><ellipse cx="56" cy="56.5" rx="52.8" ry="48.6" fill="#100404"/><g clip-path="url(#rlClip)"><g class="rlb"><path d="M4 49V56.5A52 47.8 0 0 0 108 56.5V49Z" fill="url(#rlSide)"/><ellipse cx="56" cy="49" rx="52" ry="47.8" fill="url(#rlTop)" stroke="#e86a5c" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="44" cy="32" rx="17" ry="8" fill="#fff" opacity=".07"/></g></g></svg></button>
         <div class="dmcnt"><button type="button" id="dmMinus" class="pm mi" aria-label="減らす"></button><input type="range" id="dmRange" min="0" max="10" step="1" value="2" aria-label="サイコロの数"><button type="button" id="dmPlus" class="pm pl" aria-label="増やす"></button><b id="dmN">2</b></div></div>`;
@@ -8545,7 +8551,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const pres = $('dmRes'), pcnt = ui.querySelector('.dmcnt');
     const placePanels = () => { // 画面の下の左右に見える位置を、卓の面の座標に直して置く
       const tw = $('tbl').offsetWidth, th = $('tbl').offsetHeight, yb = th - 8, yt = yb - 48;
-      [[pres, 10, tw / 2 - 74], [pcnt, tw / 2 + 74, tw - 10]].forEach(([el, xl, xr]) => {
+      [[pres, 10, tw / 2 - 74, yb, yt], [pcnt, tw / 2 + 74, tw - 10, yb, yt], [$('dmBack'), 44, 134, 61, 9]].forEach(([el, xl, xr, yb, yt]) => { // 戻るも卓の面に（画面の左上）
         if (el.parentElement !== $('tboard')) $('tboard').appendChild(el);
         const a = DICE.toBoard(xl, yb), b = DICE.toBoard(xr, yb), c = DICE.toBoard((xl + xr) / 2, yt); if (!a || !b || !c) return;
         Object.assign(el.style, { left: a[0] + 'px', width: (b[0] - a[0]) + 'px', top: c[1] + 'px', height: (a[1] - c[1]) + 'px' }); });
@@ -10064,7 +10070,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v291'; let touched = false, busy = false;
+    const cur = 'v292'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
