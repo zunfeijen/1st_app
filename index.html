@@ -1902,6 +1902,27 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 @keyframes dmSpin{to{transform:rotate(360deg)}}
 .tbl .dmdisco .flash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.12),transparent 60%);animation:dmPulse 1.6s ease-in-out infinite}
 @keyframes dmPulse{0%,100%{opacity:.3}50%{opacity:1}}
+/* 合計の欄：タップで自動ゾロ目モード */
+.tbl .tboard > .dmres{pointer-events:auto;cursor:pointer}
+.tbl .tboard > .dmres.auto{box-shadow:inset 0 4px 9px rgba(0,0,0,.6),0 0 0 2px #ffd166,0 0 14px rgba(255,209,102,.8);animation:dmAuto 1s ease-in-out infinite}
+.tbl .tboard > .dmres.auto::before{content:'AUTO';position:absolute;right:8px;top:3px;font-size:10px;font-weight:900;letter-spacing:.1em;color:#ffd166;text-shadow:0 0 6px rgba(255,209,102,.9)}
+@keyframes dmAuto{50%{box-shadow:inset 0 4px 9px rgba(0,0,0,.6),0 0 0 2px #ffe9a8,0 0 24px rgba(255,209,102,1)}}
+/* ゾロ目の演出 */
+.tbl .dmzoro{position:absolute;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.tbl .dmzoro .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95),rgba(255,120,240,.5) 35%,transparent 72%);animation:zFlash .7s ease-out both}
+@keyframes zFlash{0%{opacity:1}100%{opacity:0}}
+.tbl .dmzoro .rg{position:absolute;left:50%;top:45%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 18px #ff3fd8,inset 0 0 18px #00e5ff;animation:zRing .9s ease-out both}
+@keyframes zRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(18);opacity:0}}
+.tbl .dmzoro i{position:absolute;left:50%;top:45%;border-radius:2px;animation:zBurst 1.6s cubic-bezier(.15,.7,.3,1) both}
+@keyframes zBurst{0%{transform:translate(0,0) rotate(0);opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--r));opacity:0}}
+.tbl .dmzoro .tx{position:absolute;left:50%;top:40%;font-size:68px;font-weight:900;color:#fff;white-space:nowrap;letter-spacing:.04em;
+  text-shadow:0 0 8px #fff,0 0 22px #ff3fd8,0 0 44px #00e5ff,0 5px 0 #b0106e;animation:zPop 2.7s cubic-bezier(.2,1.5,.4,1) both,zHue .35s linear infinite}
+@keyframes zPop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-14deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.3) rotate(5deg);opacity:1}22%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}30%,70%{transform:translate(-50%,-50%) scale(1.06) rotate(0)}85%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+@keyframes zHue{to{filter:hue-rotate(360deg)}}
+.tbl.zoro .dmdisco .beam{animation-duration:1.4s}.tbl.zoro .dmdisco .beam.b2{animation-duration:2s}.tbl.zoro .dmdisco .flash{animation-duration:.2s}.tbl.zoro .dmdisco .dots{animation-duration:6s}
+.tbl.zoro .tmat::before{animation-duration:.6s!important;opacity:.9!important}
+.tbl .dmres.zoro .sum{animation:zHue .3s linear infinite,zBeat .35s ease-in-out infinite}
+@keyframes zBeat{50%{transform:scale(1.35)}}
 .tbl .dmui{position:absolute;inset:0;z-index:40;pointer-events:none}
 .tbl .tscene2{position:absolute;left:0;right:0;top:0;z-index:42;pointer-events:none}.tbl .tscene2[hidden]{display:none}.tbl .tscene2 .tboard2{background:none}.tbl .tscene2 .dhit{pointer-events:auto}
 .tbl .dmui[hidden]{display:none}
@@ -1939,7 +1960,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 @keyframes sumBlink{0%{opacity:0}12%{opacity:1}38%{opacity:1}50%{opacity:0}70%{opacity:0}80%,100%{opacity:1}}
 .tbl .dmres .sum{flex:none;min-width:34px;text-align:center;font-size:24px;font-weight:900;line-height:1;color:#ffd166;position:relative;top:-2px}
 .tbl .dmres .vs{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:3px}
-.tbl .dmres .vs i{display:block;flex:0 1 26px;min-width:0;aspect-ratio:1;max-height:26px;border-radius:5px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.tbl .dmres .vs i{display:block;flex:none;width:var(--isz,26px);height:var(--isz,26px);border-radius:5px;background:#f7f7f4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 /* 個数・合計の欄は卓の面そのものに置く（卓と同じ遠近で、奥が細くなる） */
 .tbl .tboard > .dmres,.tbl .tboard > .dmcnt{bottom:auto;right:auto;transform:translateZ(1px);z-index:3;background:rgba(4,10,18,.42);border:0;box-shadow:inset 0 4px 9px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06)} /* 卓に彫り込んだ溝 */
 /* 溝から少し出っ張った部品：ボタン・シークバー・数字・出目 */
@@ -2279,7 +2300,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v287<br>2026/12/19 17:36</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v288<br>2026/12/19 17:53</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2519,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v287 ・ 2026/12/19 17:36</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v288 ・ 2026/12/19 17:53</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8482,8 +8503,27 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       if (add === null) { [...vs.children].forEach(e => { if (!e.classList.contains('fo')) e.remove(); }); tgt.forEach(x => vs.appendChild(icon(x, false))); cur = tgt.slice(); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; } // ぶつかって目が変わった：並べ直す
       if (add.length) { const v = Math.min(...add), k = cur.findIndex(c => c > v), live = [...vs.children].filter(e => !e.classList.contains('fo') && !e.classList.contains('out')); vs.insertBefore(icon(v, true), k < 0 ? null : live[k]); cur.splice(k < 0 ? cur.length : k, 0, v); lastT = performance.now(); pumpT = setTimeout(pump, 100); return; }
       if (allIn && cur.length && !fin) { fin = true; const r = $('dmRes'), sm = r.querySelector('.sum'), total = cur.reduce((a, b) => a + b, 0); // 合計は最後
-        if (rolling2) { clearInterval(rollT); rolling2 = false; r.classList.add('blank'); lastT = performance.now(); setTimeout(() => { sm.textContent = total; r.classList.remove('blank'); blink(); }, 200); } // でたらめ表示 → 0.2秒消灯 → 確定
-        else { sm.textContent = total; r.classList.add('on'); blink(); lastT = performance.now(); } } };
+        if (rolling2) { clearInterval(rollT); rolling2 = false; r.classList.add('blank'); lastT = performance.now(); setTimeout(() => { sm.textContent = total; r.classList.remove('blank'); blink(); afterFinal(); }, 200); } // でたらめ表示 → 0.2秒消灯 → 確定
+        else { sm.textContent = total; r.classList.add('on'); blink(); lastT = performance.now(); afterFinal(); } } };
+    // ゾロ目：脳汁が出る演出
+    const zfx = document.createElement('div'); zfx.className = 'dmzoro'; ui.appendChild(zfx);
+    const zoroFx = () => {
+      zfx.innerHTML = ''; const fl = document.createElement('div'); fl.className = 'fl'; zfx.appendChild(fl);
+      for (let i = 0; i < 3; i++) { const rg = document.createElement('div'); rg.className = 'rg'; rg.style.animationDelay = i * .12 + 's'; zfx.appendChild(rg); }
+      for (let i = 0; i < 90; i++) { const q = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 140 + Math.random() * 380;
+        q.style.cssText = `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d * .75 - 60}px;--r:${Math.random() * 1080 - 540}deg;background:hsl(${Math.random() * 360},100%,62%);animation-delay:${Math.random() * .15}s;width:${5 + Math.random() * 7}px;height:${8 + Math.random() * 10}px`; zfx.appendChild(q); }
+      const t = document.createElement('div'); t.className = 'tx'; t.textContent = 'ゾロ目！！'; zfx.appendChild(t);
+      $('tbl').classList.add('zoro'); $('dmRes').classList.add('zoro'); try { navigator.vibrate && navigator.vibrate([70, 40, 70, 40, 160]); } catch (e) {}
+      clearTimeout(zfx._t); zfx._t = setTimeout(() => { zfx.innerHTML = ''; $('tbl').classList.remove('zoro'); $('dmRes').classList.remove('zoro'); }, 2800); };
+    // 自動ゾロ目モード：合計の欄をタップで開始。ゾロ目が出るまで自動で振り続ける（0.5秒長押ししてから振る）。画面のどこかをタップで解除
+    let autoZ = false, autoT = 0;
+    const setAuto = on => { autoZ = on; clearTimeout(autoT); $('dmRes').classList.toggle('auto', on); };
+    const autoRoll = () => { if (!autoZ || !dmOn || ron) return; DICE.shakeStart(); autoT = setTimeout(() => { if (dmOn) DICE.shakeEnd(); }, 500); };
+    const afterFinal = () => { const v = DICE.values(), zoro = v.length >= 2 && v.every(x => x === v[0]);
+      if (zoro) { zoroFx(); if (autoZ) setAuto(false); } else if (autoZ) { clearTimeout(autoT); autoT = setTimeout(autoRoll, 700); } };
+    $('dmRes').addEventListener('pointerdown', e => { e.stopPropagation(); if (autoZ) { setAuto(false); return; } if (dmN < 2) { toast('サイコロが2個以上のときに使えます'); return; }
+      setAuto(true); toast('自動ゾロ目モード：ゾロ目が出るまで振り続けます（画面をタップで解除）'); if (!rolling2 && fin) autoRoll(); else if (!rolling2 && !DICE.values().length) autoRoll(); });
+    document.addEventListener('pointerdown', e => { if (autoZ && !e.target.closest('#dmRes')) setAuto(false); }, true);
     const blink = () => { const sm = $('dmRes').querySelector('.sum'); sm.classList.remove('bl'); void sm.offsetWidth; sm.classList.add('bl'); }; // 確定したら、点いて・消えて・また点いたまま
     const resWait = (keepSum) => { clearTimeout(pumpT); fin = false; if (!keepSum) { $('dmRes').classList.remove('on'); clearInterval(rollT); rolling2 = false; } [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); e.addEventListener('animationend', () => e.remove(), { once: true }); setTimeout(() => e.remove(), 600); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
@@ -8510,13 +8550,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       [[pres, 10, tw / 2 - 74], [pcnt, tw / 2 + 74, tw - 10]].forEach(([el, xl, xr]) => {
         if (el.parentElement !== $('tboard')) $('tboard').appendChild(el);
         const a = DICE.toBoard(xl, yb), b = DICE.toBoard(xr, yb), c = DICE.toBoard((xl + xr) / 2, yt); if (!a || !b || !c) return;
-        Object.assign(el.style, { left: a[0] + 'px', width: (b[0] - a[0]) + 'px', top: c[1] + 'px', height: (a[1] - c[1]) + 'px' }); }); };
+        Object.assign(el.style, { left: a[0] + 'px', width: (b[0] - a[0]) + 'px', top: c[1] + 'px', height: (a[1] - c[1]) + 'px' }); });
+      { const vs = pres.querySelector('.vs'); if (vs && vs.clientWidth) pres.style.setProperty('--isz', Math.min(26, (vs.clientWidth - 9 * 3) / 10) + 'px'); } }; // アイコンは10個入る大きさに固定（途中で大きさが変わらない）
     const sync2 = () => { if (sc2.hidden) return; sc2.style.cssText = $('tscene').style.cssText; $('tboard2').style.cssText = $('tboard').style.cssText; placePanels(); };
     DICE.onModePlace = sync2;
     const enter = () => { setExt(false); closeMenu(); dmOn = true; $('tbl').classList.add('dmode'); ui.hidden = false; sc2.hidden = false; sync2(); if ($('tDice')) $('tboard2').appendChild($('tDice'));
       if (ui.animate && !reduced()) ui.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
       requestAnimationFrame(() => { setN(dmN); resWait(); DICE.setMode(true); requestAnimationFrame(() => requestAnimationFrame(() => DICE.tossIn())); }); }; // 入ったら、全部のサイコロを投げ込んで卓に転がす // 数を合わせてから、モードの置き場所へ並べる
-    const leave = () => { dmOn = false; DICE.shakeAbort(); clearInterval(rollT); rolling2 = false; $('dmRes').classList.remove('shk'); $('dmRoll').classList.remove('on'); ui.hidden = true; sc2.hidden = true; if ($('tDice')) $('tboard').appendChild($('tDice')); $('tbl').classList.remove('dmode'); DICE.setMode(false); DICE.setCount(2); tableLayout(); requestAnimationFrame(show); };
+    const leave = () => { dmOn = false; setAuto(false); DICE.shakeAbort(); clearInterval(rollT); rolling2 = false; $('dmRes').classList.remove('shk'); $('dmRoll').classList.remove('on'); ui.hidden = true; sc2.hidden = true; if ($('tDice')) $('tboard').appendChild($('tDice')); $('tbl').classList.remove('dmode'); DICE.setMode(false); DICE.setCount(2); tableLayout(); requestAnimationFrame(show); };
     go.addEventListener('pointerdown', e => e.stopPropagation()); go.onclick = e => { e.stopPropagation(); enter(); };
     $('dmBack').onclick = e => { e.stopPropagation(); leave(); };
     ui.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.stopPropagation(); });
@@ -10025,7 +10066,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v287'; let touched = false, busy = false;
+    const cur = 'v288'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
