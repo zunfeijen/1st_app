@@ -2279,7 +2279,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v286<br>2026/12/19 17:32</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v287<br>2026/12/19 17:36</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2498,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v286 ・ 2026/12/19 17:32</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v287 ・ 2026/12/19 17:36</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8203,7 +8203,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       const pl = w => { const t = dot(w, nb) / dn, x = w[0] - dv[0] * t, y = w[1] - dv[1] * t, z = w[2] - dv[2] * t; return [x * k, (y * ca - z * sa) * k]; };
       const pr = w => { const q = pl(w); return [Cpx / 2 + q[0], Cpx / 2 + q[1]]; }; // 卓の面の座標 → 画面に向けた板の座標
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, Cpx, Cpx); ctx.lineJoin = 'round';
-      const shade = n => .74 + .26 * Math.max(0, dot(n, LIGHT)) - .06 * Math.max(0, -dot(n, LIGHT));
+      const shade = n => mode ? .64 + .36 * Math.max(0, dot(n, LIGHT)) - .1 * Math.max(0, -dot(n, LIGHT)) : .74 + .26 * Math.max(0, dot(n, LIGHT)) - .06 * Math.max(0, -dot(n, LIGHT)); // サイコロモードは側面の陰を少し強く
       POLY.forEach(pg => { const nw = mv(M, pg.n); if (dot(nw, dv) <= 0) return; // 裏を向いた面は描かない
         const l = shade(nw), c = Math.round(255 * Math.min(1, l)), col = `rgb(${c},${c},${Math.round(c * .985)})`;
         ctx.beginPath(); pg.pts.forEach((p, i) => { const q = pr(mv(M, p)); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
@@ -8328,7 +8328,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         d.el.style.transform = `translate3d(${d.p[0] - S * .95}px,${d.p[1] - S * .95}px,${d.p[2]}px) rotateX(${-RXr}rad)`; drawDie(d, M); // 板は画面の方を向けて、その上に立体を描く
         d.el._hit.style.transform = `translate3d(${d.p[0] - S * 1.5}px,${d.p[1] - S * 1.5}px,${d.p[2] + S / 2 + 1}px)`;
         const h = Math.max(0, d.p[2] - S / 2), sc = 1 + h / (S * 3);
-        d.sh.style.transform = `translate3d(${d.p[0] - S * .6}px,${d.p[1] - S * .6}px,1px) scale(${sc})`; d.sh.style.opacity = Math.max(.15, .5 - h / (S * 8));
+        d.sh.style.transform = `translate3d(${d.p[0] - S * .6}px,${d.p[1] - S * .6}px,1px) scale(${sc})`; d.sh.style.opacity = Math.min(1, Math.max(.15, .5 - h / (S * 8)) * (mode ? 1.5 : 1)); // サイコロモードは影を1.5倍の濃さに
         const sp = d.sh._sp; sp.style.transform = `translate3d(${d.p[0] - S * 1.7}px,${d.p[1] - S * 1.7}px,.5px)`; sp.classList.toggle('on', !!(mode && d.lit)); });
     }
     function topValue(d) { const M = qmat(d.q); let best = -2, v = 1; FACES.forEach(f => { const z = mv(M, f.n)[2]; if (z > best) { best = z; v = f.v; } }); return v; }
@@ -10025,7 +10025,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v286'; let touched = false, busy = false;
+    const cur = 'v287'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
