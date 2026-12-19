@@ -2300,7 +2300,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v289<br>2026/12/19 17:57</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v290<br>2026/12/19 18:20</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2519,7 +2519,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v289 ・ 2026/12/19 17:57</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v290 ・ 2026/12/19 18:20</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8514,15 +8514,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         q.style.cssText = `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d * .75 - 60}px;--r:${Math.random() * 1080 - 540}deg;background:hsl(${Math.random() * 360},100%,62%);animation-delay:${Math.random() * .15}s;width:${5 + Math.random() * 7}px;height:${8 + Math.random() * 10}px`; zfx.appendChild(q); }
       $('tbl').classList.add('zoro'); $('dmRes').classList.add('zoro'); try { navigator.vibrate && navigator.vibrate([70, 40, 70, 40, 160]); } catch (e) {}
       clearTimeout(zfx._t); zfx._t = setTimeout(() => { zfx.innerHTML = ''; $('tbl').classList.remove('zoro'); $('dmRes').classList.remove('zoro'); }, 2800); };
-    // 自動ゾロ目モード：合計の欄をタップで開始。ゾロ目が出るまで自動で振り続ける（0.5秒長押ししてから振る）。画面のどこかをタップで解除
+    // 自動ゾロ目モード：合計の欄をタップで開始。ゾロ目が出るまで自動で振り続ける（0.5秒長押ししてから振る）。合計の欄か戻るボタンで解除
     let autoZ = false, autoT = 0;
     const setAuto = on => { autoZ = on; clearTimeout(autoT); $('dmRes').classList.toggle('auto', on); };
     const autoRoll = () => { if (!autoZ || !dmOn || ron) return; DICE.shakeStart(); autoT = setTimeout(() => { if (dmOn) DICE.shakeEnd(); }, 500); };
     const afterFinal = () => { const v = DICE.values(), zoro = v.length >= 2 && v.every(x => x === v[0]);
       if (zoro) { zoroFx(); if (autoZ) setAuto(false); } else if (autoZ) { clearTimeout(autoT); autoT = setTimeout(autoRoll, 700); } };
     $('dmRes').addEventListener('pointerdown', e => { e.stopPropagation(); if (autoZ) { setAuto(false); return; } if (dmN < 2) { toast('サイコロが2個以上のときに使えます'); return; }
-      setAuto(true); toast('自動ゾロ目モード：ゾロ目が出るまで振り続けます（画面をタップで解除）'); if (!rolling2 && fin) autoRoll(); else if (!rolling2 && !DICE.values().length) autoRoll(); });
-    document.addEventListener('pointerdown', e => { if (autoZ && !e.target.closest('#dmRes')) setAuto(false); }, true);
+      setAuto(true); toast('自動ゾロ目モード：ゾロ目が出るまで振り続けます（合計の欄か戻るで解除）'); if (!rolling2 && fin) autoRoll(); else if (!rolling2 && !DICE.values().length) autoRoll(); });
     const blink = () => { const sm = $('dmRes').querySelector('.sum'); sm.classList.remove('bl'); void sm.offsetWidth; sm.classList.add('bl'); }; // 確定したら、点いて・消えて・また点いたまま
     const resWait = (keepSum) => { clearTimeout(pumpT); fin = false; if (!keepSum) { $('dmRes').classList.remove('on'); clearInterval(rollT); rolling2 = false; } [...$('dmRes').querySelectorAll('.vs i')].forEach(e => { e.classList.remove('new'); e.classList.add('fo'); e.addEventListener('animationend', () => e.remove(), { once: true }); setTimeout(() => e.remove(), 600); }); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
@@ -10065,7 +10064,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v289'; let touched = false, busy = false;
+    const cur = 'v290'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
