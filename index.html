@@ -2279,7 +2279,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v283<br>2026/12/19 17:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v284<br>2026/12/19 17:22</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2498,7 +2498,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v283 ・ 2026/12/19 17:17</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v284 ・ 2026/12/19 17:22</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -8245,7 +8245,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       for (let k = 0; k < N; k++) addDie(k);
     }
     function tossIn(list) { if (!box) return; const S = box.S;
-      list.forEach((d, i) => { d.thrown = true; d.rest = false; d.lit = false; d.settle = 0; d.age = 0;
+      list.forEach((d, i) => { d.thrown = true; d.rest = false; d.lit = false; d.litTok = (d.litTok || 0) + 1; d.settle = 0; d.age = 0;
         d.p = [box.x1 - S * .8 - (i % 3) * S * 1.6, box.y0 + S + (box.y1 - box.y0 - 2 * S) * ((i * .37 + .2) % 1), S * 2.6]; d.v = [-rnd(380, 620), rnd(-120, 120), rnd(80, 220)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; });
       draw(); loop(); }
     function setCount(n) { // 数を変える（増えた分は置き場所に置く）
@@ -8334,7 +8334,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     function topValue(d) { const M = qmat(d.q); let best = -2, v = 1; FACES.forEach(f => { const z = mv(M, f.n)[2]; if (z > best) { best = z; v = f.v; } }); return v; }
     function throwDice() {
       if (!box) return; { const h = mode ? 'onModeThrow' : 'onThrow'; if (typeof DICE !== 'undefined' && DICE[h]) DICE[h](); } // ボタンの出目も消す（卓のサイコロを直接投げたときも同じ）
-      D.forEach((d, k) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0; d.lit = false;
+      D.forEach((d, k) => { d.thrown = true; d.rest = false; d.settle = 0; d.age = 0; d.lit = false; d.litTok = (d.litTok || 0) + 1;
         const o = off(k, 'h'), hm = shC ? [shC[0] + o[0], shC[1] + o[1]] : mode ? [box.cx + o[0], box.cy + o[1]] : d.home, f = mode ? 1.7 : 1; d.p = [hm[0] + rnd(-4, 4), hm[1] + (k % 2 ? 6 : -6), box.S * 1.6];
         d.v = [rnd(120, 300) * f * (mode && Math.random() < .5 ? -1 : 1), rnd(-110, 110) * f, rnd(260, 400)]; d.w = [rnd(-22, 22), rnd(-22, 22), rnd(-10, 10)]; }); // サイコロモードは真ん中から左右どちらへも
       shC = null; loop();
@@ -8374,7 +8374,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
             const ax = cross(best, [0, 0, 1]), sn = Math.hypot(...ax), ang = Math.asin(Math.min(1, sn));
             if (sn > 1e-4) { const t = Math.min(1, dt * 10), hh = ang * t / 2, s2 = Math.sin(hh) / sn; d.q = qnorm(qmul([Math.cos(hh), ax[0] * s2, ax[1] * s2, ax[2] * s2], d.q)); }
             d.p[2] += (S / 2 - d.p[2]) * Math.min(1, dt * 10);
-            if (d.settle > .35 && ang < .01) { d.rest = true; d.p[2] = S / 2; d.v = [0, 0, 0]; d.w = [0, 0, 0]; if (mode) { d.lit = true; if (DICE.onDieRest) DICE.onDieRest(); } } } // 止まった順にスポットライト // 1つ止まるたびに知らせる（サイコロモード）
+            if (d.settle > .35 && ang < .01) { d.rest = true; d.p[2] = S / 2; d.v = [0, 0, 0]; d.w = [0, 0, 0]; if (mode) { const tk = d.litTok = (d.litTok || 0) + 1; setTimeout(() => { if (d.litTok === tk && d.rest && mode) { d.lit = true; draw(); } }, 500); if (DICE.onDieRest) DICE.onDieRest(); } } } // 止まった順に、0.5秒おいてスポットライト // 1つ止まるたびに知らせる（サイコロモード）
           else d.settle = 0;
         }
         // 回転を進める
@@ -8395,7 +8395,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       raf = requestAnimationFrame(f);
     }
     // 左のサイコロボタンから：押している間は振り、離すと投げる。止まったら出目を知らせる
-    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.lit = false; d.p0 = d.p.slice(); d.q0 = d.q.slice(); }); const h = mode ? 'onModeShake' : 'onShake'; if (DICE[h]) DICE[h](); loop(); }
+    function shakeStart() { if (!box) return; shaking = true; shT = 0; shC = null; D.forEach(d => { d.rest = false; d.lit = false; d.litTok = (d.litTok || 0) + 1; d.p0 = d.p.slice(); d.q0 = d.q.slice(); }); const h = mode ? 'onModeShake' : 'onShake'; if (DICE[h]) DICE[h](); loop(); }
     function shakeAbort() { if (!shaking) return; shaking = false; D.forEach(d => { if (d.p0) d.p = d.p0.slice(); if (d.q0) d.q = d.q0.slice(); d.v = [0, 0, 0]; d.w = [0, 0, 0]; d.rest = true; d.lit = mode; }); draw(); } // 振るのをやめて元へ戻す（投げない）
     function setMode(on) { mode = !!on; D.forEach(d => { d.thrown = false; d.rest = true; d.v = [0, 0, 0]; d.w = [0, 0, 0]; }); if (lastL) layout(...lastL); }
     function shakeEnd() { if (!shaking) return; shaking = false; throwDice(); }
@@ -10025,7 +10025,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v283'; let touched = false, busy = false;
+    const cur = 'v284'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
