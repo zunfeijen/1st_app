@@ -2306,7 +2306,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v296<br>2026/12/19 19:47</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v297<br>2026/12/22 02:31</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2525,7 +2525,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v296 ・ 2026/12/19 19:47</b></div>
+    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v297 ・ 2026/12/22 02:31</b></div>
     <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
   </div>
 </div>
@@ -10065,12 +10065,19 @@ self.onmessage = async ev => {
   // 設定シート
   new MutationObserver(() => { orient(); }).observe($('fin'), { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('pointerdown', () => lockOri('landscape'), { once: true });
+  // 左上の表示：枠の中の空いた所をタップしても、近い項目（場・本場・ドラ）が反応する（項目どうしの中間で3つに分ける）
+  $('tinfo').addEventListener('click', e => {
+    if (e.target.closest('button, .tile')) return; const ti = $('tinfo'), ba = $('tBaW'), hb = $('tHbBtn'), dr = ti.querySelector('.drow'); if (!ba || !hb || !dr) return;
+    e.stopPropagation(); const q = loc(e), A = lrect(ba), H = lrect(hb), Dr = lrect(dr), r1b = Math.max(A.bottom, H.bottom);
+    let k; if (Dr.top >= r1b - 2) { k = q.y > (r1b + Dr.top) / 2 ? 'd' : (q.x < (A.right + H.left) / 2 ? 'b' : 'h'); } // ドラが下の段にあるとき
+    else k = q.x < (A.right + H.left) / 2 ? 'b' : q.x < (H.right + Dr.left) / 2 ? 'h' : 'd';
+    if (k === 'b') ba.click(); else if (k === 'h') hb.click(); else { const pl = ti.querySelector('.plus'); if (pl) pl.click(); } });
   // アプリの更新（ホーム画面に追加した版）：開いたとき・戻ってきたときに新しい版があるか確かめる。
   // まだ何も触っていないか手牌が空なら、そのまま読み込み直す。入力中なら卓の上に「タップで更新」を出す
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v296'; let touched = false, busy = false;
+    const cur = 'v297'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
