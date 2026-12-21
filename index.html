@@ -2314,7 +2314,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v301<br>2026/12/22 03:06</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v302<br>2026/12/22 03:09</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2533,7 +2533,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v301 ・ 2026/12/22 03:06</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v302 ・ 2026/12/22 03:09</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8481,7 +8481,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     DICE.onShake = () => { rolling = true; db.classList.add('spin'); }; // 振っている間（ボタンでも卓のサイコロの長押しでも）：前回の出目のまま回る
     DICE.onThrow = () => { rolling = true; db.classList.remove('spin'); db.classList.add('fade'); }; // 投げたら出目をフェードアウト（サイコロが止まる頃に消えきる＝目の無いサイコロ）。止まったら新しい出目を出す
     // 右へスワイプ：ボタンが伸びて、先に赤い「サイコロモード」のボタンが出る（左へスワイプ・ほかの所を押す・5秒で戻る）
-    const go = document.createElement('button'); go.type = 'button'; go.id = 'tDiceGo'; go.className = 'tdicego'; go.setAttribute('aria-label', 'サイコロモード'); go.innerHTML = '<svg viewBox="0 0 112 100" aria-hidden="true"><defs><linearGradient id="dgS" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="dgT" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#d94a3e"/><stop offset=".6" stop-color="#bd1f16"/><stop offset="1" stop-color="#8a0b04"/></radialGradient><pattern id="dgZ" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#151515"/><rect width="3.5" height="7" fill="#f2c200"/></pattern><radialGradient id="dgH" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="dgC"><path d="M9.2 0H102.8V55A46.8 36.9 0 0 1 9.2 55Z"/></clipPath></defs><ellipse cx="56" cy="55" rx="60.5" ry="47.7" fill="url(#dgZ)" stroke="#2a2a2a" stroke-width="1"/><ellipse cx="56" cy="55" rx="46.8" ry="36.9" fill="#100404"/><g clip-path="url(#dgC)"><g class="gb"><path d="M10 43V55A46 36.3 0 0 0 102 55V43Z" fill="url(#dgS)"/><ellipse cx="56" cy="43" rx="46" ry="36.3" fill="url(#dgT)" stroke="#e86a5c" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="45" cy="30" rx="15" ry="5.8" fill="#fff" opacity=".07"/></g></g></svg>'; const gw = document.createElement('div'); gw.className = 'tdicegow'; gw.appendChild(go); $('tbl').appendChild(gw); // サイコロモードの赤いボタンと同じ形。伸びた部分に付いていて、左から出てくる // 卓と同じ角度（38度傾けた面）から見下ろした円柱の押しボタン（黄黒の台座）
+    const go = document.createElement('button'); go.type = 'button'; go.id = 'tDiceGo'; go.className = 'tdicego'; go.setAttribute('aria-label', 'サイコロモード'); go.innerHTML = '<svg viewBox="0 0 112 100" aria-hidden="true"><defs><linearGradient id="dgS" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="dgT" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#d94a3e"/><stop offset=".6" stop-color="#bd1f16"/><stop offset="1" stop-color="#8a0b04"/></radialGradient><pattern id="dgZ" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#151515"/><rect width="5" height="10" fill="#f2c200"/></pattern><radialGradient id="dgH" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="dgC"><path d="M9.2 0H102.8V55A46.8 36.9 0 0 1 9.2 55Z"/></clipPath></defs><ellipse cx="56" cy="55" rx="60.5" ry="47.7" fill="url(#dgZ)" stroke="#2a2a2a" stroke-width="1"/><ellipse cx="56" cy="55" rx="46.8" ry="36.9" fill="#100404"/><g clip-path="url(#dgC)"><g class="gb"><path d="M10 43V55A46 36.3 0 0 0 102 55V43Z" fill="url(#dgS)"/><ellipse cx="56" cy="43" rx="46" ry="36.3" fill="url(#dgT)" stroke="#e86a5c" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="45" cy="30" rx="15" ry="5.8" fill="#fff" opacity=".07"/></g></g></svg>'; const gw = document.createElement('div'); gw.className = 'tdicegow'; gw.appendChild(go); $('tbl').appendChild(gw); // サイコロモードの赤いボタンと同じ形。伸びた部分に付いていて、左から出てくる // 卓と同じ角度（38度傾けた面）から見下ろした円柱の押しボタン（黄黒の台座）
     let extT = 0;
     let freeW = 70; const placeGo = () => { Object.assign(gw.style, { left: db.offsetLeft + 'px', top: db.offsetTop + 'px', width: freeW + 'px', height: db.offsetHeight + 'px' }); }; // 伸びたボタンの、サイコロより左の空き（その真ん中に赤いボタン）
     const setExt = open => { clearTimeout(extT);
@@ -10096,7 +10096,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v301'; let touched = false, busy = false;
+    const cur = 'v302'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
