@@ -727,7 +727,7 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov .cvbar.done .ok{background:linear-gradient(135deg,#3b82c4,#1d4f86);border-color:#3b82c4;min-width:96px}
 .camov .tilepop,.camov .fixbar,.camov .boxdel{z-index:45}
 /* 設定 */
-.sheet .buildrow{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.sheet .buildrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.sheet .buildrow .bvl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sheet .sheetbody{max-height:92%}
 
 /* 横向きのパネル：牌の絵を左、上の段に順位とタグ、下の段に向聴と受け入れ、右に％ */
@@ -960,7 +960,7 @@ body.rot #tbl{left:auto;width:auto;height:auto;transform:none}
 .tbl .thand .wwrap + .mg{margin-left:calc(var(--hw) * .1)}
 
 /* ===== テーマ ===== */
-.thchips{display:flex;flex-wrap:wrap;gap:8px}
+.thchips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;padding-bottom:2px}.thchips::-webkit-scrollbar{display:none}.thchips .thc{flex:none;white-space:nowrap} /* 横一列、横スワイプでスクロール */
 .thchips .thc{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-weight:700}
 .thchips .thc i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 .thchips .thc.on{border-color:#ffd166;background:rgba(255,209,102,.18)}
@@ -2262,6 +2262,8 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .sheet .seg{display:inline-flex;padding:2px;border-radius:9px;background:rgba(255,255,255,.1);flex:none}
 .sheet .seg button{min-width:58px;padding:6px 12px;border:0;border-radius:7px;background:transparent;color:#c9d6e3;font-weight:800;font-size:14px;box-shadow:none}
 .sheet .seg button.on{background:#fff;color:#14202c;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sheet .seg button[data-v="1"].on{background:#e0533f;color:#fff}.sheet .seg button[data-v="0"].on{background:#6b7d8f;color:#fff} /* 上がりの確認と同じ：ありは赤 */
+.sheet .srules .slt{display:flex;align-items:center;gap:10px}.sheet .srules .sicon{display:inline-flex;align-items:flex-end;gap:1px}.sheet .srules .sicon .tile.xs{width:16px;height:22px;padding:1px;box-shadow:0 1.5px 0 var(--bamboo),0 2px 3px rgba(0,0,0,.35)}.sheet .srules .sicon .side{display:inline-block;width:22px;height:16px;position:relative}.sheet .srules .sicon .side .tile{position:absolute;left:3px;top:-3px;transform:rotate(90deg)}
 .sheet .thchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:6px 12px 12px}
 .sheet .thchips .thc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 8px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.05);color:#e6edf3;font-size:11.5px;font-weight:700;line-height:1.2;box-shadow:none}
 .sheet .thchips .thc i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
@@ -2298,6 +2300,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 .sheet .sheetbody{padding-bottom:10px}
 .sheet .sheetbody .thchips{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .sheet .thchips .thc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sheet .sheetbody .thchips{display:flex!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}.sheet .sheetbody .thchips .thc{flex:none;width:78px;max-width:none} /* テーマは横一列、横スワイプでスクロール */
 #tbl #settingsSheet.intbl{position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;transform:none!important;z-index:200}
 .sheet.fit .sheetbody{transform-origin:50% 0;transform:translate(-50%,8px) scale(calc(var(--sS,1)*.97))}
 .sheet.fit.open .sheetbody{transform:translate(-50%,0) scale(var(--sS,1))}
@@ -2307,7 +2310,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v298<br>2026/12/22 02:37</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v299<br>2026/12/22 02:44</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2490,7 +2493,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <label class="camopt"><span>枠の見つけ方</span>
     <select id="netMode"><option value="1">学習モデル（新）</option><option value="0">従来の計算</option></select></label>
     </div>
-<div class="card">
+<div class="card devonly">
   <details>
     <summary class="sumbtn">認識の精度を上げる（お使いの牌を登録）</summary>
     <p style="font-size:13px;line-height:1.6;color:var(--ink)">
@@ -2526,8 +2529,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span>バージョン・更新日時</span><b>v298 ・ 2026/12/22 02:37</b></div>
-    <div class="card supd" id="updCard"><div class="label"><span>アプリ</span></div><div class="srow"><span class="sl">アップデート<small id="updSub">新しいバージョンを確かめる</small></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v299 ・ 2026/12/22 02:44</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8474,7 +8476,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     DICE.onShake = () => { rolling = true; db.classList.add('spin'); }; // 振っている間（ボタンでも卓のサイコロの長押しでも）：前回の出目のまま回る
     DICE.onThrow = () => { rolling = true; db.classList.remove('spin'); db.classList.add('fade'); }; // 投げたら出目をフェードアウト（サイコロが止まる頃に消えきる＝目の無いサイコロ）。止まったら新しい出目を出す
     // 右へスワイプ：ボタンが伸びて、先に赤い「サイコロモード」のボタンが出る（左へスワイプ・ほかの所を押す・5秒で戻る）
-    const go = document.createElement('button'); go.type = 'button'; go.id = 'tDiceGo'; go.className = 'tdicego'; go.setAttribute('aria-label', 'サイコロモード'); go.innerHTML = '<svg viewBox="0 0 112 100" aria-hidden="true"><defs><linearGradient id="dgS" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="dgT" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#d94a3e"/><stop offset=".6" stop-color="#bd1f16"/><stop offset="1" stop-color="#8a0b04"/></radialGradient><radialGradient id="dgH" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="dgC"><path d="M3.2 0H108.8V55A52.8 41.6 0 0 1 3.2 55Z"/></clipPath></defs><ellipse cx="56" cy="55.6" rx="55.5" ry="43.8" fill="url(#dgH)"/><ellipse cx="56" cy="55" rx="52.8" ry="41.6" fill="#100404"/><g clip-path="url(#dgC)"><g class="gb"><path d="M4 43V55A52 41 0 0 0 108 55V43Z" fill="url(#dgS)"/><ellipse cx="56" cy="43" rx="52" ry="41" fill="url(#dgT)" stroke="#e86a5c" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="44" cy="28" rx="17" ry="6.5" fill="#fff" opacity=".07"/></g></g></svg>'; const gw = document.createElement('div'); gw.className = 'tdicegow'; gw.appendChild(go); $('tbl').appendChild(gw); // サイコロモードの赤いボタンと同じ形。伸びた部分に付いていて、左から出てくる // 卓と同じ角度（38度傾けた面）から見下ろした円柱の押しボタン（黄黒の台座）
+    const go = document.createElement('button'); go.type = 'button'; go.id = 'tDiceGo'; go.className = 'tdicego'; go.setAttribute('aria-label', 'サイコロモード'); go.innerHTML = '<svg viewBox="0 0 112 100" aria-hidden="true"><defs><linearGradient id="dgS" x1="0" x2="1"><stop offset="0" stop-color="#5c0502"/><stop offset=".3" stop-color="#b7140a"/><stop offset=".55" stop-color="#e04a39"/><stop offset=".78" stop-color="#a8110a"/><stop offset="1" stop-color="#4b0302"/></linearGradient><radialGradient id="dgT" cx=".44" cy=".4" r=".8"><stop offset="0" stop-color="#d94a3e"/><stop offset=".6" stop-color="#bd1f16"/><stop offset="1" stop-color="#8a0b04"/></radialGradient><pattern id="dgZ" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#151515"/><rect width="3.5" height="7" fill="#f2c200"/></pattern><radialGradient id="dgH" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="dgC"><path d="M3.2 0H108.8V55A52.8 41.6 0 0 1 3.2 55Z"/></clipPath></defs><ellipse cx="56" cy="55" rx="55.4" ry="43.7" fill="url(#dgZ)" stroke="#2a2a2a" stroke-width=".8"/><ellipse cx="56" cy="55" rx="52.8" ry="41.6" fill="#100404"/><g clip-path="url(#dgC)"><g class="gb"><path d="M4 43V55A52 41 0 0 0 108 55V43Z" fill="url(#dgS)"/><ellipse cx="56" cy="43" rx="52" ry="41" fill="url(#dgT)" stroke="#e86a5c" stroke-opacity=".3" stroke-width=".8"/><ellipse cx="44" cy="28" rx="17" ry="6.5" fill="#fff" opacity=".07"/></g></g></svg>'; const gw = document.createElement('div'); gw.className = 'tdicegow'; gw.appendChild(go); $('tbl').appendChild(gw); // サイコロモードの赤いボタンと同じ形。伸びた部分に付いていて、左から出てくる // 卓と同じ角度（38度傾けた面）から見下ろした円柱の押しボタン（黄黒の台座）
     let extT = 0;
     let freeW = 70; const placeGo = () => { Object.assign(gw.style, { left: db.offsetLeft + 'px', top: db.offsetTop + 'px', width: freeW + 'px', height: db.offsetHeight + 'px' }); }; // 伸びたボタンの、サイコロより左の空き（その真ん中に赤いボタン）
     const setExt = open => { clearTimeout(extT);
@@ -10075,26 +10077,37 @@ self.onmessage = async ev => {
     if (k === 'b') ba.click(); else if (k === 'h') hb.click(); else { const pl = ti.querySelector('.plus'); if (pl) pl.click(); } });
   // アプリの更新（ホーム画面に追加した版）：開いたとき・戻ってきたときに新しい版があるか確かめる。
   // まだ何も触っていないか手牌が空なら、そのまま読み込み直す。入力中なら卓の上に「タップで更新」を出す
+  { const ls = document.querySelectorAll('#settingsSheet .srules .srow .sl'); // ルールの右にひと目で分かる絵：赤ドラ＝赤5筒、喰いタン＝鳴いた234萬
+    const put = (el, h) => { const tn = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) return; const row = document.createElement('span'); row.className = 'slt';
+      row.append(tn.textContent.trim()); const e = document.createElement('span'); e.className = 'sicon'; e.innerHTML = h; row.appendChild(e); el.replaceChild(row, tn); };
+    if (ls[0]) put(ls[0], tileHTML(35, 'xs'));
+    if (ls[1]) put(ls[1], `<span class="side">${tileHTML(1, 'xs')}</span>${tileHTML(2, 'xs')}${tileHTML(3, 'xs')}`); }
+  { const c = $('thChips'); let sx = null, sl = 0, moved = false; // テーマの列：マウスでもドラッグで横にスクロール（スマホは指でそのまま動く）
+    c.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; sx = e.clientX; sl = c.scrollLeft; moved = false; });
+    window.addEventListener('pointermove', e => { if (sx === null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 5) moved = true; c.scrollLeft = sl - dx; });
+    window.addEventListener('pointerup', () => { sx = null; });
+    c.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    c.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); }
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v298'; let touched = false, busy = false;
+    const cur = 'v299'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
-    const sub = (t, c) => { const e = $('updSub'); if (e) { e.textContent = t; e.style.color = c || ''; } };
+    const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
     async function check(manual) {
       if (busy) { if (manual) setTimeout(() => check(true), 300); return; } busy = true; // 自動の確認中に押されたら、終わってから確かめる
       try {
         const t = await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/mahjong-(v\d+)/);
-        if (manual) { if (m && m[1] !== cur) { sub(`新しいバージョン（${m[1]}）に更新します…`, '#ffd166'); toast(`新しいバージョン（${m[1]}）に更新します`); setTimeout(go, 700); } else { sub(`✓ 最新のバージョンです（${cur}）`, '#7ee2a8'); toast(`最新のバージョンです（${cur}）`); } busy = false; return; }
+        if (manual) { if (m && m[1] !== cur) { sub(`${m[1]}に更新…`, '#ffd166'); toast(`新しいバージョン（${m[1]}）に更新します`); setTimeout(go, 700); } else { sub('✓ 最新です', '#7ee2a8'); toast(`最新のバージョンです（${cur}）`); } busy = false; return; }
         if (m && m[1] !== cur) {
           if (!touched || (!S.hand.length && S.win === null && !finOpen)) { go(); return; }
           let b = $('updBar'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'updBar'; b.className = 'updbar'; b.onclick = e => { e.stopPropagation(); go(); }; $('tbl').appendChild(b); }
           b.textContent = `新しいバージョン（${m[1]}）があります　タップで更新`;
         }
-      } catch (e) { if (manual) { sub('確認できませんでした。通信を確かめてください', '#ff8a80'); toast('確認できませんでした。通信を確かめてください'); } } busy = false;
+      } catch (e) { if (manual) { sub('確認できません', '#ff8a80'); toast('確認できませんでした。通信を確かめてください'); } } busy = false;
     }
-    updCheck = () => { sub('確認しています…', '#bfefff'); check(true); };
+    updCheck = () => { sub('確認中…', '#bfefff'); check(true); };
     check(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   })();
   // 開発者モード：設定の「更新日時」を7回続けてタップで切り替え（スマホの開発者向けオプションと同じ方式）
@@ -10105,7 +10118,7 @@ self.onmessage = async ev => {
       const on = document.body.classList.contains('dev');
       if (n >= 7) { n = 0; setDev(!on); toast(on ? '開発者モードをOFFにしました' : '開発者モードをONにしました'); }
       else if (n >= 3 && !on) toast(`あと${7 - n}回で開発者モード`); }; }
-  $('updBtn').onclick = () => { if (updCheck) updCheck(); else toast('この版では更新を確かめられません'); };
+  $('updBtn').onclick = e => { e.stopPropagation(); if (updCheck) updCheck(); else toast('この版では更新を確かめられません'); };
   $('devOff').onclick = () => { setDev(false); toast('開発者モードをOFFにしました'); };
   function toast(msg) { let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); }
