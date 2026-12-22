@@ -2353,7 +2353,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v326<br>2026/12/23 01:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v327<br>2026/12/23 01:20</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2501,7 +2501,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v326 ・ 2026/12/23 01:17</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v327 ・ 2026/12/23 01:20</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 
@@ -8709,8 +8709,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const f = n => +n.toFixed(2); let mid = 0, defs = '';
     // 表の面を白く塗り、牌の絵の形を抜く（面の形 d と、牌の絵の置き方 tr）
     const face = (d, t, tr) => { const id = 'm' + (mid++);
-      defs += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="1200" height="300"><path d="${d}" fill="#fff"/>${t === 33 ? `<g transform="${tr}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="butt" stroke-linejoin="miter"><rect x="13" y="27" width="34" height="24"/><path d="M30 12V70"/></g>` : `<g transform="${tr}" filter="url(#bk)">${art(t)}</g>`}</mask>`; // 中は線で描く（文字は小さいと崩れる）
-      return `<path d="${d}" fill="#fff" stroke="none" mask="url(#${id})"/><path d="${d}"/>`; };
+      defs += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="1200" height="300"><path d="${d}" fill="#fff"/>${t === 33 ? `<g transform="${tr}"><text x="30" y="41" font-size="50" font-weight="900" font-family="Hiragino Sans, Hiragino Kaku Gothic ProN, Noto Sans CJK JP, Noto Sans JP, sans-serif" text-anchor="middle" dominant-baseline="central" fill="#000" stroke="#000" stroke-width="2.5" stroke-linejoin="round">中</text></g>` : `<g transform="${tr}" filter="url(#bk)">${art(t)}</g>`}</mask>`; // 中は太いゴシックの文字で抜く（崩れないよう、ぼかしの処理は通さない）
+      return `<path d="${d}" fill="#fff" fill-opacity=".72" stroke="none" mask="url(#${id})"/><path d="${d}"/>`; }; // 表の白は少し透ける
     const rr = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
     // 立てた牌（正面＝表＋上の厚み）
     const stand = (x, y, t) => `<path d="M${x + .6} ${y} l${f(4.5 * .55)} -4.5 h13.8 l${f(-4.5 * .55)} 4.5"/>` + face(rr(x, y, 15, 20, 2.2), t, `translate(${f(x + 1)} ${f(y + 1)}) scale(${f(13 / 60)} ${f(18 / 80)})`);
@@ -9801,7 +9801,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v326'; let touched = false, busy = false;
+    const cur = 'v327'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
