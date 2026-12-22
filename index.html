@@ -2344,7 +2344,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v314<br>2026/12/23 00:10</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v315<br>2026/12/23 00:13</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2566,7 +2566,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v314 ・ 2026/12/23 00:10</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v315 ・ 2026/12/23 00:13</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8574,8 +8574,11 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const blink = () => { const sm = $('dmRes').querySelector('.sum'); sm.classList.remove('bl'); void sm.offsetWidth; sm.classList.add('bl'); }; // 確定したら、点いて・消えて・また点いたまま
     // アイコンを消す：CSSのクラスではなく、JSで動きを1コマずつ指定して流し、終わってから外す（iPhoneでは、クラスで付けた短い動きが始まる前に外れて見えないことがある）
     const icOut = (e, ms, cls = 'fo') => { if (e.classList.contains('fo') || e.classList.contains('out')) return; e.classList.remove('new'); e.getAnimations().forEach(x => x.cancel()); e.classList.add(cls); e.style.animation = 'none';
-      const an = e.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { duration: ms, easing: 'ease-in', fill: 'forwards' }); let t = 0; const rm = () => { clearTimeout(t); e.remove(); };
-      an.onfinish = rm; t = setTimeout(rm, ms + 400); };
+      // 1コマずつ自分で動かす（時間ではなくコマ数で進めるので、重い瞬間があっても途中が必ず見える）
+      const N = Math.max(4, Math.round(ms / 16.7)); let f = 0;
+      const step = () => { if (!e.isConnected) return; f++; const p = Math.min(1, f / N), k = p * p; e.style.opacity = String(1 - k); e.style.transform = `scale(${1 - .4 * k})`;
+        if (p < 1) requestAnimationFrame(step); else requestAnimationFrame(() => e.remove()); };
+      e.style.opacity = '1'; e.style.transform = 'scale(1)'; requestAnimationFrame(step); };
     const resWait = (keepSum) => { clearTimeout(pumpT); fin = false; if (!keepSum) { $('dmRes').classList.remove('on'); clearInterval(rollT); rolling2 = false; } [...$('dmRes').querySelectorAll('.vs i')].forEach(e => icOut(e, 100)); cur = []; tgt = []; allIn = false; lastT = performance.now(); }; // 消えるときは0.1秒でフェードアウト // 振り始めたら空にする（枠は残す）
     const resShow = () => { tgt = DICE.values().sort((a, b) => a - b); allIn = true; pump(); };
     DICE.onDieRest = () => { if (dmOn) { tgt = DICE.restValues().sort((a, b) => a - b); pump(); } };
@@ -10153,7 +10156,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v314'; let touched = false, busy = false;
+    const cur = 'v315'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
