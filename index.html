@@ -722,10 +722,6 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov .cvbar.done{justify-content:space-between!important}
 .camov .cvbar.done .cvdel{position:fixed;top:12px;right:calc(16px + var(--sR,0px));background:linear-gradient(135deg,#e5534b,#a82920);border-color:#e5534b} /* 削除は右上に赤く */
 
-.camov .cvhint{position:absolute;left:0;right:0;top:40%;z-index:40;display:none;justify-content:center;pointer-events:none} /* 位置はJSで、上の暗い所の下の真ん中へ */
-.camov .cvhint::before{content:'';display:none}
-.camov.isdone:not(.isdel):not(.picking) .cvhint{display:flex}
-.camov .cvhint{color:#fff;font-size:14px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 /* 牌の修正：初期画面の牌の一覧と同じ並び・大きさ（萬・筒・索の3段、字牌は右。右下は✕＝削除） */
 .camov .cvpick{position:absolute;left:0;right:0;z-index:46;display:flex;justify-content:center;pointer-events:none}
 .camov .cvpick[hidden]{display:none}
@@ -1780,7 +1776,11 @@ body.th-xmas{--selc:#ffd54f}body.th-okinawa{--selc:#ff7f6e}body.th-china{--selc:
 /* 撮影画面のボタンは全部同じ大きさ（幅132・高さ60・文字17） */
 .camov .cvbar button:not(.cvshut),.camov .cvbar.done .cvdel{box-sizing:border-box;width:132px;min-width:132px;height:60px;padding:0 10px;border-radius:14px;font-size:17px;font-weight:800;white-space:nowrap}
 .camov .cvbar .cvtorch{flex-direction:row;gap:6px}
-.camov .cvbar.done #cvRetake{position:absolute;left:50%;transform:translateX(-50%)}
+.camov .cvbar.done{min-height:84px}
+.camov .cvshut{bottom:calc(42px - clamp(55px,17vmin,70px) / 2)!important} /* 両側のボタン（高さ60）と真ん中をそろえる */
+.camov .cvbar .cvback,.camov .cvbar .cvtorch:not(.on){background:rgba(8,16,26,.85)} /* 確認画面のボタンと同じ色 */
+.camov .cvbar.done #cvRetake{position:absolute;left:50%;top:12px;transform:translateX(-50%)} /* 読み取り中（これだけ出る）も見切れない */
+.camov .stagemsg{display:none!important} /* 同じ案内は上に出ている */
 .camov .cvbar.del .delgo{width:auto}
 .camov.isdone .cvtop .status{max-width:calc(100% - 330px)} /* 右上の「牌の削除」に重ならない */
 .camov .cvbar.done .devb{position:fixed;top:12px;left:calc(16px + var(--sL,0px));transform:none;width:auto!important}
@@ -2351,7 +2351,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v316<br>2026/12/23 00:15</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v317<br>2026/12/23 00:21</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2415,8 +2415,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 <div class="camov" id="camov" aria-label="撮影">
   <div class="cvtop" id="cvTop"></div>
   <div class="cvbar shoot"><button type="button" class="cvback" id="cvBack">戻る</button><button type="button" class="cvshut" id="cvShut" aria-label="撮影"></button><button type="button" class="cvtorch" id="cvTorch" aria-label="ライト" aria-pressed="false" hidden><span class="ti"></span><span>ライト</span></button></div>
-  <div class="cvbar done"><button type="button" id="cvBack2">戻る</button><button type="button" id="cvRetake">撮り直し</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="cvdel" id="cvDel">牌の削除</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
-  <div class="cvhint" id="cvHint">修正したい牌をタップしてください</div>
+  <div class="cvbar done"><button type="button" id="cvBack2">やめる</button><button type="button" id="cvRetake">撮り直し</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="cvdel" id="cvDel">牌の削除</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
   <div class="cvpick" id="cvPick" hidden><div class="pan"><div class="grid"></div></div></div>
   <div class="cvbar del"><button type="button" id="cvDelNo">やめる</button><button type="button" class="delgo" id="cvDelGo" disabled>削除する</button></div>
 </div>
@@ -2573,7 +2572,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v316 ・ 2026/12/23 00:15</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v317 ・ 2026/12/23 00:21</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9099,8 +9098,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     setZoom(s, tx, ty);
   }
   function placeFixUI() {
-    { const hn = $('cvHint'), oh = parseFloat(overlay.style.height) || stage.clientHeight, oyy = (parseFloat(overlay.style.top) || 0) + stage.offsetTop; // 「修正したい牌を…」：上の暗い所（読まなかった範囲）の下の真ん中
-      const yb = oyy + oh * (lastGuide ? GUIDE.y0 - GUIDE.pad : .12); hn.style.top = Math.max(4, yb - (hn.offsetHeight || 20) - 6, lastGuide ? 0 : $('cvTop').offsetHeight + 4) + 'px'; } // 暗い所が無い写真は、上の案内の下
     const pop = $('tilePop'), del = $('boxDel');
     const t = lastDetect && lastDetect.d.tiles[fixIdx];
     const nb = $('btnNew'); nb.classList.toggle('show', !!lastDetect && !live && !capturing && !photo.hidden); nb.classList.toggle('on', createMode);
@@ -9178,12 +9175,12 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       camStatus(ms.length ? `鳴き牌を${ms.length}組 読み取りました（${ms.map(m => ({ chi: 'チー', pon: 'ポン', minkan: 'カン', ankan: '暗カン' })[m.type] || '鳴き').join('・')}）。${bad ? '赤枠の組はポン・チー・カンの形になりません。牌をタップして直してください。' : ''}${left ? `組にならない牌が${left}枚あります。` : ''}` : '鳴き牌が見つかりませんでした。寝かせた鳴き牌が写るように撮影してください。', !ms.length || !!bad || !!left);
       return { d, it, after: () => {} };
     }
-    if (kind === 'river') { const n2 = it.hand.length, dr = d._riverDropped; camStatus(n2 ? `河（捨て牌）を${n2}枚読み取りました（${ms}ms）。${dr ? `立てた牌${dr}枚は手牌として除きました。` : ''}${it.hand.some(t => t.side) ? '横向きの牌があるので立直にしました。' : ''}違う牌は写真の牌をタップして直せます。` : '河の牌が見つかりませんでした。', !n); return { d, it, after: () => {} }; }
-    if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮影してください。写真の牌の上をタップすると、手で追加することもできます。', true);
+    if (kind === 'river') { const n2 = it.hand.length, dr = d._riverDropped; camStatus(n2 ? `河（捨て牌）を${n2}枚読み取りました${document.body.classList.contains('dev') ? `（${ms}ms）` : ''}。${dr ? `立てた牌${dr}枚は手牌として除きました。` : ''}${it.hand.some(t => t.side) ? '横向きの牌があるので立直にしました。' : ''}違う牌は写真の牌をタップして直せます。` : '河の牌が見つかりませんでした。', !n); return { d, it, after: () => {} }; }
+    if (!n) camStatus('牌が見つかりませんでした。牌全体が明るく写るように、少し近づくか照明を当てて撮り直してください。', true);
     else {
       const ch = countHint(it);
       const shortM = it.melds.some(m => m.short);
-      camStatus(`${n}枚を認識（${ms}ms）。${shortM ? '鳴きの右に組にならない牌があります（横向きの牌が見つかっていないかもしれません）。「＋新規作成」で足りない牌の枠を足してください。' : ''}${it.agariFixed ? `寝かせた14枚なので、上がりの形になるように ${it.agariFixed.join('、')} と読み替えました（赤枠・確認してください）。` : ''}${low ? `赤枠の${low}枚は自信が低いので確認してください。` : ''}` + (ch || '写真の牌をタップすると修正できます。'), !!ch);
+      camStatus(`${n}枚を認識${document.body.classList.contains('dev') ? `（${ms}ms）` : ''}。${shortM ? '鳴きの右に組にならない牌があります（横向きの牌が見つかっていないかもしれません）。' : ''}${it.agariFixed ? `寝かせた14枚なので、上がりの形になるように ${it.agariFixed.join('、')} と読み替えました（赤枠・確認してください）。` : ''}${low ? `赤枠の${low}枚は自信が低いので確認してください。` : ''}` + (ch || '写真の牌をタップすると修正できます。'), !!ch);
     }
     return { d, it, after: () => { if (S.winHint) camStatus('⚠️ ' + WIN_HINT, true); } };
   }
@@ -9194,8 +9191,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     if (ok) return mh;
     const mtxt = m ? `（鳴き${m}回なので${lo}〜${hi}枚）` : '（13〜14枚）';
     return (n < lo
-      ? `⚠️ 手牌が${n}枚で少なすぎます${mtxt}。枚数が合うまで手牌には反映しません。見つかっていない牌は「＋新規作成」を押してから、その牌の上をタップすると追加できます。2枚が1つの枠になっていたら、その牌をタップして「2枚に分ける」。`
-      : `⚠️ 手牌が${n}枚で多すぎます${mtxt}。枚数が合うまで手牌には反映しません。余分な枠をタップして ✕ で削除、1枚が2つに割れていたら「右の牌とまとめる」。`) + (mh ? '　' + mh : '');
+      ? `⚠️ 手牌が${n}枚で少なすぎます${mtxt}。枚数が合うまで手牌には反映しません。見つからなかった牌があるときは、牌全体が写るように撮り直してください。`
+      : `⚠️ 手牌が${n}枚で多すぎます${mtxt}。枚数が合うまで手牌には反映しません。余分な牌は、右上の「牌の削除」で消してください。`) + (mh ? '　' + mh : '');
   }
 
   // 映像の上に案内を表示
@@ -10166,7 +10163,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v316'; let touched = false, busy = false;
+    const cur = 'v317'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
