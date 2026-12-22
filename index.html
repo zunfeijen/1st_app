@@ -721,7 +721,7 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov .cvbar.del{display:none;justify-content:center;gap:12px}
 .camov .cvbar.done{justify-content:space-between!important}
 .camov .cvbar.done .cvdel{position:fixed;top:12px;right:calc(16px + var(--sR,0px));background:linear-gradient(135deg,#e5534b,#a82920);border-color:#e5534b} /* 削除は右上に赤く */
-.camov .cvbar.done .devb{position:absolute;left:50%;transform:translateX(-50%)}
+
 .camov .cvhint{position:absolute;left:0;right:0;top:40%;z-index:40;display:none;justify-content:center;pointer-events:none} /* 位置はJSで、上の暗い所の下の真ん中へ */
 .camov .cvhint::before{content:'';display:none}
 .camov.isdone:not(.isdel):not(.picking) .cvhint{display:flex}
@@ -1777,6 +1777,13 @@ body.th-xmas{--selc:#ffd54f}body.th-okinawa{--selc:#ff7f6e}body.th-china{--selc:
 .tbl .tpick .tlegend .lg2::after{left:auto;right:0;clip-path:polygon(0 0,100% 0,100% 100%);background:#5aaee0}
 /* 撮影のボタン：横向きの牌くらい */
 .camov .cvbar button:not(.cvshut){min-width:84px;height:60px;font-size:17px;padding:0 16px}
+/* 撮影画面のボタンは全部同じ大きさ（幅132・高さ60・文字17） */
+.camov .cvbar button:not(.cvshut),.camov .cvbar.done .cvdel{box-sizing:border-box;width:132px;min-width:132px;height:60px;padding:0 10px;border-radius:14px;font-size:17px;font-weight:800;white-space:nowrap}
+.camov .cvbar .cvtorch{flex-direction:row;gap:6px}
+.camov .cvbar.done #cvRetake{position:absolute;left:50%;transform:translateX(-50%)}
+.camov .cvbar.del .delgo{width:auto}
+.camov.isdone .cvtop .status{max-width:calc(100% - 330px)} /* 右上の「牌の削除」に重ならない */
+.camov .cvbar.done .devb{position:fixed;top:12px;left:calc(16px + var(--sL,0px));transform:none;width:auto!important}
 /* パネル4つ：点数が入らないときは次の行へ */
 .tbl.land .tadv.many .tap.wide.v2 .kvr{flex-wrap:wrap;row-gap:1px}
 /* リー棒：最初の入り方で、速さはゆっくり */
@@ -2344,7 +2351,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v315<br>2026/12/23 00:13</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v316<br>2026/12/23 00:15</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2408,7 +2415,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 <div class="camov" id="camov" aria-label="撮影">
   <div class="cvtop" id="cvTop"></div>
   <div class="cvbar shoot"><button type="button" class="cvback" id="cvBack">戻る</button><button type="button" class="cvshut" id="cvShut" aria-label="撮影"></button><button type="button" class="cvtorch" id="cvTorch" aria-label="ライト" aria-pressed="false" hidden><span class="ti"></span><span>ライト</span></button></div>
-  <div class="cvbar done"><button type="button" id="cvRetake">撮り直し</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="cvdel" id="cvDel">削除</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
+  <div class="cvbar done"><button type="button" id="cvBack2">戻る</button><button type="button" id="cvRetake">撮り直し</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="cvdel" id="cvDel">牌の削除</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
   <div class="cvhint" id="cvHint">修正したい牌をタップしてください</div>
   <div class="cvpick" id="cvPick" hidden><div class="pan"><div class="grid"></div></div></div>
   <div class="cvbar del"><button type="button" id="cvDelNo">やめる</button><button type="button" class="delgo" id="cvDelGo" disabled>削除する</button></div>
@@ -2566,7 +2573,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v315 ・ 2026/12/23 00:13</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v316 ・ 2026/12/23 00:15</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9248,6 +9255,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   }
   async function camOpen(kind) {
     pendTpl.clear();
+    if (!camov.classList.contains('on')) try { camSnap = JSON.parse(JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { camSnap = null; } // 戻るで元に戻すため、撮影前の状態を覚える
     captureKind = kind; showMeldAsk(0); stopLive(); stopCapture();
     // 前の写真が一瞬残らないように、カメラの映像が届くまで写真を消して隠しておく
     stage.style.visibility = 'hidden'; stage.classList.remove('split');
@@ -9273,12 +9281,14 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     S.hand = all.slice(0, 13).sort(bySort); S.win = all.length > 13 ? all[13] : null;
   }
   $('cvShut').onclick = e => { e.stopPropagation(); if (capturing && video.videoWidth) captureFrame(); };
-  $('cvBack').onclick = e => { e.stopPropagation(); camClose(); render(); };
+  var camSnap = null;
+  const camBack = e => { e.stopPropagation(); pendTpl.clear(); camClose(); if (camSnap) { Object.keys(camSnap).forEach(k => { S[k] = camSnap[k]; }); camSnap = null; } editMode = false; tSel = null; $('tpick').hidden = true; render(); }; // 何も足さずに初期画面へ
+  $('cvBack').onclick = camBack; $('cvBack2').onclick = camBack;
   $('cvRetake').onclick = e => { e.stopPropagation(); camOpen(captureKind); };
   $('cvRight').onclick = async e => { e.stopPropagation(); const b = $('cvRight'); if (b.disabled) return; b.disabled = true; b.textContent = '保存中…';
     try { commitTpl(); await $('btnConfirm').onclick(); b.textContent = '保存しました'; } catch (err) { b.textContent = '保存できませんでした'; b.disabled = false; } };
   function commitTpl() { if (!pendTpl.size) return; const live2 = lastDetect ? new Set(lastDetect.d.tiles) : new Set(); const list = [...pendTpl].filter(([t]) => live2.has(t) && !t.back).map(([, v]) => v).filter(Boolean); pendTpl.clear(); if (list.length) try { addTemplates(list); } catch (e) {} }
-  $('cvOk').onclick = e => { e.stopPropagation(); commitTpl(); camToHand(); camClose(); editMode = false; tSel = null; $('tpick').hidden = true; render(); };
+  $('cvOk').onclick = e => { e.stopPropagation(); commitTpl(); camSnap = null; camToHand(); camClose(); editMode = false; tSel = null; $('tpick').hidden = true; render(); };
   window.addEventListener('resize', () => setTimeout(() => { fitStage(); renderTable(); }, 60));
   $('btnFile').onclick = () => { captureKind = 'hand'; stopLive(); stopCapture(); $('filePhoto').click(); };
   $('btnAskRetake').onclick = () => { showMeldAsk(0); handOnly = null; captureKind = 'hand'; startPhoto(); };
@@ -10156,7 +10166,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v315'; let touched = false, busy = false;
+    const cur = 'v316'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
