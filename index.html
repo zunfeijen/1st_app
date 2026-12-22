@@ -2356,7 +2356,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v319<br>2026/12/23 00:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v320<br>2026/12/23 00:39</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2577,7 +2577,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v319 ・ 2026/12/23 00:35</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v320 ・ 2026/12/23 00:39</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9245,7 +9245,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   function fitStage() { // 写真（映像）を画面に収める
     if (!camov.classList.contains('on') || !photo.width) return;
     const cs = getComputedStyle(document.documentElement), sL = parseFloat(cs.getPropertyValue('--sL')) || 0, sR = parseFloat(cs.getPropertyValue('--sR')) || 0; // 切り欠き・ぼかしの分を避ける
-    const W = camov.clientWidth - sL - sR, H = camov.clientHeight, a = photo.width / photo.height, w = Math.min(W, H * a);
+    const W = camov.clientWidth - sL - sR, H = camov.clientHeight, a = photo.width / photo.height * (stage.classList.contains('split') ? 2 : 1), w = Math.min(W, H * a); // 河は写真と牌の絵の左右2つ分の幅
     stage.style.width = w + 'px'; stage.style.left = sL + (W - w) / 2 + 'px'; stage.style.top = (H - w / a) / 2 + 'px';
   }
   // 映像を写真の枠へ描く（卓を回して表示しているときは、縦の映像を横向きに直す）
@@ -9269,7 +9269,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     // 前の写真が一瞬残らないように、カメラの映像が届くまで写真を消して隠しておく
     stage.style.visibility = 'hidden'; stage.classList.remove('split');
     [photo, overlay].forEach(c => c.getContext('2d').clearRect(0, 0, c.width, c.height));
-    shotGen++; stage.classList.remove('scanning'); camov.classList.add('on'); camMode('shoot'); stage.classList.add('pv'); camStatus(kind === 'river' ? '自分の河（捨て牌）全体を入れて、下の●で撮影' : '手牌全体を入れて、下の●で撮影');
+    shotGen++; stage.classList.remove('scanning'); camov.classList.add('on'); camMode('shoot'); stage.classList.add('pv'); camStatus(''); // 撮影中の案内は枠の上の絵・文字だけ
     const ok = await openCamera(true);
     if (!ok) { stage.style.visibility = ''; camStatus('カメラを開けませんでした' + (camErr ? `（${camErr}）` : '') + '。端末のカメラ（または画像選択）を開きます。', true); $('filePhoto').click(); return; }
     capturing = true; photo.hidden = false; setTimeout(guideLoop, 200);
@@ -10093,8 +10093,8 @@ self.onmessage = async ev => {
   // 右半分の牌の絵をタップ：写真の同じ位置の牌を選ぶ（写真の牌をタップしたのと同じ）
   mirror.addEventListener('click', e => {
     if (!lastDetect || live || capturing) return;
-    const rect = mirror.getBoundingClientRect(), d = lastDetect.d;
-    const px = (e.clientX - rect.left) / rect.width * photo.width, py = (e.clientY - rect.top) / rect.height * photo.height;
+    const rect = lrect(mirror, camF()), pe = loc(e, camF()), d = lastDetect.d; // 画面を回しているときも正しい位置
+    const px = (pe.x - rect.left) / rect.width * photo.width, py = (pe.y - rect.top) / rect.height * photo.height;
     const [x, y] = TileVision.toWork(d, px / (photo.width / d.debug.w0), py / (photo.height / d.debug.h0));
     selectAt(x, y);
   });
@@ -10175,7 +10175,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v319'; let touched = false, busy = false;
+    const cur = 'v320'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
