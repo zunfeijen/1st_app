@@ -2352,7 +2352,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v321<br>2026/12/23 00:42</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v322<br>2026/12/23 00:50</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2421,21 +2421,10 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
   <div class="cvbar del"><button type="button" id="cvDelNo">やめる</button><button type="button" class="delgo" id="cvDelGo" disabled>削除する</button></div>
 </div>
 <div class="fin" id="fin" hidden><div class="fp" id="finBody"></div></div>
-<div class="tabs" id="tabs">
-  <button data-v="score">点数計算</button><button data-v="wait">待ち確認</button><button data-v="discard">何切る</button>
-</div>
 
 <div class="card">
-  <button id="btnPhoto" class="cam hero"><span class="ico">📷</span><span><b id="btnPhotoTxt">撮影して読み取る</b><small id="heroSub">手牌を撮るだけで点数・何切るを表示</small></span></button>
-  <div class="camrow sub">
-    <button id="btnLive">🎥 ライブ認識</button>
-    <button id="btnFile" type="button">🖼 画像から</button>
-  </div>
-  <div class="camrow" id="freezeRow" style="margin-top:6px;grid-template-columns:1fr;display:none"><button id="btnFreeze">⏸ この瞬間で止めて確認・修正する</button></div>
-  <div class="camrow" id="shutterRow" style="margin-top:6px;grid-template-columns:2fr 1fr;display:none">
-    <button id="btnShutter" class="primary">📸 撮影する</button><button id="btnShutterCancel">やめる</button></div>
   <input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
-  <div class="stage" id="stage"><div class="scan"></div><label class="rtcheck" id="rtLabel"><input type="checkbox" id="rtQuads"><span>リアルタイム表示</span></label>
+  <div class="stage" id="stage"><div class="scan"></div>
     <div class="zoomclip"><div class="zoomwrap" id="zoomWrap">
     <video id="video" playsinline muted autoplay hidden></video>
     <canvas class="photo" id="photo"></canvas>
@@ -2462,60 +2451,6 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <button id="btnConfirm" class="sky">✅ この読み取りは正しい（学習データに保存）</button></div>
 </div>
 
-<div class="card">
-  <div class="label"><span id="handLabel">手牌（牌をタップで削除）</span><span id="count"></span></div>
-  <div class="handline">
-    <div class="handrow" id="hand"></div>
-    <div class="winslot" id="winslot"><span class="cap" id="winCap">上がり牌</span><div id="win"></div></div>
-    <div class="meldzone" id="meldzone"><span class="zcap">鳴き牌</span><div class="melds" id="melds"></div><div class="pend" id="pend"></div><span class="zph" id="zph">手牌をここへドラッグ</span></div>
-  </div>
-  <div class="riverrow">
-    <div class="rhead"><span>河（自分の捨て牌）<small id="riverInfo">フリテンの判定に使います</small></span>
-      <span class="rbtns"><button id="btnRiver" type="button">📷 河を撮る</button><button id="btnRiverFile" type="button" aria-label="河の画像を選ぶ">🖼</button></span></div>
-    <div class="river" id="river"></div>
-  </div>
-</div>
-<div class="card result" id="result"></div>
-<div class="card" id="sitCard">
-  <div class="grid2">
-    <div class="field" style="grid-column:1/-1"><span>上がり方</span><div class="seg" id="tsumoSeg"><button data-v="0">ロン</button><button data-v="1">ツモ</button></div></div>
-    <div class="field" style="grid-column:1/-1"><span>自分の風（東＝親）</span>
-      <div class="seg" id="jikazeSeg"><button data-v="27">東（親）</button><button data-v="28">南</button><button data-v="29">西</button><button data-v="30">北</button></div></div>
-  </div>
-  <details class="fold inner" id="sitMore">
-    <summary class="foldsum"><span id="sitSum">場・本場・ドラ・立直など</span><span class="chev"></span></summary>
-    <div class="grid2">
-    <div class="field" style="grid-column:1/-1"><span>場</span>
-      <div class="seg" id="bakazeSeg"><button data-v="27">東場</button><button data-v="28">南場</button><button data-v="29">西場</button><button data-v="30">北場</button></div></div>
-    <div class="field" style="grid-column:1/-1"><span>局</span>
-      <div class="seg" id="kyokuSeg"><button data-v="1">1局</button><button data-v="2">2局</button><button data-v="3">3局</button><button data-v="4">4局</button></div></div>
-    <div class="field"><span>本場</span><div class="stepper" data-k="honba"><button>−</button><b>0</b><button>＋</button></div></div>
-    <div class="field"><span>供託（リーチ棒）</span><div class="stepper" data-k="kyotaku"><button>−</button><b>0</b><button>＋</button></div></div>
-    <div class="field" style="grid-column:1/-1"><span>ドラ表示牌（入れると手牌のドラを自動で数えます）</span>
-      <div class="doraind" id="doraInd"></div></div>
-    <div class="field" style="grid-column:1/-1"><span id="doraLabel">ドラ（裏ドラ含む）</span><div class="stepper" data-k="dora"><button>−</button><b>0</b><button>＋</button></div></div>
-    </div>
-  <div class="label" style="margin-top:12px"><span>状況役</span></div>
-  <div class="chips" id="chips">
-    <button data-k="riichi">立直</button><button data-k="doubleRiichi">ダブル立直</button>
-    <button data-k="ippatsu">一発</button><button data-k="haitei">海底/河底</button>
-    <button data-k="rinshan">嶺上開花</button><button data-k="chankan">槍槓</button>
-    <button data-k="tenchi">天和/地和</button>
-  </div>
-
-  </details>
-</div>
-<details class="card fold" id="manualFold" open>
-  <summary class="foldsum"><span>✏️ 手で入力・修正</span><span class="chev"></span></summary>
-  <div class="modes" id="modes">
-    <button data-m="hand">手牌</button><button data-m="win" id="modeWin">上がり牌</button>
-    <button data-m="chi">チー</button><button data-m="pon">ポン</button>
-    <button data-m="minkan">明槓</button><button data-m="ankan">暗槓</button>
-    <button data-m="dora">ドラ表示</button><button data-m="river">捨て牌</button><button data-m="fix" id="modeFix" hidden>修正</button>
-  </div>
-  <div class="palette" id="palette"></div>
-  <p class="hint" id="hint"></p>
-</details>
 
 
 
@@ -2529,12 +2464,6 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <div class="card sfull" id="fullCard"><div class="label"><span>画面</span></div><div class="srow"><span class="sl">全画面表示<small id="fullSub">ブラウザのアドレスバーなどを隠す</small></span><button type="button" id="fullBtn" class="sbtn">全画面にする</button></div><div class="srow fhelp" id="fullHelp" hidden></div></div>
     <div class="card devonly sdev"><div class="label"><span>開発者</span></div><div class="srow"><span class="sl">🛠 開発者モード</span><button type="button" id="devOff" class="sbtn">OFFにする</button></div><div class="srow"><span class="sl">字牌なしモード<small>「？」で入る牌に字牌を出さない</small></span><span class="seg" id="noHonorSeg"><button type="button" data-v="1">ON</button><button type="button" data-v="0">OFF</button></span></div></div>
     
-    <div class="card">
-  <label class="camopt"><span>認識する範囲</span>
-    <select id="roi"><option value="0">画面全体</option><option value="0.33">下 2/3（上部の小物を無視）</option><option value="0.5">下半分</option></select></label>
-  <label class="camopt"><span>枠の見つけ方</span>
-    <select id="netMode"><option value="1">学習モデル（新）</option><option value="0">従来の計算</option></select></label>
-    </div>
 <div class="card devonly">
   <details>
     <summary class="sumbtn">認識の精度を上げる（お使いの牌を登録）</summary>
@@ -2571,11 +2500,9 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v321 ・ 2026/12/23 00:42</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v322 ・ 2026/12/23 00:50</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
-<div class="minires" id="miniRes" role="button"></div>
-<p class="note">4人麻雀／喰いタンあり／切り上げ満貫・赤ドラ・ダブル役満・数え役満なし／連風牌の雀頭4符</p>
 
 <script>
 // ===== 牌イラスト（SVG） =====
@@ -6373,150 +6300,9 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     render();
   }
 
-  function renderPalette() {
-    const p = $('palette'); p.innerHTML = '';
-    for (let t = 0; t < 34; t++) {
-      const el = tileEl(t);
-      if (!canTap(t)) el.classList.add('dis');
-      el.onclick = () => tap(t);
-      p.appendChild(el);
-    }
-    if (S.akaRule || S.mode === 'fix') AKA.forEach(t => { // 赤ドラありのとき：赤5萬・赤5筒・赤5索
-      const el = tileEl(t, 'aka');
-      if (!canTap(t)) el.classList.add('dis');
-      el.onclick = () => tap(t);
-      p.appendChild(el);
-    });
-  }
 
   // 手牌の牌をドラッグして「鳴き牌」ゾーンへ移す（動かさずに離したら今まで通りタップの操作）
-  function dragTile(el, onTap, onDrop) {
-    el.onpointerdown = ev => {
-      if (ev.button > 0) return;
-      const x0 = ev.clientX, y0 = ev.clientY, zone = $('meldzone'); let ghost = null;
-      const inZone = e => { const r = zone.getBoundingClientRect(); return e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6; };
-      const move = e => {
-        if (!ghost && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) { ghost = el.cloneNode(true); ghost.classList.add('dragghost'); ghost.style.width = el.offsetWidth + 'px'; ghost.style.height = el.offsetHeight + 'px'; document.body.appendChild(ghost); el.style.opacity = '.3'; }
-        if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; zone.classList.toggle('over', inZone(e)); }
-      };
-      const up = e => {
-        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        zone.classList.remove('over');
-        if (ghost) { ghost.remove(); el.style.opacity = ''; if (e.type === 'pointerup' && inZone(e)) onDrop(); }
-        else if (e.type === 'pointerup') onTap();
-      };
-      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    };
-  }
   // 鳴き牌ゾーンに1枚入れる：ポンの塊と同じ牌ならカン（明槓。塊をタップで暗槓に切り替え）、そうでなければ作りかけの塊へ。3枚でポン・チーの形になれば塊にする
-  function toPend(t) {
-    S.pend = S.pend || [];
-    const pon = S.pend.length === 0 && S.melds.find(m => m.type === 'pon' && m.tile === B(t));
-    if (pon) { pon.type = 'minkan'; if (isAka(t)) pon.aka = 1; render(); return; }
-    if (S.pend.length >= 3) { S.hand.push(t); S.hand.sort(bySort); camStatus('作りかけの鳴きが3枚あります。ポン・チーの形にしてください（牌をタップで手牌に戻せます）', true); render(); return; }
-    S.pend.push(t);
-    if (S.pend.length === 3) {
-      const ts = bh(S.pend).sort((a, b) => a - b), ak = S.pend.some(isAka) ? { aka: 1 } : {};
-      if (ts[0] === ts[1] && ts[1] === ts[2]) { S.melds.push({ type: 'pon', tile: ts[0], ...ak }); S.pend = []; }
-      else if (ts[0] < 27 && ts[1] === ts[0] + 1 && ts[2] === ts[0] + 2 && Math.floor(ts[0] / 9) === Math.floor(ts[2] / 9)) { S.melds.push({ type: 'chi', tile: ts[0], ...ak }); S.pend = []; }
-      else camStatus('この3枚はポン（同じ牌3枚）・チー（同じ種類の連続3枚）の形になりません。牌をタップすると手牌に戻せます', true);
-    }
-    render();
-  }
-  function renderHand() {
-    const h = $('hand'); h.innerHTML = '';
-    S.hand.forEach((t, i) => {
-      const el = tileEl(t, 'sm');
-      dragTile(el, () => { S.hand.splice(i, 1); S.mode = 'hand'; render(); }, () => { S.hand.splice(i, 1); toPend(t); });
-      if (popNext) { el.classList.add('pop'); el.style.setProperty('--i', i); }
-      h.appendChild(el);
-    });
-    // まだ入っていない枠は、半透明の白い点線枠で残りの枚数分
-    for (let k = S.hand.length; k < needHand(); k++) {
-      const e = document.createElement('div'); e.className = 'slot';
-      e.onclick = () => { S.mode = 'hand'; $('manualFold').open = true; render(); };
-      h.appendChild(e);
-    }
-    $('winslot').style.display = useWinSlot() ? '' : 'none';
-    $('winCap').textContent = '上がり牌';
-    // 全部の枠が埋まって上がりの形になったときだけ、右端の牌を「上がり牌」として示す
-    let agari = false;
-    if (useWinSlot() && S.win !== null && S.hand.length === needHand()) { try { agari = MJA.shanten(bh(S.hand.concat([S.win])), S.melds.length) === -1; } catch (e) {} }
-    $('winslot').classList.toggle('agari', agari);
-    $('modeWin').textContent = S.tab === 'discard' ? 'ツモ牌' : '上がり牌';
-    $('modeWin').style.display = useWinSlot() ? '' : 'none';
-    const w = $('win'); w.innerHTML = '';
-    if (S.win === null) { const e = document.createElement('div'); e.className = 'slot'; w.appendChild(e); }
-    else { const el = tileEl(S.win, 'sm'); if (popNext) { el.classList.add('pop'); el.style.setProperty('--i', S.hand.length + 2); } dragTile(el, () => { S.win = null; S.mode = 'win'; render(); }, () => { const t = S.win; S.win = null; toPend(t); }); w.appendChild(el); }
-    $('winslot').classList.toggle('active', S.mode === 'win');
-    $('winslot').onclick = () => { if (S.win === null) { S.mode = 'win'; $('manualFold').open = true; render(); } };
-
-    const ms = $('melds'); ms.innerHTML = '';
-    S.melds.forEach((m, i) => {
-      const d = document.createElement('div'); d.className = 'meld';
-      d.innerHTML = `<span class="tag">${{ chi: 'チー', pon: 'ポン', minkan: '明槓', ankan: '暗槓' }[m.type]}</span>`;
-      meldTiles(m).forEach((t, k) => {
-        let el;
-        if (m.type === 'ankan' && (k === 0 || k === 3)) { el = tileEl(t, 'sm back'); el.innerHTML = ''; }
-        else el = tileEl(t, 'sm' + (m.type !== 'ankan' && k === 0 ? ' side' : ''));
-        d.appendChild(el);
-      });
-      // ポンの後ろには、カン用の薄い点線枠（同じ牌をここへドラッグすると明槓）
-      if (m.type === 'pon') { const e = document.createElement('div'); e.className = 'slot kan'; e.title = '同じ牌をドラッグでカン'; d.appendChild(e); }
-      // 塊をタップ：カンは明槓⇔暗槓の切り替え。✕で塊の牌を手牌に戻す
-      d.onclick = () => { if (m.type === 'minkan' || m.type === 'ankan') { m.type = m.type === 'minkan' ? 'ankan' : 'minkan'; render(); } };
-      const x = document.createElement('button'); x.className = 'mx'; x.textContent = '✕'; x.title = '手牌に戻す';
-      x.onclick = ev => { ev.stopPropagation(); S.melds.splice(i, 1); meldTiles(m).forEach(t => { if (S.hand.length < needHand()) S.hand.push(t); }); S.hand.sort(bySort); render(); };
-      d.appendChild(x);
-      d.dataset.mi = i;
-      if (popNext) { d.classList.add('pop'); d.style.setProperty('--i', S.hand.length + 4 + i * 2); }
-      ms.appendChild(d);
-    });
-    // 作りかけの塊：入れた牌＋残りの点線枠（3枚で、ポン・チーの形なら塊になる）
-    const pd = $('pend'); pd.innerHTML = '';
-    (S.pend || []).forEach((t, k) => { const el = tileEl(t, 'sm'); el.title = 'タップで手牌に戻す'; el.onclick = () => { S.pend.splice(k, 1); S.hand.push(t); S.hand.sort(bySort); render(); }; pd.appendChild(el); });
-    if ((S.pend || []).length) for (let k = S.pend.length; k < 3; k++) { const e = document.createElement('div'); e.className = 'slot'; pd.appendChild(e); }
-    pd.classList.toggle('bad', (S.pend || []).length >= 3);
-    $('zph').style.display = S.melds.length || (S.pend || []).length ? 'none' : '';
-    { // 河
-      const rv = $('river'); rv.innerHTML = '';
-      const hits = new Set(furiWaits());
-      if (!S.river.length) rv.innerHTML = '<span class="ph">「河を撮る」か、下の「捨て牌」から入力（任意）</span>';
-      // 写真から読んだ牌は写真と同じ行で折り返す。手で入れた牌は6枚ずつ
-      let row = null, key = null, mi = 0;
-      S.river.forEach((x, i) => {
-        const k = x.r != null ? 'p' + x.r : 'm' + Math.floor(mi++ / 6);
-        if (k !== key) { key = k; row = document.createElement('div'); row.className = 'rrow'; rv.appendChild(row); }
-        const el = tileEl(x.t, 'xs' + (x.side ? ' side' : '') + (hits.has(x.t) ? ' hit' : ''));
-        el.title = 'タップで削除'; el.onclick = () => { S.river.splice(i, 1); render(); };
-        row.appendChild(el);
-      });
-      const inf = $('riverInfo');
-      inf.textContent = hits.size ? 'フリテン：待ち牌を捨てています（ロン不可・ツモのみ）' : S.river.length ? `${S.river.length}枚・フリテンなし` : 'フリテンの判定に使います';
-      inf.classList.toggle('furi', hits.size > 0);
-      rv.classList.toggle('active', S.mode === 'river');
-    }
-    popNext = false;
-    const total = S.hand.length + (useWinSlot() && S.win !== null ? 1 : 0);
-    const need = needHand() + (useWinSlot() ? 1 : 0);
-    $('count').textContent = `${total} / ${need}枚` + (S.melds.length ? `（＋副露${S.melds.length}）` : '');
-
-    const di = $('doraInd'); di.innerHTML = '';
-    di.classList.toggle('active', S.mode === 'dora');
-    if (!S.doraInd.length && !(S.uraInd || []).length) di.innerHTML = '<span class="ph">タップして牌を選ぶ（任意）</span>';
-    S.doraInd.forEach((t, i) => {
-      const el = tileEl(t, 'xs');
-      el.onclick = e => { e.stopPropagation(); S.doraInd.splice(i, 1); render(); };
-      di.appendChild(el);
-    });
-    (S.uraInd || []).forEach((t, i) => { // 写真の右側のドラ表示牌＝裏ドラ表示牌（立直していないときは薄く・数えない）
-      const on = (S.riichi || S.doubleRiichi) && menzen();
-      const w = document.createElement('span'); w.className = 'ura' + (on ? '' : ' off'); w.innerHTML = '<small>裏</small>';
-      const el = tileEl(t, 'xs'); el.onclick = e => { e.stopPropagation(); S.uraInd.splice(i, 1); render(); };
-      w.appendChild(el); w.title = on ? '裏ドラ表示牌' : '裏ドラ表示牌（立直していないので数えません）'; di.appendChild(w);
-    });
-    di.onclick = () => { S.mode = 'dora'; render(); };
-  }
 
   const HINT = {
     hand: '手牌を選んでください。鳴いた面子は「チー／ポン／槓」で入力。',
@@ -6531,22 +6317,8 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
   };
 
   function renderSettings() {
-    { // 畳んだ「場・本場・ドラ・立直」の要約
-      const y = ['riichi', 'doubleRiichi', 'ippatsu', 'haitei', 'rinshan', 'chankan', 'tenchi'].filter(k => S[k]).map(k => document.querySelector(`#chips [data-k="${k}"]`).textContent);
-      $('sitSum').textContent = `${'東南西北'[S.bakaze - 27]}場${S.kyoku}局・${S.honba}本場` + (S.kyotaku ? `・供託${S.kyotaku}` : '') + `・ドラ${S.doraInd.length ? '表示' + S.doraInd.length + '枚' + ((S.uraInd || []).length ? '・裏表示' + S.uraInd.length + '枚' : '') : ''}${S.dora ? '+' + S.dora : S.doraInd.length ? '' : '0'}` + (y.length ? '・' + y.join('・') : '') + (S.akaRule ? '・赤あり' : '');
-    }
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tab));
-    document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
-    $('modeFix').hidden = S.mode !== 'fix';
-    let hint = HINT[S.mode];
-    if (S.mode === 'win' && S.tab === 'discard') hint = 'ツモってきた牌（14枚目）を選んでください。';
-    $('hint').textContent = hint;
     // 親か子かは自風だけで決まる（東＝親）
     S.oya = S.jikaze === 27;
-    const segOn = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', +b.dataset.v === v));
-    segOn('bakazeSeg', S.bakaze); segOn('kyokuSeg', S.kyoku); segOn('jikazeSeg', S.jikaze); segOn('tsumoSeg', S.tsumo ? 1 : 0);
-    document.querySelectorAll('.stepper').forEach(st => st.querySelector('b').textContent = S[st.dataset.k]);
-    $('doraLabel').textContent = S.doraInd.length ? '追加のドラ（裏ドラなど）' : 'ドラ（裏ドラ含む）';
 
     const mz = menzen();
     const ok = {
@@ -6559,11 +6331,6 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
     $('akaBtn').classList.toggle('on', !!S.akaRule); $('kuitanBtn').classList.toggle('on', S.kuitan !== false);
     $('noHonorSeg') && $('noHonorSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!S.noHonor));
     document.querySelectorAll('.srules .seg').forEach(g => { const on = g.dataset.k === 'aka' ? !!S.akaRule : S.kuitan !== false; g.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === on)); }); // あり／なしの切り替え
-    document.querySelectorAll('#chips button').forEach(b => {
-      b.classList.toggle('on', S[b.dataset.k]); b.disabled = !ok[b.dataset.k];
-      if (b.dataset.k === 'tenchi') b.textContent = S.oya ? '天和' : '地和';
-      if (b.dataset.k === 'haitei') b.textContent = S.tsumo ? '海底摸月' : '河底撈魚';
-    });
   }
 
   // 計算に使うドラ表示牌（裏ドラ表示牌は立直したときだけ）
@@ -6631,44 +6398,6 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
       <p class="note">行をタップすると、その牌で上がったときの詳しい点数を表示します</p>`;
   }
 
-  function renderResult() {
-    const R = $('result');
-    const st = settings();
-    const need = needHand();
-    if (S.tab === 'score') {
-      if (S.hand.length === need && S.win === null) {
-        const w = MJA.waits(bh(S.hand), S.melds, st, riverTiles());
-        R.innerHTML = w && w.length ? waitsHTML(w, { title: '（上がり牌を選ぶと詳しい点数）' }) : `<div class="muted">上がり牌を入力すると点数を表示します</div>`;
-        bindWaitRows(); return;
-      }
-      if (S.hand.length < need || S.win === null) { R.innerHTML = `<div class="muted">手牌と上がり牌を入力すると点数を表示します</div>`; return; }
-      const r = MJ.calc({ ...S, hand: bh(S.hand), win: B(S.win), melds: S.melds, dora: totalDora(S.hand.concat([S.win])), aka: akaCount() });
-      const fw = S.tsumo ? [] : furiWaits();
-      R.innerHTML = (fw.length ? furiWarnHTML(fw) : '') + (r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, S.tsumo));
-      return;
-    }
-    if (S.tab === 'wait') {
-      if (S.hand.length < need) { R.innerHTML = `<div class="muted">手牌を${need}枚入力すると、待ちと点数を表示します（あと${need - S.hand.length}枚）</div>`; return; }
-      const sh = MJA.shanten(bh(S.hand), S.melds.length);
-      if (sh > 0) { R.innerHTML = `<div class="muted">まだテンパイしていません（${sh}向聴）。<br>14枚目を入れて「何切る」で打牌の候補を確認できます。</div>`; return; }
-      if (sh < 0) { R.innerHTML = `<div class="muted">この手はすでに上がっています。「点数計算」で上がり牌を選んでください。</div>`; return; }
-      R.innerHTML = waitsHTML(MJA.waits(bh(S.hand), S.melds, st, riverTiles()));
-      bindWaitRows(); return;
-    }
-    // 何切る
-    if (S.hand.length < need || S.win === null) {
-      R.innerHTML = `<div class="muted">手牌${need}枚とツモ牌を入力すると、何を切るとよいか提案します</div>`; return;
-    }
-    const h14 = S.hand.concat([S.win]);
-    const sh = MJA.shanten(bh(h14), S.melds.length);
-    if (sh === -1) {
-      const r = MJ.calc({ ...S, tsumo: true, hand: bh(S.hand), win: B(S.win), melds: S.melds, dora: totalDora(h14), aka: akaCount() });
-      R.innerHTML = `<h3>🎉 ツモ和了！</h3>` + (r.error ? `<div class="err">⚠️ ${r.error}</div>` : scoreHTML(r, true));
-      return;
-    }
-    const sg = MJA.suggest(bh(h14), S.melds, st, riverTiles(), riverTiles());
-    R.innerHTML = suggestHTML(sg);
-  }
 
   function suggestHTML(sg) {
     const label = s => s === 0 ? 'テンパイ' : `${s}向聴`;
@@ -6691,16 +6420,9 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
       <p class="note">並び順：向聴数 → 上がりやすさ×点数（テンパイ・1向聴）→ 受け入れ枚数。残り枚数は自分から見えている牌を除いて数えています</p>`;
   }
 
-  function bindWaitRows() {
-    document.querySelectorAll('#result tr.tap').forEach(tr => tr.onclick = () => {
-      const t = +tr.dataset.win;
-      S.tab = 'score'; S.win = t; render();
-      $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
 
   var cutDone = false, winSure = false; // 一度でも切ったか・上がり牌をパネルで決めたか（どちらかなら、上がりのときに上がり牌を選び直さない）
-  function render() { if (!S.hand.length && S.win === null) cutDone = winSure = false; /* 空にしたら（リセットなど）切った記録も消す */ normTable(); renderSettings(); renderPalette(); renderHand(); renderResult(); afterResult(); histRec(); renderTable(); }
+  function render() { if (!S.hand.length && S.win === null) cutDone = winSure = false; /* 空にしたら（リセットなど）切った記録も消す */ normTable(); renderSettings(); histRec(); renderTable(); }
   // 牌の動きの履歴（戻る・進む）
   const HKEYS = ['hand', 'win', 'groups', 'melds', 'pend', 'river', 'riichi', 'ippatsu', 'mode', 'riichiSig']; // 牌の動きだけ（自風・場・本場・ドラは含めない）
   let hist = [], hi = -1;
@@ -9190,24 +8912,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
 
   // ---- 静止画 ----
   // 📷 その場で撮影：アプリ内でカメラを開き、「撮影する」でその瞬間を読み取る
-  $('btnPhoto').onclick = async () => { captureKind = 'hand'; return startPhoto(); };
-  async function startPhoto() {
-    if (capturing) { stopCapture(); camStatus(''); return; } // 起動中に押したら終了
-    stopLive();
-    const ok = await openCamera(true);
-    if (!ok) { // カメラが使えない画面では、端末の撮影・画像選択に切り替える
-      camStatus('この画面ではアプリ内カメラが使えないため、端末のカメラ（または画像選択）を開きます。', true);
-      $('filePhoto').click(); return;
-    }
-    capturing = true;
-    $('btnPhotoTxt').textContent = 'カメラ起動中…（押すと終了）'; $('heroSub').textContent = captureKind === 'river' ? '河（捨て牌）全体を入れて「📸 撮影する」' : '手牌を枠に入れて「📸 撮影する」'; $('btnPhoto').classList.add('live');
-    stage.classList.add('small');
-    $('shutterRow').style.display = 'grid';
-    liveQuads = null; quadLoop();
-    camStatus(captureKind === 'river' ? '自分の河（捨て牌）全体が画面に入るように構えて、「📸 撮影する」を押してください。' : '手牌全体が「認識する範囲」に入るように構えて、「📸 撮影する」を押してください。');
-    if (captureKind !== 'hand') stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    guideLoop();
-  };
   // 卓の上に重ねる撮影の画面：右下の●で撮影、左下で戻る。撮影後は「撮り直し」「牌の修正」「OK」
   const camov = $('camov');
   camov.querySelector('.cvtop').appendChild($('camStatus')); camov.insertBefore(stage, camov.firstChild);
@@ -9270,11 +8974,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   function commitTpl() { if (!pendTpl.size) return; const live2 = lastDetect ? new Set(lastDetect.d.tiles) : new Set(); const list = [...pendTpl].filter(([t]) => live2.has(t) && !t.back).map(([, v]) => v).filter(Boolean); pendTpl.clear(); if (list.length) try { addTemplates(list); } catch (e) {} }
   $('cvOk').onclick = e => { e.stopPropagation(); commitTpl(); camSnap = null; camToHand(); camClose(); editMode = false; tSel = null; $('tpick').hidden = true; render(); };
   window.addEventListener('resize', () => setTimeout(() => { fitStage(); renderTable(); }, 60));
-  $('btnFile').onclick = () => { captureKind = 'hand'; stopLive(); stopCapture(); $('filePhoto').click(); };
-  $('btnRiver').onclick = () => { if (capturing && captureKind !== 'river') stopCapture(); captureKind = 'river'; startPhoto(); };
-  $('btnRiverFile').onclick = () => { captureKind = 'river'; stopLive(); stopCapture(); $('filePhoto').click(); };
-  $('btnShutter').onclick = () => { if (capturing && video.videoWidth) captureFrame(); };
-  $('btnShutterCancel').onclick = () => { stopCapture(); camStatus(''); };
   $('filePhoto').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     camStatus('読み取り中…');
@@ -9598,7 +9297,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   };
 
   // ライブ映像をその瞬間で止め、写真として読み取る（タップで修正・右クリックで画像を保存できる）
-  $('btnFreeze').onclick = () => { if (live && video.videoWidth) captureFrame(); };
   // 映像のその瞬間を写真にして読み取る（撮影・ライブの一時停止の両方で使う）
   function captureFrame() {
     drawVideoTo(photo, 4096);
@@ -9632,10 +9330,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   // ---- 撮影中、見つかった牌の四角形を表示し続ける（計算は別スレッドで。牌種は読まない） ----
   let qWorker = null, qBusy = false, liveQuads = null;
   // 撮影ボタンの右の「リアルタイム表示」：オンのときだけ四角形を出す（オフなら計算もしない）
-  const rtOn = () => $('rtQuads').checked;
+  const rtOn = () => false; // 撮影中に牌の枠を重ねる表示は使わない
   // 最初はオフ。アプリを閉じるまでは切り替えた状態のまま（保存はしない）
-  $('rtQuads').checked = false;
-  $('rtQuads').onchange = e => { if (e.target.checked) { liveQuads = null; quadLoop(); } redrawGuide(); };
   function quadWorker() {
     if (qWorker || typeof Worker === 'undefined' || typeof QNET_SRC === 'undefined') return qWorker;
     try {
@@ -9699,9 +9395,6 @@ self.onmessage = e => { const m = e.data;
   function stopCapture(keepStage) {
     if (!capturing) return;
     capturing = false;
-    $('btnPhotoTxt').textContent = lastDetect ? '撮り直す' : '撮影して読み取る'; $('heroSub').textContent = '手牌を撮るだけで点数・何切るを表示'; $('btnPhoto').classList.remove('live');
-    stage.classList.remove('small');
-    $('shutterRow').style.display = 'none';
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; torchOn = false; $('cvTorch').classList.remove('on'); $('cvTorch').hidden = true;
     if (!keepStage) { video.hidden = true; stage.classList.remove('show'); }
@@ -9730,26 +9423,10 @@ self.onmessage = e => { const m = e.data;
   $('cvTorch').onclick = async () => { const tr = stream && stream.getVideoTracks()[0]; if (!tr) return; const want = !torchOn;
     try { await tr.applyConstraints({ advanced: [{ torch: want }] }); torchOn = want; } catch (e) { return; }
     $('cvTorch').classList.toggle('on', torchOn); $('cvTorch').setAttribute('aria-pressed', String(torchOn)); };
-  $('btnLive').onclick = () => live ? stopLive() : startLive();
-  async function startLive() {
-    stopCapture(true);
-    if (!(await openCamera(false))) {
-      camStatus('カメラを開けませんでした' + (camErr ? `（${camErr}）` : '') + '。この画面ではカメラが使えないか、許可されていません。GitHub Pages や PC で開いたアプリでお使いください。', true); return;
-    }
-    live = true; history = []; S._liveKey = ''; lastDetect = null; lastImg = null; endFix(); showConfirm(false);
-    $('btnLive').textContent = '🎥 ビデオ起動中…（押すと停止）'; $('btnLive').classList.add('live');
-    stage.classList.add('small');
-    $('freezeRow').style.display = 'grid';
-    camStatus('認識中…牌全体が画面に入るように構えてください');
-    loop();
-  }
   function stopLive() {
     live = false;
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
-    $('btnLive').textContent = '🎥 ライブ認識'; $('btnLive').classList.remove('live');
-    stage.classList.remove('small');
-    $('freezeRow').style.display = 'none';
     if (!video.hidden) { video.hidden = true; stage.classList.remove('show'); }
   }
   // 直近の結果を多数決でまとめて、手牌に反映する（1枚の読み揺れで止まらないように）
@@ -9772,38 +9449,6 @@ self.onmessage = e => { const m = e.data;
       win: last.win === null ? null : pick(same.map(r => r.win)),
       melds: last.melds
     };
-  }
-  function loop() {
-    if (!live) return;
-    if (!busy && video.readyState >= 2 && video.videoWidth) {
-      busy = true;
-      try {
-        const t0 = performance.now();
-        const d = TileVision.detect(guideMasked(video), { maxSide: 900, roiTop: S.roi });
-        const it = TileVision.interpret(d.groups);
-        drawOverlay(d, it, Math.round(video.clientWidth * 2), Math.round(video.clientWidth * 2 * video.videoHeight / video.videoWidth));
-        const n = it.hand.length + (it.win ? 1 : 0) + it.melds.reduce((a, m) => a + m.items.length, 0);
-        if (n > 0) {
-          history.push(resOf(it)); if (history.length > 4) history.shift();
-          const v = vote(history);
-          const key = v && JSON.stringify(v);
-          if (v && key !== S._liveKey) {
-            S._liveKey = key; lastDetect = { d, it };
-            // 多数決の結果で牌の種類を上書きしてから反映
-            const hs = it.hand.slice().sort((a, b) => a.x - b.x);
-            if (hs.length === v.hand.length) hs.forEach((t, i) => { t.tile = v.hand[i]; });
-            if (it.win && v.win !== null) it.win.tile = v.win;
-            applyRecognition(it); render();
-          }
-        }
-        const ms = Math.round(performance.now() - t0);
-        if (S.winHint) { camStatus('⚠️ ' + WIN_HINT, true); drawBanner('上がり牌を少し離して置いてください'); }
-        else camStatus(n ? `ライブ認識中：${n}枚（${ms}ms）` + (countState(it).ok ? '' : `　⚠️ 枚数が合わないので手牌に反映していません（${countState(it).lo}〜${countState(it).hi}枚のはず）`) : `ライブ認識中：牌が見つかりません（${ms}ms）。牌全体が「認識する範囲」に入るように映してください`);
-      } catch (err) {
-        camStatus('認識中にエラーが起きました（' + (err && err.message || err) + '）。続けて認識します。', true);
-      } finally { busy = false; }
-    }
-    setTimeout(loop, 150);
   }
 
   // ---- 見本登録（1列ずつ） ----
@@ -10075,48 +9720,11 @@ self.onmessage = async ev => {
   let popNext = false; // 次に手牌を描くとき、牌を順に入れる動き
   // 読み取りが終わったら：手入力の欄を閉じ、結果が見えるところまで送る
   function afterRecognized(ok) {
-    $('btnPhotoTxt').textContent = '撮り直す';
     { const b = $('cvRight'); b.disabled = !lastDetect; b.textContent = '✅ 今の牌は正しい'; } // 開発者モード：読み取りが正しければ学習データに保存
     if (camov.classList.contains('on')) { camMode('done'); stage.classList.remove('pv'); fitStage(); setTimeout(fitStage, 50); }
     if (ok && tabNote) { camStatus($('camStatus').textContent + '　' + tabNote); tabNote = ''; }
     if (!ok) return;
-    if (lastDetect && lastDetect.kind === 'river') { setTimeout(() => $('river').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 400); return; }
-    $('manualFold').open = false;
-    setTimeout(() => { const R = $('result'); R.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); R.classList.add('glow'); setTimeout(() => R.classList.remove('glow'), 1400); }, 450);
   }
-  // 結果が変わったら、ふわっと出して点数を数え上げる。画面外なら下に小さく表示
-  let lastResKey = '';
-  function afterResult() {
-    const R = $('result'), big = R.querySelector('.big');
-    const key = S.tab + '|' + R.textContent;
-    if (key !== lastResKey) {
-      const meaningful = !R.querySelector(':scope > .muted');
-      lastResKey = key;
-      if (meaningful && !reduced()) {
-        R.classList.remove('reveal'); void R.offsetWidth; R.classList.add('reveal');
-        if (big && big.firstChild && big.firstChild.nodeType === 3) {
-          const node = big.firstChild, target = +node.textContent.replace(/[^0-9]/g, ''), t0 = performance.now(), D = 650;
-          if (target > 0) { const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(Math.round(target * e / 100) * 100); if (k < 1) requestAnimationFrame(step); else node.textContent = fmt(target); }; requestAnimationFrame(step); }
-        }
-      }
-    }
-    updateMini();
-  }
-  function miniHTML() {
-    const R = $('result'), big = R.querySelector('.big'), h3 = R.querySelector('h3');
-    if (big) { const lim = R.querySelector('.lim'), hf = R.querySelector('.hf'); return `<b>${big.textContent.replace(/\s*点$/, '')}点</b><span>${lim ? lim.textContent + '　' : ''}${hf ? (hf.textContent.split('　').pop() || '') : ''}</span><span class="go">▼結果</span>`; }
-    if (h3) return `<span>${h3.textContent.split('　')[0]}</span><span class="go">▼結果</span>`;
-    return '';
-  }
-  let resVisible = true, tblHandVisible = false;
-  function updateMini() {
-    const m = $('miniRes'), h = miniHTML();
-    m.innerHTML = h; m.classList.toggle('show', !!h && !resVisible && !tblHandVisible && !$('settingsSheet').classList.contains('open'));
-  }
-  // 卓の自分の手牌が見えている間は、結果の浮きバーで隠さない
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { tblHandVisible = es[0].isIntersecting; updateMini(); }, { threshold: 0.3 }).observe($('thand'));
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { resVisible = es[0].isIntersecting; updateMini(); }, { threshold: 0.15 }).observe($('result'));
-  $('miniRes').onclick = () => $('result').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
   // 設定シート
   new MutationObserver(() => { orient(); }).observe($('fin'), { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('pointerdown', () => lockOri('landscape'), { once: true });
@@ -10143,7 +9751,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v321'; let touched = false, busy = false;
+    const cur = 'v322'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
@@ -10186,33 +9794,14 @@ self.onmessage = async ev => {
       bd.style.maxHeight = 'none'; const nat = bd.scrollHeight; bd.style.maxHeight = '';
       const s = Math.min(1, avail / nat); sh.style.setProperty('--sS', s); sh.style.setProperty('--sH', (avail / s) + 'px'); // 入りきらないときは全体を縮めて、スクロールなしで見せる
     } catch (e) {} }
-    sh.classList.toggle('open', on); sh.setAttribute('aria-hidden', on ? 'false' : 'true'); document.body.style.overflow = on ? 'hidden' : ''; updateMini(); };
+    sh.classList.toggle('open', on); sh.setAttribute('aria-hidden', on ? 'false' : 'true'); document.body.style.overflow = on ? 'hidden' : ''; };
   $('btnSettings').onclick = () => openSheet(true);
   $('settingsSheet').addEventListener('toggle', () => { if ($('settingsSheet').classList.contains('open')) openSheet(true); }, true); // 開いた項目に合わせて縮め直す
   $('sheetClose').onclick = () => openSheet(false);
   $('sheetBg').onclick = () => openSheet(false);
 
   // ---------- 操作 ----------
-  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
-    S.tab = b.dataset.v;
-    if (S.tab === 'wait' && S.win !== null) { if (S.hand.length < needHand()) S.hand.push(S.win); S.win = null; S.hand.sort((a, c) => a - c); }
-    if (S.mode === 'win' && !useWinSlot()) S.mode = 'hand';
-    store.set('mj_tab', S.tab);
-    render();
-  });
-  document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m === 'fix') return; endFix(); S.mode = b.dataset.m; render(); });
-  // 場・局・自風・上がり方はボタンで選ぶ（場と局は次回も同じ値から始める）
-  const segBind = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { fn(+b.dataset.v); render(); });
-  segBind('bakazeSeg', v => { S.bakaze = v; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); });
-  segBind('kyokuSeg', v => { S.kyoku = v; store.set('mj_ba', { bakaze: S.bakaze, kyoku: S.kyoku }); });
-  segBind('jikazeSeg', v => { S.jikaze = v; });
-  segBind('tsumoSeg', v => { S.tsumo = v === 1; });
   { const ba = store.get('mj_ba', null); if (ba) { S.bakaze = ba.bakaze; S.kyoku = ba.kyoku; } }
-  document.querySelectorAll('.stepper').forEach(st => {
-    const [minus, , plus] = st.children, k = st.dataset.k;
-    minus.onclick = () => { S[k] = Math.max(0, S[k] - 1); render(); };
-    plus.onclick = () => { S[k] = Math.min(k === 'kyotaku' ? 20 : 30, S[k] + 1); render(); };
-  });
   document.querySelectorAll('.srules .seg button').forEach(b => b.onclick = () => { const g = b.parentElement.dataset.k, cur = g === 'aka' ? !!S.akaRule : S.kuitan !== false, want = !cur; /* どちらを押しても切り替わる */ if (want !== cur) $(g === 'aka' ? 'akaBtn' : 'kuitanBtn').click(); });
   $('noHonorSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.noHonor = b.dataset.v === '1'; store.set('mj_nohonor', S.noHonor); render(); });
   $('kuitanBtn').onclick = () => { S.kuitan = S.kuitan === false; store.set('mj_kuitan', S.kuitan); render(); }; // 喰いタンあり／なし（保存する）
@@ -10222,37 +9811,19 @@ self.onmessage = async ev => {
     if (!S.akaRule) { S.hand = S.hand.map(B).sort(bySort); if (S.win !== null) S.win = B(S.win); S.pend = (S.pend || []).map(B); S.melds.forEach(m => { delete m.aka; }); }
     render();
   };
-  document.querySelectorAll('#chips button').forEach(b => b.onclick = () => {
-    const k = b.dataset.k; S[k] = !S[k];
-    if (k === 'riichi' && S.riichi) S.doubleRiichi = false;
-    if (k === 'doubleRiichi' && S.doubleRiichi) S.riichi = false;
-    render();
-  });
   $('reset').onclick = () => {
     Object.assign(S, { suitOrder: null, hand: [], win: null, melds: [], pend: [], groups: [], river: [], mode: 'hand', dora: 0, kyotaku: 0, honba: 0, otherRiichi: false, doraInd: [], uraInd: [],
       riichi: false, doubleRiichi: false, ippatsu: false, haitei: false, rinshan: false, chankan: false, tenchi: false });
     endFix(); lastDetect = null; lastImg = null; S._liveKey = ''; history = []; showConfirm(false);
     stopCapture();
     if (!live) { stage.classList.remove('show'); camStatus(''); document.body.classList.remove('hasphoto'); }
-    $('btnPhotoTxt').textContent = '撮影して読み取る'; $('manualFold').open = true; 
     render();
   };
   S.tab = store.get('mj_tab', 'score');
   S.roi = store.get('mj_roi2', 0);
-  $('roi').value = String(S.roi);
-  $('roi').onchange = e => {
-    S.roi = +e.target.value; store.set('mj_roi2', S.roi);
-    if (live) { history = []; S._liveKey = ''; camStatus('認識する範囲を変更しました'); return; }
-    if (lastImg) rerunPhoto(); // 同じ写真を新しい範囲で読み直す
-  };
   // 枠の見つけ方：学習モデル（3D模型の画像＋実写で学習）か、従来の計算か
   const netMode = store.get('mj_net', 1);
-  $('netMode').value = String(netMode); TileVision._net(+netMode);
-  $('netMode').onchange = e => {
-    store.set('mj_net', +e.target.value); TileVision._net(+e.target.value);
-    if (live) { history = []; S._liveKey = ''; return; }
-    if (lastImg) rerunPhoto();
-  };
+  TileVision._net(+netMode);
   render();
 }
 </script>
