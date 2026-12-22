@@ -2353,7 +2353,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v325<br>2026/12/23 01:12</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v326<br>2026/12/23 01:17</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2501,7 +2501,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v325 ・ 2026/12/23 01:12</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v326 ・ 2026/12/23 01:17</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 
@@ -8704,24 +8704,26 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   }
   // 撮影の補助枠：画面中央に横いっぱいの白い半透明の枠と、その上に案内文
   // 撮影の説明イラスト（白だけ）：立てても寝かせても良い・鳴いた牌も枠の中へ。枠の上の暗い所に出す
-  const SHOOT_ILL = new Image(); SHOOT_ILL.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((() => { // 白だけで描く：牌の面は薄い白、牌の絵（手牌と同じ）は白
-    const art = t => { try { return TileArt.svg(t).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<text /g, '<text stroke="#1c1c1c" stroke-width="3.2" paint-order="stroke" '); } catch (e) { return ''; } }; // 小さくても読めるように文字を太く
-    const glyph = (t, tr) => `<g transform="${tr}" filter="url(#wh)">${art(t)}</g>`; // 60×80 の絵を、白い線と形にして置く
-    const FACE = 'fill="#fff" fill-opacity=".16"';
-    const f = n => +n.toFixed(2);
-    // 立てた牌（正面＋上の厚み）
-    const stand = (x, y, t) => { const w = 15, h = 20, k = 4.5;
-      return `<path d="M${x + .6} ${y} l${f(k * .55)} ${-k} h${w - 1.2} l${f(-k * .55)} ${k}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.2" ${FACE}/>` + glyph(t, `translate(${f(x + 1)} ${f(y + 1)}) scale(${f(13 / 60)} ${f(18 / 80)})`); };
+  const SHOOT_ILL = new Image(); SHOOT_ILL.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((() => { // 白だけで描く：牌の表は白く塗り、牌の絵はくり抜き
+    const art = t => { try { return TileArt.svg(t).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''); } catch (e) { return ''; } };
+    const f = n => +n.toFixed(2); let mid = 0, defs = '';
+    // 表の面を白く塗り、牌の絵の形を抜く（面の形 d と、牌の絵の置き方 tr）
+    const face = (d, t, tr) => { const id = 'm' + (mid++);
+      defs += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="1200" height="300"><path d="${d}" fill="#fff"/>${t === 33 ? `<g transform="${tr}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="butt" stroke-linejoin="miter"><rect x="13" y="27" width="34" height="24"/><path d="M30 12V70"/></g>` : `<g transform="${tr}" filter="url(#bk)">${art(t)}</g>`}</mask>`; // 中は線で描く（文字は小さいと崩れる）
+      return `<path d="${d}" fill="#fff" stroke="none" mask="url(#${id})"/><path d="${d}"/>`; };
+    const rr = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+    // 立てた牌（正面＝表＋上の厚み）
+    const stand = (x, y, t) => `<path d="M${x + .6} ${y} l${f(4.5 * .55)} -4.5 h13.8 l${f(-4.5 * .55)} 4.5"/>` + face(rr(x, y, 15, 20, 2.2), t, `translate(${f(x + 1)} ${f(y + 1)}) scale(${f(13 / 60)} ${f(18 / 80)})`);
     // 立てた手牌と同じ角度から見た、寝かせた牌（上の面＝表は奥へ倒れた平行四辺形、手前は厚み）
     const lying = (x, yb, t, side) => { const w = side ? 20 : 15, dy = side ? 5.6 : 7.4, th = 7.5, dx = dy * .55, yt = yb - th;
-      const face = `M${x} ${yt} L${x + w} ${yt} L${f(x + w + dx)} ${f(yt - dy)} L${f(x + dx)} ${f(yt - dy)} Z`;
+      const d = `M${x} ${yt} L${x + w} ${yt} L${f(x + w + dx)} ${f(yt - dy)} L${f(x + dx)} ${f(yt - dy)} Z`;
       const m = side ? `matrix(${f(dx / 60 * .94)} ${f(-dy / 60 * .94)} ${f(w / 80 * .94)} 0 ${f(x + w * .03 + dx * .03)} ${f(yt - dy * .03)})` : `matrix(${f(w / 60 * .94)} 0 ${f(-dx / 80 * .94)} ${f(dy / 80 * .94)} ${f(x + dx + w * .03 - dx * .03)} ${f(yt - dy + dy * .03)})`;
-      return { s: `<path d="${face}" ${FACE}/>` + glyph(t, m) + `<rect x="${x}" y="${yt}" width="${w}" height="${th}" rx="1.6"/>`, w }; };
+      return { s: face(d, t, m) + `<rect x="${x}" y="${yt}" width="${w}" height="${th}" rx="1.6"/>`, w }; };
     // 真上から見た寝かせた牌（表＋下にわずかに見える厚み）
     const top = (x, yb, t, side) => { const w = side ? 20 : 15, h = side ? 15 : 20, e = 2.6, y = yb - h - e;
       const tr = side ? `translate(${f(x + 1)} ${f(y + h - 1)}) rotate(-90) scale(${f(13 / 60)} ${f(18 / 80)})` : `translate(${f(x + 1)} ${f(y + 1)}) scale(${f(13 / 60)} ${f(18 / 80)})`;
-      return { s: `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.2" ${FACE}/>` + glyph(t, tr) + `<path d="M${x + .5} ${f(y + h - 1.2)} v${f(e + 1.2)} q0 .8 .8 .8 h${w - 2.6} q.8 0 .8 -.8 v${f(-e - 1.2)}"/>`, w }; };
-    const HAND = [0, 1, 2, 12, 13, 14, 24, 25, 26, 27], MELD = 33; // 一二三萬・四五六筒・七八九索・東 ＋ 中のポン
+      return { s: face(rr(x, y, w, h, 2.2), t, tr) + `<path d="M${x + .5} ${f(y + h - 1.2)} v${f(e + 1.2)} q0 .8 .8 .8 h${w - 2.6} q.8 0 .8 -.8 v${f(-e - 1.2)}"/>`, w }; };
+    const HAND = [19, 20, 21, 22, 23, 24, 25, 25, 26, 26], MELD = 33; // 索子（形が分かりやすい）＋ 中のポン
     const panel = (ox, label, mode) => { let o = '', x = 12; const yb = 67;
       if (mode === 'stand') { HAND.forEach(t => { o += stand(x, yb - 20, t); x += 15.6; }); }
       else HAND.forEach(t => { o += top(x, yb, t).s; x += 15.6; });
@@ -8733,7 +8735,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       return { s: `<g transform="translate(${f(ox)} 0)">${o}</g>`, pw }; };
     const a = panel(0, '立てて OK', 'stand'), b = panel(a.pw + 22, '寝かせて OK（真上から）', 'flat'), W = a.pw + 22 + b.pw;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${f((W + 6) * 4)}" height="408" viewBox="-3 -2 ${f(W + 6)} 102" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" font-family="Hiragino Sans, Hiragino Kaku Gothic ProN, Noto Sans JP, sans-serif">`
-      + `<defs><filter id="wh" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.3 -.59 -.11 1 0"/></filter></defs>` // 濃い色ほど白く、明るい色（牌の地）は透明に
+      + `<defs><filter id="bk" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.75 -1.5 -.28 2.2 0"/><feMorphology operator="dilate" radius="1.8"/></filter>${defs}</defs>` // 牌の絵の濃い所だけを黒（＝抜く所）に。小さくても見えるよう少し太らせる
       + a.s + b.s + `<text x="${f(W / 2)}" y="96" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff" stroke="none">鳴いた牌も、手牌と一緒に枠の中へ</text></svg>`;
   })());
   function drawShootGuide(g, W, H) {
@@ -8746,7 +8748,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     // 枠の外側を少し暗く、枠は半透明の白
     const rr = Math.min(fh * .12, W * .025); // 角の丸み（説明の絵の枠と同じくらい）
     const rpath = () => { g.beginPath(); if (g.roundRect) g.roundRect(mx, fy, W - mx * 2, fh, rr); else g.rect(mx, fy, W - mx * 2, fh); };
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.rect(0, 0, W, H); if (g.roundRect) g.roundRect(mx, fy, W - mx * 2, fh, rr); else g.rect(mx, fy, W - mx * 2, fh); g.fill('evenodd'); // 枠の外を暗く
+    g.fillStyle = 'rgba(0,0,0,0.62)'; g.beginPath(); g.rect(0, 0, W, H); if (g.roundRect) g.roundRect(mx, fy, W - mx * 2, fh, rr); else g.rect(mx, fy, W - mx * 2, fh); g.fill('evenodd'); // 枠の外を暗く
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2, W / 250); g.setLineDash([]);
     rpath(); g.stroke();
     const fs = Math.max(9, Math.round(W / 60));
@@ -9799,7 +9801,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v325'; let touched = false, busy = false;
+    const cur = 'v326'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
