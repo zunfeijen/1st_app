@@ -723,6 +723,10 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov .cvback{padding:12px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:16px;font-weight:800}
 .camov .cvshut{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:clamp(55px,17vmin,70px);height:clamp(55px,17vmin,70px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 40% 35%,#ff5a5f,#d11d25 60%,#a3121a);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.55);padding:0}
 .camov .cvshut:active{transform:translateX(-50%) scale(.92)}
+.camov .cvbar .cvtorch{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:72px;height:60px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:800}
+.camov .cvbar .cvtorch[hidden]{display:none}
+.camov .cvtorch .ti{width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h10v4l-3 4v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L7 6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h10v4l-3 4v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L7 6z'/%3E%3C/svg%3E") center/contain no-repeat}
+.camov .cvbar .cvtorch.on{background:#ffd166;border-color:#ffd166;color:#2a1d00;box-shadow:0 0 14px rgba(255,209,102,.6)} /* ライトON：黄色く光る */
 .camov .cvbar.done button{padding:12px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(8,16,26,.85);color:#fff;font-size:16px;font-weight:800}
 .camov .cvbar.done .ok{background:linear-gradient(135deg,#3b82c4,#1d4f86);border-color:#3b82c4;min-width:96px}
 .camov .tilepop,.camov .fixbar,.camov .boxdel{z-index:45}
@@ -2317,7 +2321,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v310<br>2026/12/22 23:24</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v311<br>2026/12/22 23:30</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2380,7 +2384,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </section>
 <div class="camov" id="camov" aria-label="撮影">
   <div class="cvtop" id="cvTop"></div>
-  <div class="cvbar shoot"><button type="button" class="cvback" id="cvBack">戻る</button><button type="button" class="cvshut" id="cvShut" aria-label="撮影"></button></div>
+  <div class="cvbar shoot"><button type="button" class="cvback" id="cvBack">戻る</button><button type="button" class="cvshut" id="cvShut" aria-label="撮影"></button><button type="button" class="cvtorch" id="cvTorch" aria-label="ライト" aria-pressed="false" hidden><span class="ti"></span><span>ライト</span></button></div>
   <div class="cvbar done"><button type="button" id="cvRetake">撮り直し</button><button type="button" id="cvEdit">牌の修正</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
 </div>
 <div class="fin" id="fin" hidden><div class="fp" id="finBody"></div></div>
@@ -2536,7 +2540,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v310 ・ 2026/12/22 23:24</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v311 ・ 2026/12/22 23:30</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -9672,7 +9676,7 @@ self.onmessage = e => { const m = e.data;
     stage.classList.remove('small');
     $('shutterRow').style.display = 'none';
     if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = null;
+    stream = null; torchOn = false; $('cvTorch').classList.remove('on'); $('cvTorch').hidden = true;
     if (!keepStage) { video.hidden = true; stage.classList.remove('show'); }
   }
 
@@ -9686,10 +9690,19 @@ self.onmessage = e => { const m = e.data;
     } catch (err) { camErr = err.name || String(err); return false; }
     video.srcObject = stream; video.hidden = false; photo.hidden = true; stage.classList.add('show');
     await video.play().catch(() => {});
+    torchSetup();
     endFix(); showConfirm(false); lastDetect = null; lastImg = null;
     return true;
   }
   let camErr = '';
+  // 撮影時のライト（毎回OFFで始まる）。ライトを使える端末だけボタンを出す
+  let torchOn = false;
+  function torchSetup() { const bt = $('cvTorch'); torchOn = false; bt.classList.remove('on'); bt.setAttribute('aria-pressed', 'false');
+    const tr = stream && stream.getVideoTracks()[0]; let ok = false; try { const c = tr && tr.getCapabilities ? tr.getCapabilities() : {}; ok = !!(c && c.torch); } catch (e) {}
+    bt.hidden = !ok; }
+  $('cvTorch').onclick = async () => { const tr = stream && stream.getVideoTracks()[0]; if (!tr) return; const want = !torchOn;
+    try { await tr.applyConstraints({ advanced: [{ torch: want }] }); torchOn = want; } catch (e) { return; }
+    $('cvTorch').classList.toggle('on', torchOn); $('cvTorch').setAttribute('aria-pressed', String(torchOn)); };
   $('btnLive').onclick = () => live ? stopLive() : startLive();
   async function startLive() {
     stopCapture(true);
@@ -10103,7 +10116,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v310'; let touched = false, busy = false;
+    const cur = 'v311'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
