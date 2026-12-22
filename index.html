@@ -719,6 +719,22 @@ body.frot #fin{top:var(--vh);width:var(--vh);height:var(--vw);transform-origin:0
 .camov.isdone .cvbar.shoot{display:none}
 .camov.isdone .cvbar.done{display:flex}
 .camov .cvbar.del{display:none;justify-content:center;gap:12px}
+.camov .cvbar.done .cvdel{position:absolute;right:calc(16px + var(--sR,0px));background:linear-gradient(135deg,#e5534b,#a82920);border-color:#e5534b} /* 削除は右端に離して赤く */
+.camov .cvhint{position:absolute;left:0;right:0;bottom:92px;z-index:40;display:none;justify-content:center;pointer-events:none}
+.camov .cvhint::before{content:'';display:none}
+.camov.isdone:not(.isdel):not(.picking) .cvhint{display:flex}
+.camov .cvhint{color:#fff;font-size:14px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+/* 牌の修正：初期画面の牌の一覧と同じ並び・大きさ（萬・筒・索の3段、字牌は右。右下は✕＝削除） */
+.camov .cvpick{position:absolute;left:0;right:0;z-index:46;display:flex;justify-content:center;pointer-events:none}
+.camov .cvpick[hidden]{display:none}
+.camov .cvpick .pan{pointer-events:auto;background:rgba(12,22,34,.95);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px)}
+.camov .cvpick .grid{display:grid;grid-template-columns:repeat(9,var(--pw,36px)) 4px repeat(4,var(--pw,36px));gap:5px}
+.camov .cvpick .tile{width:var(--pw,36px);height:calc(var(--pw,36px) * 46 / 34);padding:1px;border-radius:3px;box-shadow:0 2px 0 var(--bamboo),0 3px 4px rgba(0,0,0,.35);cursor:pointer}
+.camov .cvpick .tile.cur{outline:3px solid #ffd166;outline-offset:1px}
+.camov .cvpick .xtile{display:flex;align-items:center;justify-content:center;border:1px solid #dcd8cc;color:#d23b30;font-size:calc(var(--pw,36px) * .62);font-weight:900;line-height:1} /* ✕：他の牌と同じ形のアイコン */
+.camov .cvpick .fixbar{position:static!important;display:flex;max-width:100%;background:none;padding:0}
+body:not(.dev) .camov .cvpick .fixbar{display:none!important}
+.camov .tilepop,.camov .boxdel{display:none!important}
 .camov.isdone.isdel .cvbar.done{display:none}.camov.isdone.isdel .cvbar.del{display:flex} /* 削除する牌を選んでいる間 */
 .camov .cvbar.del button{padding:12px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(8,16,26,.85);color:#fff;font-size:16px;font-weight:800}
 .camov .cvbar.del .delgo{background:linear-gradient(135deg,#e5534b,#a82920);border-color:#e5534b;min-width:120px}
@@ -2326,7 +2342,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v312<br>2026/12/22 23:36</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v313<br>2026/12/22 23:54</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2390,7 +2406,9 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 <div class="camov" id="camov" aria-label="撮影">
   <div class="cvtop" id="cvTop"></div>
   <div class="cvbar shoot"><button type="button" class="cvback" id="cvBack">戻る</button><button type="button" class="cvshut" id="cvShut" aria-label="撮影"></button><button type="button" class="cvtorch" id="cvTorch" aria-label="ライト" aria-pressed="false" hidden><span class="ti"></span><span>ライト</span></button></div>
-  <div class="cvbar done"><button type="button" id="cvRetake">撮り直し</button><button type="button" id="cvEdit">牌の修正</button><button type="button" id="cvDel">削除</button><button type="button" class="ok" id="cvOk">OK</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
+  <div class="cvbar done"><button type="button" id="cvRetake">撮り直し</button><button type="button" class="ok" id="cvOk">次へ</button><button type="button" class="cvdel" id="cvDel">削除</button><button type="button" class="devb" id="cvRight">✅ 今の牌は正しい</button></div>
+  <div class="cvhint" id="cvHint">修正したい牌をタップしてください</div>
+  <div class="cvpick" id="cvPick" hidden><div class="pan"><div class="grid"></div></div></div>
   <div class="cvbar del"><button type="button" id="cvDelNo">やめる</button><button type="button" class="delgo" id="cvDelGo" disabled>削除する</button></div>
 </div>
 <div class="fin" id="fin" hidden><div class="fp" id="finBody"></div></div>
@@ -2546,7 +2564,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v312 ・ 2026/12/22 23:36</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v313 ・ 2026/12/22 23:54</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8890,7 +8908,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
         g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.stroke();
         g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[2][0], pts[2][1]); g.moveTo(pts[1][0], pts[1][1]); g.lineTo(pts[3][0], pts[3][1]); g.stroke(); g.restore(); }
       if (i === fixIdx) selBox = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])), bmx: (pts[2][0] + pts[3][0]) / 2, bmy: (pts[2][1] + pts[3][1]) / 2, cw: canvasW };
-      if (i === fixIdx) { // 選択中の枠：辺の中点と角に持ち手
+      if (i === fixIdx && document.body.classList.contains('dev')) { // 選択中の枠：辺の中点と角に持ち手（開発者モードだけ）
         const hs = Math.max(6, canvasW / 140) / Math.sqrt(ZM.s);
         g.globalAlpha = BOX_A;
         g.fillStyle = col; g.strokeStyle = '#222'; g.lineWidth = Math.max(0.5, canvasW / 1200) / ZM.s; // 持ち手も枠と同じ色（半透明）
@@ -9074,47 +9092,29 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
       ZM.key = null; setZoom(1, 0, 0); if (lastDetect && !photo.hidden) requestAnimationFrame(() => drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height));
     }
     if (!selBox || !t || live || capturing || photo.hidden || (drag && drag.moved)) { pop.classList.remove('show'); del.classList.remove('show'); bar.style.visibility = (drag && drag.moved) ? 'hidden' : ''; return; }
-    const k = parseFloat(overlay.style.width) / selBox.cw, ox = parseFloat(overlay.style.left) || 0, oy = parseFloat(overlay.style.top) || 0;
-    // 選んだ枠が変わったら、その周りへ拡大（枠を動かしている間は動かさない）
-    if (ZM.key !== fixIdx) {
-      ZM.key = fixIdx;
-      zoomTo(ox + selBox.x0 * k, oy + selBox.y0 * k, ox + selBox.x1 * k, oy + selBox.y1 * k);
-      requestAnimationFrame(() => drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height)); // 線の太さを倍率に合わせる
+    // 選んだ牌の修正：拡大はせず、一覧を出す（牌が画面の上半分なら一覧は下、下半分なら上）
+    const k = parseFloat(overlay.style.width) / selBox.cw, oy = parseFloat(overlay.style.top) || 0;
+    pickShow(t, (oy + (selBox.y0 + selBox.y1) / 2 * k) < stage.clientHeight / 2);
+  }
+  function pickHide() { $('cvPick').hidden = true; camov.classList.remove('picking'); }
+  function pickShow(t, below) {
+    const pk = $('cvPick'), gr = pk.querySelector('.grid'), key = (t.back ? 'b' : t.tile + (t.aka ? 'a' : '')) + ':' + fixIdx;
+    if (pk.dataset.k !== key) { pk.dataset.k = key; gr.innerHTML = '';
+      const add = (el, r, c) => { el.style.gridRow = r; el.style.gridColumn = c; el.onpointerdown = ev => ev.stopPropagation(); gr.appendChild(el); };
+      const list = [...Array(34).keys()].concat(S.akaRule ? AKA : []);
+      list.forEach((n, i) => { const el = tileEl(n); if (!t.back && (n === t.tile && !t.aka || isAka(n) && t.aka && B(n) === t.tile)) el.classList.add('cur');
+        el.onclick = ev => { ev.stopPropagation(); fixApply(n); }; // 選んだら一覧を閉じて、その牌に直す
+        add(el, i < 27 ? Math.floor(i / 9) + 1 : i < 31 ? 1 : i < 34 ? 2 : 3, i < 27 ? i % 9 + 1 : i < 31 ? i - 27 + 11 : i < 34 ? i - 31 + 11 : i - 34 + 11); });
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'tile xtile'; x.textContent = '✕'; x.setAttribute('aria-label', 'この牌を削除');
+      x.onclick = ev => { ev.stopPropagation(); $('fixDel').onclick(); }; add(x, 3, 14);
+      const fb = $('fixbar'); if (fb.parentElement !== pk.querySelector('.pan')) pk.querySelector('.pan').appendChild(fb); // 開発者モード：枠の操作のボタンも一覧の下に
     }
-    const bx0 = ZM.tx + ZM.s * (ox + selBox.x0 * k), bx1 = ZM.tx + ZM.s * (ox + selBox.x1 * k), by0 = ZM.ty + ZM.s * (oy + selBox.y0 * k), by1 = ZM.ty + ZM.s * (oy + selBox.y1 * k);
-    const sw = stage.clientWidth, sh = stage.clientHeight;
-    if (popFor !== t.tile + ':' + fixIdx || !pop.childElementCount) { // 一覧を作る（今の牌に印）
-      pop.innerHTML = '';
-      for (let n = 0; n < 34; n++) {
-        const el = tileEl(n); if (!t.back && n === t.tile) el.classList.add('cur');
-        el.onpointerdown = ev => ev.stopPropagation();
-        el.onclick = ev => { ev.stopPropagation(); fixApply(n); };
-        pop.appendChild(el);
-      }
-      popFor = t.tile + ':' + fixIdx;
-    }
-    pop.classList.add('show');
-    const pw = Math.min(sw - 8, 320); pop.style.width = pw + 'px';
-    const ph = pop.offsetHeight;
-    // 横は牌の中心に合わせて画面内に収める。縦は枠の上（入らなければ✕の下）
-    pop.style.left = Math.max(4, Math.min(sw - pw - 4, (bx0 + bx1) / 2 - pw / 2)) + 'px';
-    const gap = 22, above = by0 - gap - ph;
-    const stageTop = stage.getBoundingClientRect().top + window.scrollY;
-    pop.style.top = (stageTop + above >= 4 ? above : by1 + 50) + 'px';
-    del.classList.add('show');
-    // ✕ は横を枠の下辺の中央に合わせる
-    const bmX = ZM.tx + ZM.s * (ox + selBox.bmx * k), bmY = ZM.ty + ZM.s * (oy + selBox.bmy * k);
-    const dw = del.offsetWidth || 32, dh = del.offsetHeight || 32;
-    del.style.left = Math.max(0, Math.min(sw - dw, bmX - dw / 2)) + 'px';
-    del.style.top = Math.min(sh - 34, by1 + 10) + 'px'; // 縦は枠の少し下（横は下辺の中央）
-    // 修正ボタンは ✕ の下（一覧が枠の下に出たときはその下）
-    bar.style.visibility = '';
-    if (bar.classList.contains('show')) {
-      const bw = bar.offsetWidth, sr = lrect(stage, camF());
-      bar.style.left = Math.max(4 - sr.left, Math.min(VW() - sr.left - bw - 4, (bx0 + bx1) / 2 - bw / 2)) + 'px';
-      const popBelow = parseFloat(pop.style.top) > by1;
-      bar.style.top = (popBelow ? parseFloat(pop.style.top) + ph + 6 : parseFloat(del.style.top) + dh + 6) + 'px';
-    }
+    const cs = getComputedStyle(document.documentElement), sL = parseFloat(cs.getPropertyValue('--sL')) || 0, sR = parseFloat(cs.getPropertyValue('--sR')) || 0;
+    const W = camov.clientWidth - sL - sR - 36, H = camov.clientHeight, base = parseFloat(getComputedStyle($('tbl')).getPropertyValue('--pw')) || 36;
+    const pw = Math.max(18, Math.min(base, (W - 9) / 13.4 - 5, (H * .5 - 30) / 3 * 34 / 46 - 4)); // 初期画面の一覧と同じ大きさ（入らなければ縮める）
+    pk.style.setProperty('--pw', pw + 'px');
+    pk.style.top = below ? '' : '8px'; pk.style.bottom = below ? '96px' : '';
+    pk.hidden = false; camov.classList.add('picking');
   }
   $('boxDel').onpointerdown = ev => ev.stopPropagation();
   $('boxDel').onclick = ev => { ev.stopPropagation(); $('fixDel').onclick(); };
@@ -9262,7 +9262,6 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   $('cvShut').onclick = e => { e.stopPropagation(); if (capturing && video.videoWidth) captureFrame(); };
   $('cvBack').onclick = e => { e.stopPropagation(); camClose(); render(); };
   $('cvRetake').onclick = e => { e.stopPropagation(); camOpen(captureKind); };
-  $('cvEdit').onclick = e => { e.stopPropagation(); camToHand(); S._justShot = false; const rv = captureKind === 'river'; camClose(); editMode = !rv; tSel = null; advSel = -1; render(); };
   $('cvRight').onclick = async e => { e.stopPropagation(); const b = $('cvRight'); if (b.disabled) return; b.disabled = true; b.textContent = '保存中…';
     try { await $('btnConfirm').onclick(); b.textContent = '保存しました'; } catch (err) { b.textContent = '保存できませんでした'; b.disabled = false; } };
   $('cvOk').onclick = e => { e.stopPropagation(); camToHand(); camClose(); editMode = false; tSel = null; $('tpick').hidden = true; render(); };
@@ -9355,8 +9354,9 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     if (!lastDetect || live || capturing) return;
     const p = toRot(e), d = lastDetect.d, t = d.tiles[fixIdx];
     // 角をつかんだら、その角だけを動かす（どんな形の四角形にもできる）。辺は今までどおり
-    const corner = t ? hitCorner(t, p.x, p.y, 20 * p.unit) : -1;
-    const edges = t ? (corner >= 0 ? { c: corner } : hitEdges(t, p.x, p.y, 26 * p.unit)) : null;
+    const devE = document.body.classList.contains('dev'); // 枠の形の編集は開発者モードだけ
+    const corner = t && devE ? hitCorner(t, p.x, p.y, 20 * p.unit) : -1;
+    const edges = t && devE ? (corner >= 0 ? { c: corner } : hitEdges(t, p.x, p.y, 26 * p.unit)) : null;
     drag = { sx: e.clientX, sy: e.clientY, moved: false, edges, t, p0: p, q0: t ? quadOf(t) : null,
       orig: t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null,
       nl: edges && edges.l && !t.q ? neighbor(d, t, 'l') : null, nr: edges && edges.r && !t.q ? neighbor(d, t, 'r') : null };
@@ -9524,7 +9524,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     endFix(); refreshFromFix();
     camStatus('修正しました。この牌の見た目を覚えたので、次から間違えにくくなります。');
   }
-  function endFix() { fixIdx = -1; resetZoom(); popFor = -1; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); $('fixLabelRow').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
+  function endFix() { fixIdx = -1; resetZoom(); popFor = -1; pickHide(); $('cvPick').dataset.k = ''; $('tilePop').classList.remove('show'); $('boxDel').classList.remove('show'); $('fixbar').classList.remove('show'); $('fixLabelRow').classList.remove('show'); photo.style.touchAction = ''; if (S.mode === 'fix') S.mode = 'hand'; }
   var createMode = false, createEdited = false; // 新規作成中か・作った枠を動かしたか
   function closeFix() { createMode = false; createEdited = false; endFix(); drawOverlay(lastDetect.d, lastDetect.it, photo.width, photo.height); render(); }
   $('fixCancel').onclick = closeFix;
@@ -10139,7 +10139,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v312'; let touched = false, busy = false;
+    const cur = 'v313'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
