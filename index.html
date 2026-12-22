@@ -385,6 +385,7 @@ details.fold.inner>.foldsum #sitSum{color:var(--ink)}
 .thint{position:fixed;left:0;top:0;width:0;height:0;z-index:200;pointer-events:none}
 .thint span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 8px;border-radius:8px;background:rgba(8,16,26,.9);color:#fff;font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.35)}
 .thint .u{color:#ffe29a}.thint .d{color:#ffb3ad}.thint .r{color:#9fe3c4}
+.thint > span{transition:scale .12s ease-out,box-shadow .12s}.thint > span.act{scale:1.28;border-color:currentColor;box-shadow:0 0 10px rgba(255,255,255,.25);z-index:1} /* このまま離すと動く案内 */
 /* 鳴きの作りかけ（3枚そろうとポン・チーになる） */
 .tbl .thand .mg .tile.pend{outline:2px dashed #9fe3c4;outline-offset:1px;opacity:.85}
 
@@ -2352,7 +2353,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v323<br>2026/12/23 01:01</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v324<br>2026/12/23 01:07</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2500,7 +2501,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v323 ・ 2026/12/23 01:01</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v324 ・ 2026/12/23 01:07</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 
@@ -6657,7 +6658,7 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
   const ARW = d => `<svg class="arw" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(${{ u: 0, r: 90, d: 180, l: 270 }[d]}deg)"><path d="M5 9 V1.6 M1.9 4.6 L5 1.4 L8.1 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => setTimeout(() => document.querySelectorAll('.thint:not(.keep)').forEach(x => x.remove()), 0))); // 指を離したら、スワイプの案内は必ず消す
   function swipeable(el, o) {
-    let y0 = null, x0 = 0, hold = null, hint = null;
+    let y0 = null, x0 = 0, hold = null, hint = null, held = false; // held：長押しで案内が出た（そのまま離してもタップにしない）
     const base = el.classList.contains('side') ? (el.classList.contains('l') ? 'rotate(-90deg) ' : 'rotate(90deg) ') : '';
     const lab = Object.assign({ u: '切る', d: '消去', r: '鳴く', l: '手牌へ' }, o.lab || {});
     el.style.touchAction = 'none';
@@ -6675,16 +6676,18 @@ const TILE_AI_BASE = {"W":"yjq5PplmAT5LWNW+k11wPmVJUrzh3wa+pRUYPigihr4dgS4+Vm0AP
         + (o.left ? `<span class="l ${lab.lc || ''}${dc(lab.l)}" style="left:${cx - gx}px;top:${my}px">${lab.l} ${ARW('l')}</span>` : '');
       $('tbl').appendChild(hint); clampHint(hint);
     };
-    el.addEventListener('pointerdown', e => { const p = loc(e); y0 = p.y; x0 = p.x; try { el.setPointerCapture(e.pointerId); } catch (_) {} hideHint(); hold = setTimeout(showHint, 280); });
+    el.addEventListener('pointerdown', e => { const p = loc(e); y0 = p.y; x0 = p.x; try { el.setPointerCapture(e.pointerId); } catch (_) {} hideHint(); held = false; hold = setTimeout(() => { held = true; showHint(); }, 280); });
     el.addEventListener('pointermove', e => { if (y0 === null) return; const p = loc(e), dy = p.y - y0, dx = p.x - x0;
       if (Math.abs(dy) > 6 || Math.abs(dx) > 6) { if (!hint && hold) { clearTimeout(hold); hold = null; showHint(); }
         const hz = Math.abs(dx) > Math.abs(dy) && ((dx > 0 && o.right) || (dx < 0 && o.left));
-        el.style.transform = base + (hz ? `translateX(${Math.max(-40, Math.min(40, dx))}px)` : `translateY(${Math.max(-40, Math.min(40, dy))}px)`); } });
+        el.style.transform = base + (hz ? `translateX(${Math.max(-40, Math.min(40, dx))}px)` : `translateY(${Math.max(-40, Math.min(40, dy))}px)`); }
+      if (hint) { const h2 = Math.abs(dx) > Math.abs(dy), k = h2 && o.right && dx > 30 ? 'r' : h2 && o.left && dx < -30 ? 'l' : !h2 && dy < -30 && o.up ? 'u' : !h2 && dy > 30 && o.down ? 'd' : ''; // このまま離すと動く案内を少し大きく
+        hint.querySelectorAll(':scope > span').forEach(sp => sp.classList.toggle('act', !!k && sp.classList.contains(k))); } });
     const end = e => { if (y0 === null) return; const p = loc(e), dy = p.y - y0, dx = p.x - x0; y0 = null; el.style.transform = ''; hideHint();
       const hz = Math.abs(dx) > Math.abs(dy);
       if (hz && o.right && dx > 30) o.right(); else if (hz && o.left && dx < -30) o.left();
       else if (!hz && dy < -30 && o.up) o.up(); else if (!hz && dy > 30 && o.down) o.down();
-      else if (Math.abs(dy) < 12 && Math.abs(dx) < 12) o.tap && o.tap(); };
+      else if (Math.abs(dy) < 12 && Math.abs(dx) < 12 && !held) o.tap && o.tap(); }; // 長押しして離しただけなら何もしない
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', () => { y0 = null; el.style.transform = ''; hideHint(); });
     el.addEventListener('lostpointercapture', () => { if (y0 !== null) { y0 = null; el.style.transform = ''; } hideHint(); });
@@ -9765,7 +9768,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v323'; let touched = false, busy = false;
+    const cur = 'v324'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
