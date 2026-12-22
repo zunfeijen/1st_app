@@ -2356,7 +2356,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
 </style>
 </head>
 <body>
-<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v318<br>2026/12/23 00:29</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
+<h1>🀄 雀カメ <span class="hright"><span class="buildinfo" title="アプリの更新日時">v319<br>2026/12/23 00:35</span><button id="btnSettings" class="iconbtn" aria-label="設定">⚙</button><button id="reset">リセット</button></span></h1>
 
 
 <section class="tbl" id="tbl" aria-label="卓">
@@ -2577,7 +2577,7 @@ body.th-europe .tbl .thole{--flap:#661a35}body.th-japan .tbl .thole{--flap:#b0a7
     <p class="status" id="aiStatus"></p>
   </details>
 </div>
-    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v318 ・ 2026/12/23 00:29</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
+    <div class="card buildrow" id="buildRow"><span class="bvl"><span>バージョン・更新日時</span><b>v319 ・ 2026/12/23 00:35</b></span><button type="button" id="updBtn" class="sbtn">更新を確認</button></div>
   </div>
 </div>
 <div class="minires" id="miniRes" role="button"></div>
@@ -8998,6 +8998,8 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     sm.textContent = short; sm.classList.toggle('show', !!short);
   }
   // 撮影の補助枠：画面中央に横いっぱいの白い半透明の枠と、その上に案内文
+  // 撮影の説明イラスト（白だけ）：立てても寝かせても良い・鳴いた牌も枠の中へ。枠の上の暗い所に出す
+  const SHOOT_ILL = new Image(); SHOOT_ILL.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2018" height="408" viewBox="-3 -2 504.3999999999999 102" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" font-family="Hiragino Sans, Hiragino Kaku Gothic ProN, Noto Sans JP, sans-serif"><g transform="translate(0 0)"><path d="M12.6 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="12" y="46" width="15" height="20" rx="2.2"/><rect x="15" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M28.200000000000003 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="27.6" y="46" width="15" height="20" rx="2.2"/><rect x="30.6" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M43.800000000000004 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="43.2" y="46" width="15" height="20" rx="2.2"/><rect x="46.2" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M59.400000000000006 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="58.800000000000004" y="46" width="15" height="20" rx="2.2"/><rect x="61.800000000000004" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M75.0 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="74.4" y="46" width="15" height="20" rx="2.2"/><rect x="77.4" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M90.6 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="90.0" y="46" width="15" height="20" rx="2.2"/><rect x="93.0" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M106.19999999999999 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="105.6" y="46" width="15" height="20" rx="2.2"/><rect x="108.6" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M121.79999999999998 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="121.19999999999999" y="46" width="15" height="20" rx="2.2"/><rect x="124.19999999999999" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M137.39999999999998 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="136.79999999999998" y="46" width="15" height="20" rx="2.2"/><rect x="139.79999999999998" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><path d="M152.99999999999997 46 l2.475 -4.5 h13.8 l-2.475 4.5"/><rect x="152.39999999999998" y="46" width="15" height="20" rx="2.2"/><rect x="155.39999999999998" y="49.2" width="9" height="13.6" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="174.99999999999997" y="53.8" width="20" height="8.2" rx="2"/><rect x="177.59999999999997" y="56.0" width="14.8" height="3.799999999999999" rx="1" stroke-width=".9" opacity=".5"/><path d="M175.39999999999998 61.0 v5 h19.2 v-5"/><rect x="195.59999999999997" y="51" width="15" height="11" rx="2"/><rect x="198.19999999999996" y="53.2" width="9.8" height="6.6" rx="1" stroke-width=".9" opacity=".5"/><path d="M195.99999999999997 61 v5 h14.2 v-5"/><rect x="211.19999999999996" y="51" width="15" height="11" rx="2"/><rect x="213.79999999999995" y="53.2" width="9.8" height="6.6" rx="1" stroke-width=".9" opacity=".5"/><path d="M211.59999999999997 61 v5 h14.2 v-5"/><rect x="0" y="22" width="238.19999999999996" height="56" rx="8" stroke-dasharray="6 4.5" stroke-width="1.8"/><path d="M174.99999999999997 70 v3 h51.19999999999999 v-3" stroke-width="1" opacity=".8"/><text fill="#fff" stroke="none" x="200.59999999999997" y="37" font-size="9" text-anchor="middle" opacity=".9">鳴いた牌</text><text fill="#fff" stroke="none" x="111.09999999999998" y="14" font-size="13" font-weight="800" text-anchor="middle">立てて OK</text><circle cx="160.29999999999998" cy="9.6" r="6.8" stroke-width="1.6"/><path d="M156.89999999999998 9.9l2.4 2.5 4.6-5" stroke-width="1.9"/></g><g transform="translate(260.19999999999993 0)"><rect x="12" y="46" width="15" height="20" rx="2.2"/><rect x="15" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="27.6" y="46" width="15" height="20" rx="2.2"/><rect x="30.6" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="43.2" y="46" width="15" height="20" rx="2.2"/><rect x="46.2" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="58.800000000000004" y="46" width="15" height="20" rx="2.2"/><rect x="61.800000000000004" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="74.4" y="46" width="15" height="20" rx="2.2"/><rect x="77.4" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="90.0" y="46" width="15" height="20" rx="2.2"/><rect x="93.0" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="105.6" y="46" width="15" height="20" rx="2.2"/><rect x="108.6" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="121.19999999999999" y="46" width="15" height="20" rx="2.2"/><rect x="124.19999999999999" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="136.79999999999998" y="46" width="15" height="20" rx="2.2"/><rect x="139.79999999999998" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="152.39999999999998" y="46" width="15" height="20" rx="2.2"/><rect x="155.39999999999998" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="174.99999999999997" y="51" width="20" height="15" rx="2.2"/><rect x="177.99999999999997" y="54" width="14" height="9" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="195.59999999999997" y="46" width="15" height="20" rx="2.2"/><rect x="198.59999999999997" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="211.19999999999996" y="46" width="15" height="20" rx="2.2"/><rect x="214.19999999999996" y="49" width="9" height="14" rx="1.2" stroke-width=".9" opacity=".5"/><rect x="0" y="22" width="238.19999999999996" height="56" rx="8" stroke-dasharray="6 4.5" stroke-width="1.8"/><path d="M174.99999999999997 70 v3 h51.19999999999999 v-3" stroke-width="1" opacity=".8"/><text fill="#fff" stroke="none" x="200.59999999999997" y="37" font-size="9" text-anchor="middle" opacity=".9">鳴いた牌</text><text fill="#fff" stroke="none" x="111.09999999999998" y="14" font-size="13" font-weight="800" text-anchor="middle">寝かせて OK（真上から）</text><circle cx="203.7" cy="9.6" r="6.8" stroke-width="1.6"/><path d="M200.29999999999998 9.9l2.4 2.5 4.6-5" stroke-width="1.9"/></g><text fill="#fff" stroke="none" x="249.19999999999996" y="96" font-size="11.5" font-weight="700" text-anchor="middle">鳴いた牌も、手牌と一緒に枠の中へ</text></svg>');
   function drawShootGuide(g, W, H) {
     if (captureKind !== 'hand') { // 河・鳴き牌だけのときは全体を使う：案内文だけ
       const fs = Math.max(9, Math.round(W / 60)); g.save(); g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
@@ -9013,7 +9015,12 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
     const fs = Math.max(9, Math.round(W / 60));
     g.font = `bold ${fs}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
     g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = fs * 0.4;
-    g.fillStyle = '#fff'; g.fillText('枠内に収まるように撮影してください', W / 2, fy - fs * 0.4);
+    const kc = W / (parseFloat(overlay.style.width) || W); // 画面の1px が、この絵の何px か
+    const top0 = (($('cvTop').offsetHeight || 34) + 4) * kc, bot0 = fy - 8 * kc; // 上の案内文の下から、枠の少し上まで
+    if (SHOOT_ILL.complete && SHOOT_ILL.naturalWidth && bot0 - top0 > 40 * kc) {
+      const sc = Math.min(W * 0.9 / SHOOT_ILL.naturalWidth, (bot0 - top0) / SHOOT_ILL.naturalHeight), iw = SHOOT_ILL.naturalWidth * sc, ih = SHOOT_ILL.naturalHeight * sc;
+      g.shadowBlur = 0; g.drawImage(SHOOT_ILL, (W - iw) / 2, bot0 - ih, iw, ih);
+    } else { g.fillStyle = '#fff'; g.fillText('枠内に収まるように撮影してください', W / 2, fy - fs * 0.4); }
     g.restore();
   }
   // 牌の絵（一覧と同じSVG）を画像にして使い回す
@@ -9141,7 +9148,7 @@ onmessage = e => { const d = e.data, o = d.o; o.MJ = MJ; o.MJA = MJA;
   $('boxDel').onclick = ev => { ev.stopPropagation(); $('fixDel').onclick(); };
 
   // 撮影の補助枠（画面の高さに対する割合）。アプリで撮った写真・ライブ認識では、枠の外は読まない
-  const GUIDE = { y0: 0.32, y1: 0.68, pad: 0.04 };
+  const GUIDE = { y0: 0.37, y1: 0.73, pad: 0.04 }; // 上の暗い所に説明の絵を出すため、枠を少し下げる（高さは同じ）
   let lastGuide = false;
   // 枠の外を暗く塗りつぶした画像を作る（座標は元の画像と同じ）
   function guideMasked(src) {
@@ -10168,7 +10175,7 @@ self.onmessage = async ev => {
   let updCheck = null; // 設定の「バージョン・更新日時」を1回タップ：新しい版を確かめる
   (() => {
     if (!document.querySelector('link[rel="manifest"]') || !/^https?:/.test(location.protocol)) return;
-    const cur = 'v318'; let touched = false, busy = false;
+    const cur = 'v319'; let touched = false, busy = false;
     addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
     const go = async () => { try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
     const sub = (t, c) => { const e = $('updBtn'); if (!e) return; e.textContent = t; e.style.color = c || ''; clearTimeout(e._t); if (c !== '#bfefff') e._t = setTimeout(() => { e.textContent = '更新を確認'; e.style.color = ''; }, 3000); }; // 結果はボタンの文字で知らせる
