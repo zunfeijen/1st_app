@@ -1,5 +1,5 @@
 // オフラインでも開けるようにアプリ本体を保存しておく
-const CACHE = 'mahjong-v416';
+const CACHE = 'mahjong-v417';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
